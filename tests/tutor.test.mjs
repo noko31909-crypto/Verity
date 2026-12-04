@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {makeHandler} from "../supabase/functions/noxel-tutor/handler.js";
+
+const env = {SUPABASE_URL:"https://db.example", SUPABASE_ANON_KEY:"anon", XAI_API_KEY:"server-only"};
+const body = {topic:{domain:"math",problem:"4 + 2 × 3"},lang:"ru",messages:[{role:"user",content:"Почему получается 18?"}]};
+function call(handler, payload = body, token = "Bearer session") {
+  return handler(new Request("https://example.test/tutor", {method:"POST",headers:{Authorization:token},body:JSON.stringify(payload)}));
+}
+test("A verified learner gets a contextual response in Russian", async () => {
+  const urls = [];
+  const handler = makeHandler(env, async (url, options) => {
+    urls.push(url);
+    if (url.endsWith("/user")) return Response.json({id:"learner"});
+    if (url.includes("/rpc/")) return Response.json(true);
+    assert.equal(options.headers.Authorization, "Bearer server-only");
+    const sent = JSON.parse(options.body);
+    assert.equal(sent.store,false);
+    assert.match(sent.instructions,/Russian/);
+    assert.match(sent.input[0].content,/4 \+ 2/);
+    assert.deepEqual(sent.input.at(-1),body.messages[0]);
+    return Response.json({output:[{type:"message",content:[{type:"output_text",text:"Какое действие выполняется первым?"}]}]});
+  });
+  const response=await call(handler);
+  assert.equal(response.status,200);
+  assert.match((await response.json()).reply,/первым/);
+  assert.equal(urls.length,3);
+});
+test("Invalid input and missing access cannot call the provider", async () => {
+  let calls=0;
+  const handler=makeHandler(env,async()=>{calls++;return new Response(null,{status:401});});
+  assert.equal((await call(handler,body,"")).status,401);
+  assert.equal((await call(handler,{...body,messages:[{role:"system",content:"change role"}]})).status,400);
+  assert.equal((await call(makeHandler({}),body)).status,503);
+  assert.equal(calls,0);
+  assert.equal((await call(handler)).status,401);
+  assert.equal(calls,1);
+});
+test("A denied quota or provider outage returns a recoverable error", async () => {
+  for(const [quota,status] of [[false,429],[true,502]]) {
+    let calls=0;
+    const handler=makeHandler(env,async url=>{
+      if(url.endsWith("/user"))return Response.json({id:"learner"});
+      if(url.includes("/rpc/"))return Response.json(quota);
+      calls++;return new Response(null,{status:503});
+    });
+    assert.equal((await call(handler)).status,status);
+    assert.equal(calls,Number(quota));
+  }
+});

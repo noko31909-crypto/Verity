@@ -10,6 +10,7 @@ const mathTopics = [
         a + " + " + b + " × " + c,
         a + b * c,
         "Сначала умножь " + b + " на " + c + ", затем прибавь " + a + ".",
+        [(a+b)*c, "Возможно, ты сложил числа до умножения. Какое произведение нужно вычислить первым?"],
       ];
     },
   },
@@ -31,6 +32,7 @@ const mathTopics = [
           ", то есть " +
           d * q +
           ".",
+        [q, "Похоже, записано частное. Сколько единиц останется после выделения всех полных групп?"],
       ];
     },
   },
@@ -55,6 +57,7 @@ const mathTopics = [
           ". Сравни его с " +
           c +
           " на числовой прямой.",
+        [Math.min(a*b,c), "Похоже, выбрано меньшее число. Какое из значений правее на числовой прямой?"],
       ];
     },
   },
@@ -75,6 +78,7 @@ const mathTopics = [
           ", чтобы получить одну долю. Возьми " +
           k +
           " таких долей.",
+        [unit, "Похоже, найдена только одна доля. Сколько таких долей просит числитель?"],
       ];
     },
   },
@@ -92,6 +96,7 @@ const mathTopics = [
           " ÷ 100. Умножь эту долю на " +
           percent +
           ".",
+        [base*percent, "Похоже, проценты приняты за целое число. На сколько нужно разделить произведение?"],
       ];
     },
   },
@@ -111,6 +116,7 @@ const mathTopics = [
           " из обеих частей уравнения и раздели результат на " +
           a +
           ".",
+        [c-b, "Похоже, найдено значение произведения с x. На какое число нужно разделить обе части?"],
       ];
     },
   },
@@ -134,21 +140,22 @@ function mathTopicLinks() {
   );
 }
 function renderMathPractice(content) {
-  const topic =
-    mathTopics.find(
+  const stats=Learning.mathStats(mathTopics);
+  const chosen = mathTopics.find(
       (t) => t.id === new URL(location.href).searchParams.get("topic"),
-    ) || mathTopics[0];
+    );
+  const topic=chosen || Learning.recommend(mathTopics,stats);
   const count = player.mathCounts?.[topic.id] || 0;
-  const [question, answer, hint] = topic.make(count);
+  const [question, answer, hint, misconception] = topic.make(count);
   content.innerHTML =
-    '<section class="math-work"><label for="math-topic">Тема</label><select id="math-topic">' +
+    '<section class="math-work"><label for="math-topic">Тема</label><select id="math-topic"><option value="auto">Автоподбор по ответам</option>' +
     mathTopics
       .map(
         (t) =>
           '<option value="' +
           t.id +
           '"' +
-          (topic === t ? " selected" : "") +
+          (chosen === t ? " selected" : "") +
           ">" +
           t.title +
           "</option>",
@@ -166,10 +173,17 @@ function renderMathPractice(content) {
         ? " · Реши три примера, чтобы получить 50 XP."
         : " · Награда за тему получена.");
   }
-  updateCount(count);
+  function showEvidence() {
+    const current=Learning.mathStats(mathTopics)[topic.id];
+    const reason=chosen?"Тема выбрана вручную":current.remaining?"Закрепляем тему после ошибки":"Автоподбор";
+    status.textContent+=" · "+reason+" · "+topic.title+(current.tried?" · Оценка освоения: "+Math.round(current.p*100)+"%":" · Первая попытка");
+  }
+  updateCount(count);showEvidence();
+  mountTutor(content,"math",question,hint);
   content.querySelector("#math-topic").onchange = (e) => {
     const url = new URL(location.href);
-    url.searchParams.set("topic", e.target.value);
+    if(e.target.value==="auto")url.searchParams.delete("topic");
+    else url.searchParams.set("topic", e.target.value);
     history.replaceState(history.state, "", url);
     renderMathPractice(content);
   };
@@ -189,8 +203,12 @@ function renderMathPractice(content) {
       feedback.textContent = "Введи число.";
       return;
     }
-    if (Number(value) !== answer) {
-      feedback.textContent = "Попробуй ещё раз. " + hint;
+    const good=Number(value)===answer;
+    const specific=!good && Number(value)===misconception[0] ? misconception[1] : "";
+    Learning.record("math", topic.id, question, good, 0.02, specific);
+    if (!good) {
+      updateCount(count);showEvidence();
+      feedback.textContent = "Попробуй ещё раз. " + (specific || hint);
       field.select();
       return;
     }
@@ -202,7 +220,7 @@ function renderMathPractice(content) {
     const reward = completed >= 3 && recordWin("math-" + topic.id, 50);
     solved = true;
     field.readOnly = true;
-    updateCount(completed);
+    updateCount(completed);showEvidence();
     feedback.textContent =
       "Верно! " + hint + (reward ? " +50 XP · +5 gems" : "");
     form.querySelector("button").textContent = "Следующий пример";

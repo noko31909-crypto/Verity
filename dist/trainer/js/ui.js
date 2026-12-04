@@ -333,6 +333,7 @@
         p.lastCorrect = p.selected === p.task.answer;
         if (p.lastCorrect) p.correct++;
         p.results.push(p.lastCorrect);
+        Learning.record("code", p.task.skill, p.task.q, p.lastCorrect, 1 / p.task.options.length, p.task.misconceptions[p.selected]?.code);
         p.phase = 'feedback';
         app.practiceAnswers.push({ task: p.task, selected: p.selected });
       } else if (p.phase === 'feedback') {
@@ -343,7 +344,14 @@
       }
     } else {
       const g = app.game;
-      if (g.phase === 'question') app.game = Quiz.confirm(g);
+      if (g.phase === 'question') {
+        app.game = Quiz.confirm(g);
+        if (app.game.phase === 'feedback') {
+          const card = Quiz.currentCard(g);
+          Learning.record("code", card.skill, "card-" + card.id, app.game.lastCorrect,
+            1 / card.options.length, Diagnosis.diagnose(card.id, g.selected)?.code);
+        }
+      }
       else if (g.phase === 'feedback') app.game = Quiz.next(g);
       else if (g.phase === 'result') app.game = Quiz.startRetry(g);
     }

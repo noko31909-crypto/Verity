@@ -22,14 +22,14 @@ function renderCodePractice(content) {
   const params = new URL(location.href).searchParams;
   const level =
     codeLevels.find((l) => l.id === params.get("level")) || codeLevels[0];
-  const step = Math.min(3, Math.max(0, Number(params.get("step")) || 0));
+  const step = Math.min(3, Math.max(0, Math.trunc(Number(params.get("step"))) || 0));
   const pool = codeTasksFor(level.id, step);
   const key = level.id + "-" + step;
   const solvedIds = (player.codeSolved && player.codeSolved[key]) || [];
   const seen = player.codeSeen?.[key] || 0;
-  const unsolved = pool.filter((t) => !solvedIds.includes(t.id));
-  const list = unsolved.length ? unsolved : pool;
-  const task = list[seen % Math.max(1, list.length)];
+  const start = seen % Math.max(1, pool.length);
+  const ordered = pool.slice(start).concat(pool.slice(0, start));
+  const task = ordered.find(t => !solvedIds.includes(t.id)) || ordered[0];
   if (!task) {
     content.innerHTML = "<p>Банк задач не загрузился.</p>";
     return;
@@ -88,6 +88,7 @@ function renderCodePractice(content) {
       .join("") +
     '</div><div id="code-feedback" aria-live="polite"></div><div class="action-row"><button class="primary" id="code-check" disabled>Проверить ответ</button></div></section>';
 
+  mountTutor(content,"code",task.q,task.explain);
   const status = content.querySelector("#code-count");
   const updateCount = (n) => {
     status.textContent =
@@ -133,7 +134,7 @@ function renderCodePractice(content) {
     if (checked) {
       player = readPlayer(player);
       player.codeSeen ||= {};
-      player.codeSeen[key] = (player.codeSeen[key] || 0) + 1;
+      player.codeSeen[key] = (pool.indexOf(task) + 1) % pool.length;
       save();
       renderCodePractice(content);
       return;
@@ -154,6 +155,7 @@ function renderCodePractice(content) {
       reward = list.length >= 3 && recordWin("code-" + key, 50);
     }
     const why = good ? null : task.misconceptions[pick];
+    Learning.record("code",task.skill,task.id,good,1/task.options.length,why?.code||"");
     const p = document.createElement("p");
     p.className = "note";
     const b = document.createElement("strong");

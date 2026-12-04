@@ -16,7 +16,7 @@ function visit(route) {
   });
   const { window } = dom;
   if (saved) window.localStorage.setItem(memoryKey, saved);
-  for (const name of ["icons", "voice", "routes", "math-practice", "app"]) {
+  for (const name of ["icons", "voice", "routes", "js/bkt", "learning", "tutor", "math-practice", "app"]) {
     new vm.Script(
       fs.readFileSync(path.join(root, name + ".js"), "utf8"),
     ).runInContext(dom.getInternalVMContext());
@@ -125,3 +125,24 @@ screen.close();
 console.log(
   "Проверены последовательность уроков, видео, продолжение курса, математические темы и однократное начисление наград.",
 );
+
+saved = null;
+screen = visit("practice/math/");
+function submitMath(value) {
+  if (value !== undefined) screen.query("#math-answer").value = String(value);
+  screen.query("#math-form").dispatchEvent(new screen.window.Event("submit", {cancelable:true}));
+}
+submitMath(18);
+assert.match(screen.query("#math-feedback").textContent, /до умножения/);
+const afterMistake = screen.window.eval("Learning.mathStats(mathTopics).arithmetic.p");
+submitMath(10);
+assert.equal(screen.window.eval("Learning.mathStats(mathTopics).arithmetic.p"), afterMistake);
+for (let i=1; i<=2; i++) {
+  submitMath();
+  assert.match(screen.query("#math-count").textContent, /Закрепляем тему/);
+  submitMath(screen.window.eval("mathTopics[0].make("+i+")[1]"));
+}
+submitMath();
+assert.match(screen.query("#math-count").textContent, /Остаток от деления/);
+assert.match(screen.query(".tutor-mode").textContent, /локальная подсказка/);
+screen.close();

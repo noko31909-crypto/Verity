@@ -22,6 +22,7 @@ const curriculum = lessonSource.LESSONS.map((l) => {
     answers: l.options,
     right,
     why: l.rule,
+    commonWrong:l.wrong, mistake:l.mistake,
     steps: l.steps.map((step) => step.say),
     code: l.code.join("\n"),
     math: Boolean(l.math),
