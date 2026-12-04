@@ -105,7 +105,7 @@
       return st;
     },
     viz(s, u) {
-      const tup = s.stage >= 1 ? `<div class="tuple ${s.stage === 2 ? 'dim' : ''}" style="${s.stage === 1 ? pop(u) : ''}">( ${s.tup[0]} , ${s.tup[1]} )</div>` : '';
+      const tup = s.tup ? `<div class="tuple ${s.stage === 2 ? 'dim' : ''}" style="${s.stage === 1 ? pop(u) : ''}">( ${s.tup[0]} , ${s.tup[1]} )</div>` : '';
       return tup + row([vbox('a', s.vars.a, s.stage === 2 ? 'ok' : '', s.stage === 2 ? pop(u) : ''), vbox('b', s.vars.b, s.stage === 2 ? 'ok' : '', s.stage === 2 ? pop(u, .08) : '')]) +
         cap(s.stage === 1 ? 'старое a = 1 ещё не изменилось' : s.stage >= 2 ? 'a + b посчитали со старым a' : 'две переменные');
     } });
