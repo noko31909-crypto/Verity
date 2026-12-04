@@ -3,33 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Тренажёр по алгоритмам</title>
+  <title>AlgoQuest — тренажёр по алгоритмам</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FF8A1F' d='M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z'/%3E%3C/svg%3E">
 </head>
 <body>
-  <header class="top">
-    <div class="wrap">
-      <h1>Тренажёр по алгоритмам</h1>
-      <p class="sub">Проверь себя перед уроком информатики. Тренажёр покажет не только где ошибка, но и почему.</p>
+  <div class="sky" aria-hidden="true"></div>
+
+  <header class="top wrap">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC466"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient></defs>
+        <path fill="url(#lg)" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/>
+      </svg>
+      <div>
+        <div class="brand-name">AlgoQuest</div>
+        <div class="brand-sub">Тренажёр по алгоритмам</div>
+      </div>
     </div>
+    <div class="chips" id="chips"></div>
   </header>
 
   <main class="wrap layout">
-    <section id="screen" class="card" aria-live="polite"></section>
-
-    <aside class="card side">
-      <h2>Освоение навыков</h2>
-      <p class="hint">Модель знаний (Bayesian Knowledge Tracing) пересчитывает вероятность после каждого ответа.</p>
-      <div id="mastery"></div>
-      <p class="keys">Клавиши: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> — выбор, <kbd>Enter</kbd> — подтвердить / далее</p>
-    </aside>
+    <section id="screen" class="panel quest" aria-live="polite"></section>
+    <aside class="side" id="side"></aside>
   </main>
+
+  <footer class="wrap foot">
+    Нокс — проводник AlgoQuest · клавиши <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> — выбор, <kbd>Enter</kbd> — подтвердить / далее
+  </footer>
 
   <script src="js/quiz.js"></script>
   <script src="js/diagnosis.js"></script>
   <script src="js/bkt.js"></script>
   <script src="js/generator.js"></script>
   <script src="js/trace.js"></script>
+  <script src="js/ml.js"></script>
   <script src="js/ui.js"></script>
 </body>
 </html>
