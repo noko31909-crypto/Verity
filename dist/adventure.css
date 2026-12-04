@@ -863,3 +863,146 @@ dialog#panel {
     padding: 5px;
   }
 }
+
+.region-sky {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  opacity: 0;
+  pointer-events: none;
+}
+.night-sky {
+  background-color: #121830;
+  background-image: url("assets/observatory-sky.webp");
+}
+.ice-sky {
+  background-color: #153d58;
+  background-image: url("assets/echo-sky.webp");
+}
+.world[data-biome="night"] {
+  --realm-ink: #172539;
+  --realm-rail: #152436;
+  --realm-bar: #24364b;
+  --realm-line: #7597aa;
+  --realm-glint: #f9ce96;
+  --realm-pill: #edd8b6;
+}
+.world[data-biome="ice"] {
+  --realm-ink: #173044;
+  --realm-rail: #173744;
+  --realm-bar: #21515f;
+  --realm-line: #8bc5cb;
+  --realm-glint: #aff5e6;
+  --realm-pill: #d8f3ed;
+}
+.world:is([data-biome="night"], [data-biome="ice"]) .top {
+  background: linear-gradient(180deg, var(--realm-ink), var(--realm-bar));
+  border-color: var(--realm-line);
+}
+.world:is([data-biome="night"], [data-biome="ice"]) .sidebar,
+.world:is([data-biome="night"], [data-biome="ice"]) .stats {
+  background: linear-gradient(145deg, var(--realm-rail), var(--realm-ink));
+  border-color: var(--realm-line);
+}
+.world:is([data-biome="night"], [data-biome="ice"])
+  :is(.stats .card, .voice-entry, .route-control, .edge-toggle, .nox-label) {
+  background: linear-gradient(135deg, var(--realm-bar), var(--realm-ink));
+  border-color: color-mix(in srgb, var(--realm-line) 65%, transparent);
+}
+.world:is([data-biome="night"], [data-biome="ice"])
+  :is(.chapter, .map-emblem, .spark-symbol, .route-text small) {
+  color: var(--realm-glint);
+}
+.world:is([data-biome="night"], [data-biome="ice"]) .lesson-bubble {
+  background: linear-gradient(130deg, #fffaf0, var(--realm-pill));
+}
+.world[data-biome="ice"] :is(.hero-button, .nav-item.selected) {
+  background: linear-gradient(145deg, #a7f5e4, #66cfd1);
+  border-color: #ccfff6;
+  color: #173f4f;
+  box-shadow:
+    inset 0 1px 0 #effffa,
+    0 4px 0 #3b8799,
+    0 8px 18px #17314840;
+}
+.world[data-biome="ice"] .quick-grid button {
+  background: linear-gradient(145deg, #447482, #305360);
+}
+.world[data-biome="night"] .quick-grid button {
+  background: linear-gradient(145deg, #46566f, #323e55);
+}
+@media (max-width: 580px) {
+  .night-sky {
+    background-position: 46% center;
+  }
+  .ice-sky {
+    background-position: 58% center;
+  }
+}
+.region-sky {
+  overflow: hidden;
+}
+.sky-speck {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.night-sky .sky-speck {
+  background: #ffe495;
+  box-shadow: 0 0 7px 2px #ffd66e88;
+  animation: firefly-drift var(--drift-time) ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.ice-sky .sky-speck {
+  height: 2px;
+  width: 2px;
+  background: #e3feff;
+  box-shadow: 0 0 4px #e7ffff;
+  animation: ice-drift var(--drift-time) linear infinite;
+  animation-play-state: paused;
+}
+.world[data-biome="night"] .night-sky .sky-speck,
+.world[data-biome="ice"] .ice-sky .sky-speck {
+  animation-play-state: running;
+}
+@keyframes firefly-drift {
+  from {
+    opacity: 0.12;
+    transform: translate(-7px, 8px);
+  }
+  to {
+    opacity: 0.9;
+    transform: translate(9px, -15px);
+  }
+}
+@keyframes ice-drift {
+  0% {
+    opacity: 0;
+    transform: translate(10px, -24px);
+  }
+  22%,
+  70% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-19px, 49px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .region-sky .sky-speck {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+.station-figure[data-relic="nox"]:is(
+    [data-mood="thoughtful"],
+    [data-mood="excited"]
+  )
+  .relic-poster {
+  mix-blend-mode: normal;
+}

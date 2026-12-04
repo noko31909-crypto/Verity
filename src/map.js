@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { buildPiece, mapLayout, tilt, zones } from "./world-model.js";
+import { buildPiece, pieceKey, mapLayout, tilt, zones } from "./world-model.js";
 import { bridge } from "./terrain.js";
 import { createRelic } from "./relics.js";
 import { createNox } from "./nox.js";
@@ -34,6 +34,7 @@ function lights(scene, renderer) {
   const fill = new THREE.DirectionalLight(0xb4c6ff, 0.74);
   fill.position.set(4, 2, 5);
   scene.add(hemi, key, rim, fill);
+  scene.userData.lamps = { hemi, key, rim, fill };
   const env = new RoomEnvironment(),
     pmrem = new THREE.PMREMGenerator(renderer),
     target = pmrem.fromScene(env, 0.055);
@@ -102,6 +103,50 @@ function createMap(mount) {
     roadLayer = null,
     popupWidth = 143,
     lastShadow = -1;
+  const world = document.querySelector("#world");
+  const skyLayers = [...document.querySelectorAll(".region-sky")];
+  skyLayers.forEach((layer, index) => {
+    const particles = document.createDocumentFragment();
+    for (let i = 0; i < (index ? 25 : 16); i++) {
+      const speck = document.createElement("i");
+      speck.className = "sky-speck";
+      speck.style.left = ((i * 37 + 11) % 99) + "%";
+      speck.style.top = ((i * 29 + 17) % 95) + "%";
+      speck.style.setProperty(
+        "--drift-time",
+        (index ? 7 + (i % 6) : 4 + (i % 4)) + "s",
+      );
+      speck.style.animationDelay = -((i % 9) + 0.3 * i) + "s";
+      particles.append(speck);
+    }
+    layer.append(particles);
+  });
+  // The sky and the key light follow the camera during a swipe, including a reversed swipe.
+  const palettes = [
+    [0xffe8e1, 0xa190c3, 0xffe0ab, 0xffc6ed, 0xb4c6ff],
+    [0xb4ceef, 0x514a79, 0xc8ddff, 0x79b8ff, 0xd89975],
+    [0xd7fcff, 0x7c8fc0, 0xddf9ff, 0x6fffe6, 0xb3beff],
+  ].map((colors) => colors.map((c) => new THREE.Color(c)));
+  let lastAtmosphere = -1;
+  function atmosphere(at) {
+    if (at === lastAtmosphere) return;
+    lastAtmosphere = at;
+    skyLayers.forEach((layer, i) => {
+      layer.style.opacity = clamp(at - i, 0, 1);
+    });
+    if (!renderer) return;
+    const start = Math.min(Math.floor(at), 1),
+      f = at - start;
+    const { hemi, key, rim, fill } = scene.userData.lamps;
+    [hemi.color, hemi.groundColor, key.color, rim.color, fill.color].forEach(
+      (color, i) =>
+        color.lerpColors(palettes[start][i], palettes[start + 1][i], f),
+    );
+    const night = 1 - Math.abs(1 - at);
+    key.intensity = 2.7 - night * 0.93;
+    hemi.intensity = 1.64 - night * 0.35;
+    rim.intensity = 1.7 + night * 0.35;
+  }
   function setupGraphics() {
     try {
       renderer = makeRenderer(mount);
@@ -139,7 +184,7 @@ function createMap(mount) {
   function addSprite(p) {
     if (p.img) return;
     const img = new Image();
-    img.src = "assets/map-pieces/" + p.kind + ".webp";
+    img.src = "assets/map-pieces/" + p.asset + ".webp";
     img.alt = "";
     img.draggable = false;
     img.className = "piece-sprite";
@@ -147,16 +192,18 @@ function createMap(mount) {
     p.img = img;
   }
   function add(kind, zone, slot, page, phase) {
+    const asset = pieceKey(kind, zone);
     let group;
     if (renderer) {
-      if (!templates.has(kind)) templates.set(kind, buildPiece(kind));
-      const template = templates.get(kind);
+      if (!templates.has(asset)) templates.set(asset, buildPiece(kind, zone));
+      const template = templates.get(asset);
       group = kind === "familiar" ? template : template.clone(true);
     } else group = new THREE.Group();
     group.userData = { ...group.userData, page };
     scene.add(group);
     const p = {
       kind,
+      asset,
       zone,
       slot,
       page,
@@ -167,13 +214,13 @@ function createMap(mount) {
       lift: 0,
     };
     pieces.push(p);
-    if (zone >= 0) routes[zone][slot] = p;
+    routes[zone][slot] = p;
     if (!renderer) addSprite(p);
     return p;
   }
   setupGraphics();
-  const familiar = add("familiar", -1, 0, "nox", 0.8);
   zones.forEach((zone, i) => {
+    add("familiar", i, 0, "nox", 0.8 + i);
     add(zone.hero, i, 1, zone.page, 1 + i);
     zone.forms.forEach((s, j) => add(s, i, 2 + j, zone.nodes[j], j * 1.6 + i));
     add("far", i, 5, null, i);
@@ -221,7 +268,7 @@ function createMap(mount) {
           b = nodes[i + 1].home.clone();
         a.y -= 0.045;
         b.y -= 0.025;
-        const road = bridge(a, b, i);
+        const road = bridge(a, b, i, zones[parts[1].zone].biome);
         scene.add(road);
         road.userData.zone = parts[1].zone;
         roads.push(road);
@@ -245,7 +292,7 @@ function createMap(mount) {
     popupWidth = popup.offsetWidth || 143;
     for (const p of pieces) {
       p.home.copy(layout.points[p.slot]);
-      p.home.x += Math.max(p.zone, 0) * layout.span;
+      p.home.x += p.zone * layout.span;
       p.scale = layout.scales[p.slot];
       p.group.scale.setScalar(p.scale);
     }
@@ -256,6 +303,9 @@ function createMap(mount) {
   function stationText() {
     const z = zones[selected];
     details.textContent = z.name;
+    world.dataset.biome = z.biome;
+    world.dataset.mood = z.mood;
+    noxLabel.querySelector("small").textContent = z.moodTitle;
     controls.querySelector(".route-count").textContent =
       String(selected + 1).padStart(2, "0") + " / 03";
     controls.querySelector('[data-step="-1"]').disabled = selected === 0;
@@ -346,10 +396,14 @@ function createMap(mount) {
         roadLayer.beginPath();
         roadLayer.moveTo(x, y);
         roadLayer.bezierCurveTo(x + (i % 2 ? 28 : -25), mid, xx, mid, xx, yy);
-        roadLayer.strokeStyle = "#bd8c88";
+        roadLayer.strokeStyle = ["#bd8c88", "#526973", "#87c5db"][
+          parts[1].zone
+        ];
         roadLayer.lineWidth = Math.max(5, height * 0.014);
         roadLayer.stroke();
-        roadLayer.strokeStyle = "#ffe1ae";
+        roadLayer.strokeStyle = ["#ffe1ae", "#efc98f", "#d5fcff"][
+          parts[1].zone
+        ];
         roadLayer.lineWidth = Math.max(3, height * 0.009);
         roadLayer.stroke();
       }
@@ -357,12 +411,13 @@ function createMap(mount) {
   }
   function showSprite(p) {
     if (!p.img) return;
-    const b = bounds[p.kind] || {
-      left: -1.4,
-      right: 1.4,
-      top: 0.65,
-      bottom: -1.15,
-    };
+    const b = bounds[p.asset] ||
+      defaultBounds[p.kind] || {
+        left: -1.4,
+        right: 1.4,
+        top: 0.65,
+        bottom: -1.15,
+      };
     const [x, y] = project(p.group.position),
       k = (p.scale * height) / 12;
     p.img.style.width = (b.right - b.left) * k + "px";
@@ -388,6 +443,7 @@ function createMap(mount) {
       blend = calm ? 1 : 1 - Math.exp(-dt * 8);
     progress += (goal - progress) * blend;
     if (Math.abs(goal - progress) < 0.0002) progress = goal;
+    atmosphere(progress);
     look.x += (cursor.x - look.x) * blend;
     look.y += (cursor.y - look.y) * blend;
     const camX = progress * layout.span + (calm ? 0 : look.x * 0.105),
@@ -397,15 +453,13 @@ function createMap(mount) {
     camera.updateMatrixWorld();
     const t = calm ? 0 : elapsed;
     for (const p of pieces) {
-      p.group.visible = p.zone < 0 || Math.abs(p.zone - progress) < 1.1;
+      p.group.visible = Math.abs(p.zone - progress) < 1.1;
       if (!p.group.visible) {
         if (p.img) p.img.style.display = "none";
         continue;
       }
       p.lift += ((hover === p ? 0.14 : 0) - p.lift) * blend;
       p.group.position.copy(p.home);
-      if (p === familiar)
-        p.group.position.x += progress * layout.span - (goal - progress) * 0.52;
       p.group.position.y += calm
         ? 0
         : Math.sin(t * (p.slot === 1 ? 0.61 : 0.83) + p.phase) *
@@ -414,7 +468,7 @@ function createMap(mount) {
       p.group.rotation.y = calm
         ? 0
         : Math.sin(t * 0.3 + p.phase) * (p.slot === 1 ? 0.013 : 0.021);
-      if (p === familiar) p.group.userData.animate?.(t, calm);
+      if (p.slot === 0) p.group.userData.animate?.(t, calm);
       showSprite(p);
     }
     for (const r of roads)
@@ -435,7 +489,7 @@ function createMap(mount) {
       Math.min(width * 0.028, 45),
       -Math.max(28, height * 0.042),
     );
-    placeButton(noxLabel, familiar, 0, 0, Math.max(21, height * 0.032));
+    placeButton(noxLabel, active[0], 0, 0, Math.max(21, height * 0.032));
     if (
       renderer &&
       (Math.abs(t - lastShadow) > 0.22 || progress !== goal || needsDraw)
@@ -475,7 +529,7 @@ function createMap(mount) {
       camera,
     );
     const candidates = pieces.filter(
-      (p) => p.page && p.group.visible && (p.zone === selected || p.zone < 0),
+      (p) => p.page && p.group.visible && p.zone === selected,
     );
     const hit = ray.intersectObjects(
       candidates.map((p) => p.group),
@@ -672,14 +726,17 @@ function stationDisplay(mount) {
     const kind = frameEl.dataset.relic || "nox";
     ensure();
     if (!renderer) return;
-    if (!models.has(kind)) {
-      let model = kind === "nox" ? createNox(THREE) : createRelic(THREE, kind);
+    const mood = frameEl.dataset.mood || "joy",
+      key = kind === "nox" ? "nox-" + mood : kind;
+    if (!models.has(key)) {
+      const model =
+        kind === "nox" ? createNox(THREE, mood) : createRelic(THREE, kind);
       if (kind === "nox") model.scale.setScalar(0.72);
-      models.set(kind, model);
+      models.set(key, model);
     }
-    if (object !== models.get(kind)) {
+    if (object !== models.get(key)) {
       if (object) scene.remove(object);
-      object = models.get(kind);
+      object = models.get(key);
       object.position.y = 0.09;
       scene.add(object);
       angle = -0.17;
@@ -735,7 +792,7 @@ function stationDisplay(mount) {
   mount.addEventListener("pointercancel", () => (drag = null));
   new MutationObserver(refresh).observe(frameEl, {
     attributes: true,
-    attributeFilter: ["data-relic"],
+    attributeFilter: ["data-relic", "data-mood"],
   });
   if (dialog)
     new MutationObserver(refresh).observe(dialog, {

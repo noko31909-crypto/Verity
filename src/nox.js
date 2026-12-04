@@ -1,5 +1,7 @@
 // Nox is sculpted in local coordinates, with +Z facing the visitor.
-export function createNox(THREE) {
+export function createNox(THREE, mood = "joy") {
+  const thoughtful = mood === "thoughtful";
+  const excited = mood === "excited";
   const root = new THREE.Group();
   root.name = "Nox";
   const rig = new THREE.Group();
@@ -38,6 +40,16 @@ export function createNox(THREE) {
   const brass = lacquer("#fbb454", 0.3, 0.46);
   const gold = lacquer("#ffd473", 0.26, 0.47);
   const eyeLight = lacquer("#fff1b3", 0.26, 0.04, 0.68);
+  const ribbon = thoughtful
+    ? lacquer("#243867", 0.34)
+    : excited
+      ? lacquer("#54c5d5", 0.31)
+      : violet;
+  const ribbonTrim = thoughtful
+    ? lacquer("#818de5", 0.34)
+    : excited
+      ? lacquer("#b6fbff", 0.3)
+      : violetEdge;
   const blush = lacquer("#f09461", 0.47, 0, 0.1);
 
   function mesh(parent, name, geometry, material) {
@@ -104,6 +116,39 @@ export function createNox(THREE) {
       materials.set(key, result);
     }
     return materials.get(key);
+  }
+
+  function lapisSnowflake(radius) {
+    // Profile of one engraved branch repeated around the sixfold centre.
+    const profile = [
+      [0, 0.37],
+      [-0.21, 0.59],
+      [-0.18, 0.68],
+      [-0.052, 0.55],
+      [-0.052, 0.96],
+      [0, 1.0],
+      [0.052, 0.96],
+      [0.052, 0.55],
+      [0.18, 0.68],
+      [0.21, 0.59],
+      [0.052, 0.4],
+      [0.052, 0.16],
+    ];
+    const outline = new THREE.Shape();
+    for (let arm = 0; arm < 6; arm++) {
+      const angle = (-arm * pi) / 3,
+        c = Math.cos(angle),
+        s = Math.sin(angle);
+      for (let i = 0; i < profile.length; i++) {
+        const [x, y] = profile[i],
+          px = (x * c - y * s) * radius,
+          py = (x * s + y * c) * radius;
+        if (arm === 0 && i === 0) outline.moveTo(px, py);
+        else outline.lineTo(px, py);
+      }
+    }
+    outline.closePath();
+    return outline;
   }
 
   // Soft boots and the shadow visible between the coat tails.
@@ -235,8 +280,23 @@ export function createNox(THREE) {
     }
     return armRoot;
   }
-  arm(-1, false);
+  const otherArm = arm(-1, false);
   const wave = arm(1, true);
+  let rightArmAngle = -1;
+  if (thoughtful) {
+    wave.name = "Hand on chin";
+    wave.position.set(0.36, 1.13, 0.2);
+    wave.rotation.x = 0.77;
+    rightArmAngle = 0.42;
+    otherArm.rotation.z = 2.47;
+    otherArm.position.z = 0.08;
+  } else if (excited) {
+    rightArmAngle = -0.61;
+    otherArm.rotation.z = 1.11;
+    otherArm.rotation.x = 0.46;
+    bootR.rotation.z = 0.18;
+    bootR.position.set(0.29, 0.163, 0.12);
+  }
 
   // The face is a single toy-like head, with raised crescent eyes that follow its curve.
   const head = new THREE.Group();
@@ -275,14 +335,32 @@ export function createNox(THREE) {
     );
   }
   const eyes = [];
-  function crescent(side) {
+  function faceEye(side) {
     const s = new THREE.Shape();
-    s.moveTo(-0.128, -0.07);
-    s.bezierCurveTo(-0.135, 0.013, -0.091, 0.132, -0.01, 0.143);
-    s.bezierCurveTo(0.059, 0.15, 0.119, 0.051, 0.126, -0.044);
-    s.bezierCurveTo(0.122, -0.071, 0.113, -0.064, 0.094, -0.042);
-    s.bezierCurveTo(0.022, 0.034, -0.042, 0.026, -0.105, -0.063);
-    s.quadraticCurveTo(-0.122, -0.083, -0.128, -0.07);
+    let eyeName = "Luminous crescent eye";
+    if (thoughtful) {
+      eyeName = side < 0 ? "Raised oval eye" : "Pondering narrow eye";
+      const height = side < 0 ? 0.141 : 0.107;
+      s.absellipse(0, 0, 0.091, height, 0, tau, false);
+    } else if (excited) {
+      eyeName = "Bright star eye";
+      for (let k = 0; k < 8; k++) {
+        const a = pi / 2 + (k * pi) / 4,
+          r = k % 2 ? 0.06 : 0.158;
+        const x = Math.cos(a) * r * 0.86,
+          y = Math.sin(a) * r;
+        if (k) s.lineTo(x, y);
+        else s.moveTo(x, y);
+      }
+      s.closePath();
+    } else {
+      s.moveTo(-0.128, -0.07);
+      s.bezierCurveTo(-0.135, 0.013, -0.091, 0.132, -0.01, 0.143);
+      s.bezierCurveTo(0.059, 0.15, 0.119, 0.051, 0.126, -0.044);
+      s.bezierCurveTo(0.122, -0.071, 0.113, -0.064, 0.094, -0.042);
+      s.bezierCurveTo(0.022, 0.034, -0.042, 0.026, -0.105, -0.063);
+      s.quadraticCurveTo(-0.122, -0.083, -0.128, -0.07);
+    }
     const geom = new THREE.ExtrudeGeometry(s, {
       depth: 0.013,
       curveSegments: 12,
@@ -291,12 +369,37 @@ export function createNox(THREE) {
       bevelThickness: 0.01,
       bevelSegments: 3,
     });
-    const eye = mesh(head, "Luminous crescent eye", geom, eyeLight);
+    const eye = mesh(head, eyeName, geom, eyeLight);
     const x = side * 0.255,
-      y = 0.102 + side * 0.01;
+      y = thoughtful ? (side < 0 ? 0.15 : 0.122) : 0.102 + side * 0.01;
     eye.position.set(x, y, faceZ(x, y) + 0.008);
     eye.rotation.y = side * 0.35;
     eye.rotation.z = side * 0.055;
+    if (thoughtful) {
+      // The small upper-right pupils give the optically uneven eyes a shared gaze.
+      sphere(
+        eye,
+        "Stargazing pupil",
+        lacquer("#773e58"),
+        0.025,
+        0.033,
+        0.028,
+        0.037,
+        0.046,
+        0.009,
+      );
+      sphere(
+        eye,
+        "Eye catchlight",
+        eyeLight,
+        0.035,
+        0.049,
+        0.037,
+        0.012,
+        0.013,
+        0.004,
+      );
+    }
     eyes.push(eye);
     const curve = [
       [-0.106, 0.045],
@@ -305,7 +408,12 @@ export function createNox(THREE) {
       [0.092, 0.047],
     ].map(([dx, dy]) => {
       const xx = x + dx,
-        yy = 0.267 + dy + side * 0.013;
+        yy = thoughtful
+          ? 0.291 +
+            dy +
+            dx * (side < 0 ? 0.44 : -0.28) +
+            (side < 0 ? 0.052 : -0.026)
+          : 0.267 + dy + side * 0.013;
       return [xx, yy, faceZ(xx, yy) + 0.013];
     });
     cord(head, "Amber eyebrow", brass, curve, 0.013);
@@ -325,36 +433,57 @@ export function createNox(THREE) {
     blushDot.rotation.y = side * 0.46;
     blushDot.rotation.z = side * 0.13;
   }
-  crescent(-1);
-  crescent(1);
-  const smile = new THREE.Shape();
-  smile.moveTo(-0.068, 0);
-  smile.quadraticCurveTo(0.004, -0.025, 0.071, 0.005);
-  smile.quadraticCurveTo(0.043, -0.104, -0.006, -0.091);
-  smile.quadraticCurveTo(-0.052, -0.085, -0.068, 0);
-  const mouth = mesh(
-    head,
-    "Happy smile",
-    new THREE.ExtrudeGeometry(smile, {
-      depth: 0.006,
-      bevelEnabled: false,
-      curveSegments: 10,
-    }),
-    lacquer("#20101f"),
-  );
-  mouth.position.set(0, -0.114, faceZ(0, -0.114) + 0.012);
-  sphere(
-    head,
-    "Smile glint",
-    lacquer("#bf6571"),
-    0.005,
-    -0.178,
-    faceZ(0, -0.114) + 0.023,
-    0.032,
-    0.013,
-    0.007,
-  );
-
+  faceEye(-1);
+  faceEye(1);
+  if (thoughtful) {
+    cord(
+      head,
+      "Thoughtful half smile",
+      lacquer("#160f24"),
+      [
+        [0.01, -0.142, faceZ(0.01, -0.142) + 0.014],
+        [0.07, -0.159, faceZ(0.07, -0.159) + 0.014],
+        [0.11, -0.135, faceZ(0.11, -0.135) + 0.014],
+      ],
+      0.014,
+    );
+  } else {
+    const smile = new THREE.Shape();
+    smile.moveTo(-0.068, 0);
+    smile.quadraticCurveTo(0.004, -0.025, 0.071, 0.005);
+    smile.quadraticCurveTo(0.043, -0.104, -0.006, -0.091);
+    smile.quadraticCurveTo(-0.052, -0.085, -0.068, 0);
+    const mouth = mesh(
+      head,
+      excited ? "Open singing mouth" : "Happy smile",
+      new THREE.ExtrudeGeometry(smile, {
+        depth: 0.006,
+        bevelEnabled: false,
+        curveSegments: 10,
+      }),
+      lacquer("#20101f"),
+    );
+    mouth.position.set(0, -0.114, faceZ(0, -0.114) + 0.012);
+    if (excited) {
+      mouth.scale.set(1.76, 1.75, 1);
+      mouth.position.y = -0.084;
+    }
+    const smileGlint = sphere(
+      head,
+      "Smile glint",
+      lacquer("#bf6571"),
+      0.005,
+      -0.178,
+      faceZ(0, -0.114) + 0.023,
+      0.032,
+      0.013,
+      0.007,
+    );
+    if (excited) {
+      smileGlint.scale.set(0.061, 0.026, 0.009);
+      smileGlint.position.set(0.013, -0.204, mouth.position.z + 0.01);
+    }
+  }
   // Two cushioned folded lapels tuck under a metal badge.
   function lapel(side) {
     const geo = new THREE.Shape();
@@ -386,8 +515,8 @@ export function createNox(THREE) {
   sphere(rig, "Clasp setting", brass, 0, 1.157, badgeZ, 0.151, 0.151, 0.067);
   sphere(
     rig,
-    "Plum enamel",
-    violet,
+    excited ? "Glacier enamel" : "Plum enamel",
+    excited ? lacquer("#287a9e") : violet,
     0,
     1.157,
     badgeZ + 0.046,
@@ -402,28 +531,44 @@ export function createNox(THREE) {
     gold,
   );
   edge.position.set(0, 1.157, badgeZ + 0.057);
-  const star = new THREE.Shape();
-  for (let i = 0; i < 8; i++) {
-    const a = pi / 2 - (i * pi) / 4,
-      rad = i % 2 ? 0.043 : 0.104;
-    const px = rad * Math.cos(a),
-      py = rad * Math.sin(a);
-    if (!i) star.moveTo(px, py);
-    else star.lineTo(px, py);
+  if (excited) {
+    const inlay = lapisSnowflake(0.097);
+    const snow = mesh(
+      rig,
+      "Snowflake clasp inlay",
+      new THREE.ExtrudeGeometry(inlay, {
+        depth: 0.014,
+        bevelSegments: 2,
+        bevelSize: 0.0028,
+        bevelThickness: 0.005,
+      }),
+      ribbonTrim,
+    );
+    snow.position.set(0, 1.157, badgeZ + 0.085);
+  } else {
+    const star = new THREE.Shape();
+    for (let i = 0; i < 8; i++) {
+      const a = pi / 2 - (i * pi) / 4,
+        rad = i % 2 ? 0.043 : 0.104;
+      const px = rad * Math.cos(a),
+        py = rad * Math.sin(a);
+      if (!i) star.moveTo(px, py);
+      else star.lineTo(px, py);
+    }
+    star.closePath();
+    const charm = mesh(
+      rig,
+      "Compass star",
+      new THREE.ExtrudeGeometry(star, {
+        depth: 0.018,
+        bevelThickness: 0.008,
+        bevelSize: 0.005,
+        bevelSegments: 2,
+      }),
+      gold,
+    );
+    charm.position.set(0, 1.157, badgeZ + 0.085);
   }
-  star.closePath();
-  const charm = mesh(
-    rig,
-    "Compass star",
-    new THREE.ExtrudeGeometry(star, {
-      depth: 0.018,
-      bevelThickness: 0.008,
-      bevelSize: 0.005,
-      bevelSegments: 2,
-    }),
-    gold,
-  );
-  charm.position.set(0, 1.157, badgeZ + 0.085);
   for (const y of [0.845, 0.595]) {
     for (const side of [-1, 1]) {
       const x = side * (y > 0.8 ? 0.172 : 0.202),
@@ -559,37 +704,82 @@ export function createNox(THREE) {
   ];
   mesh(
     hatRig,
-    "Plum satin hatband",
+    thoughtful
+      ? "Midnight ribbon"
+      : excited
+        ? "Frost silk ribbon"
+        : "Plum satin hatband",
     ringSurface(bandRows, 64, bandPoint),
-    double(violet),
+    double(ribbon),
   );
   for (const row of [bandRows[0], bandRows[3]]) {
     cord(
       hatRig,
       "Hatband edging",
-      violetEdge,
+      ribbonTrim,
       Array.from({ length: 32 }, (_, i) => bandPoint(row, i / 32)),
       0.009,
       true,
     );
   }
-  // A tiny squash on the eyes keeps the blink readable even when Nox is far away.
-  root.userData.animate = function animate(time, reduced = false) {
-    if (reduced) {
-      rig.position.y = 0;
-      rig.rotation.z = 0;
-      wave.rotation.z = -1;
-      head.rotation.z = 0.025;
-      eyes.forEach((eye) => (eye.scale.y = 1));
-      return;
+  if (thoughtful) {
+    // The enamel moon and two pearls are mounted on the ribbon over the temple.
+    const crescent = new THREE.Shape();
+    crescent.moveTo(0.058, 0.114);
+    crescent.bezierCurveTo(-0.124, 0.168, -0.163, -0.08, -0.015, -0.107);
+    crescent.quadraticCurveTo(0.052, -0.123, 0.111, -0.051);
+    crescent.bezierCurveTo(-0.016, -0.096, -0.051, 0.061, 0.058, 0.114);
+    const pin = mesh(
+      hatRig,
+      "Crescent moon pin",
+      new THREE.ExtrudeGeometry(crescent, {
+        depth: 0.023,
+        bevelSize: 0.004,
+        bevelThickness: 0.006,
+        bevelSegments: 2,
+        curveSegments: 12,
+      }),
+      gold,
+    );
+    const [x, y, z] = bandPoint([0.084, 1.006], 0.068);
+    pin.position.set(x, y, z + 0.025);
+    pin.rotation.y = 0.42;
+    for (const [dx, dy, sz] of [
+      [0.08, 0.036, 0.018],
+      [0.106, 0.074, 0.011],
+    ]) {
+      sphere(pin, "Stardust pearl", eyeLight, dx, dy, 0.026, sz, sz, sz);
     }
-    rig.position.y = 0.013 * (1 - Math.cos(time * 2.05));
-    rig.rotation.z = 0.008 * Math.sin(time * 1.45);
-    head.rotation.z = 0.025 + 0.018 * Math.sin(time * 1.5 + 0.3);
-    wave.rotation.z =
-      -1 + 0.09 * Math.sin(time * 3.6) + 0.035 * Math.sin(time * 5.4);
-    const phase = (time + 1.8) % 5.6;
-    const blink = phase < 0.19 ? 1 - 0.87 * Math.sin((pi * phase) / 0.19) : 1;
+  }
+  const restingHeadTilt = thoughtful ? -0.105 : excited ? -0.082 : 0.025;
+  if (thoughtful) {
+    head.rotation.y = 0.085;
+    head.rotation.x = -0.063;
+  }
+  if (excited) {
+    head.rotation.x = -0.044;
+    rig.position.x = 0.025;
+  }
+  root.userData.animate = function animate(time, reduced = false) {
+    const t = reduced ? 0 : time,
+      breath = reduced ? 0 : 1 - Math.cos(t * (excited ? 3.1 : 2.05));
+    rig.position.y = breath * (excited ? 0.038 : 0.013);
+    rig.rotation.z =
+      (excited ? -0.025 : 0) + (reduced ? 0 : 0.008 * Math.sin(t * 1.45));
+    head.rotation.z =
+      restingHeadTilt +
+      (reduced ? 0 : 0.018 * Math.sin(t * (thoughtful ? 0.83 : 1.5) + 0.3));
+    const swing = reduced
+      ? 0
+      : thoughtful
+        ? 0.025 * Math.sin(t * 1.2)
+        : 0.09 * Math.sin(t * 3.6) + 0.035 * Math.sin(t * 5.4);
+    wave.rotation.z = rightArmAngle + swing;
+    if (excited)
+      otherArm.rotation.z = 1.11 + (reduced ? 0 : 0.115 * Math.sin(t * 3.4));
+    const phase = (t + 1.8) % 5.6;
+    const blink =
+      !reduced && phase < 0.19 ? 1 - 0.87 * Math.sin((pi * phase) / 0.19) : 1;
     eyes.forEach((eye) => (eye.scale.y = blink));
   };
   root.userData.animate(0, true);

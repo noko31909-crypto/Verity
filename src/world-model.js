@@ -2,11 +2,14 @@ import * as THREE from "three";
 import { island, pad, batch } from "./terrain.js";
 import { createNox } from "./nox.js";
 import { createPalace } from "./palace.js";
-import { createRelic } from "./relics.js";
+import { createLandmark } from "./landmarks.js";
 export const tilt = 0.4;
 export const zones = [
   {
     name: "The Arcane Isles",
+    biome: "warm",
+    mood: "joy",
+    moodTitle: "Your familiar",
     heading: "Welcome back!",
     intro: "Continue your quest and\nmaster algorithms.",
     action: "Continue Learning",
@@ -18,8 +21,11 @@ export const zones = [
   },
   {
     name: "The Practice Grove",
-    heading: "Practice Grove",
-    intro: "Sharpen your skills, one\nchallenge at a time.",
+    biome: "night",
+    mood: "thoughtful",
+    moodTitle: "Deep in thought",
+    heading: "Observatory",
+    intro: "Practise logic, code and maths\nunder the stars.",
     action: "Choose a challenge",
     page: "practice",
     hero: "grove",
@@ -29,6 +35,9 @@ export const zones = [
   },
   {
     name: "The Echo Spire",
+    biome: "ice",
+    mood: "excited",
+    moodTitle: "Full of excitement",
     heading: "Voice Arena",
     intro: "Talk through Codeforces\nproblems with Nox.",
     action: "Enter Voice Arena",
@@ -39,7 +48,17 @@ export const zones = [
     lesson: "Codeforces",
   },
 ];
-export function buildPiece(kind) {
+export function pieceKey(kind, region) {
+  return region && kind !== zones[region].hero
+    ? kind + "-" + zones[region].biome
+    : kind;
+}
+export function buildPiece(
+  kind,
+  region = kind === "grove" ? 1 : kind === "arena" ? 2 : 0,
+) {
+  const zone = zones[region],
+    style = zone.biome;
   let group = new THREE.Group(),
     anim;
   if (kind === "familiar") {
@@ -48,11 +67,12 @@ export function buildPiece(kind) {
       rz: 1.23,
       depth: 1.3,
       seed: 38,
+      style,
       garden: true,
     });
     ground.position.set(-0.38, -0.03, 0);
     group.add(ground);
-    const nox = createNox(THREE);
+    const nox = createNox(THREE, zone.mood);
     nox.scale.setScalar(1.48);
     nox.rotation.y = 0.13;
     group.add(nox);
@@ -64,24 +84,24 @@ export function buildPiece(kind) {
       depth: 1.21,
       seed: kind === "palace" ? 21 : kind === "grove" ? 4 : 13,
       garden: true,
-      river: true,
-      style: kind === "grove" ? "aqua" : "warm",
+      river: region === 0,
+      style,
     });
     group.add(ground);
     const prop =
-      kind === "palace"
-        ? createPalace(THREE)
-        : createRelic(THREE, kind === "grove" ? "compass" : "mic");
+      kind === "palace" ? createPalace(THREE) : createLandmark(THREE, kind);
     prop.position.y = 0.022;
     prop.rotation.y = kind === "palace" ? -0.16 : -0.17;
-    prop.scale.setScalar(kind === "palace" ? 0.98 : 1.47);
+    prop.scale.setScalar(0.98);
     group.add(prop);
     group = batch(group);
   } else if (kind === "far") {
     group.add(
-      island({ rx: 0.6, rz: 0.4, depth: 0.67, seed: 22, garden: true }),
+      island({ rx: 0.6, rz: 0.4, depth: 0.67, seed: 22, garden: true, style }),
     );
-    const tower = createPalace(THREE);
+    const tower = region
+      ? createLandmark(THREE, zone.hero)
+      : createPalace(THREE);
     tower.scale.setScalar(0.23);
     group.add(tower);
     group = batch(group);
@@ -92,13 +112,10 @@ export function buildPiece(kind) {
         rz: 0.86,
         depth: 0.86,
         seed: kind === "check" ? 41 : 26,
-        style: kind === "mic" || kind === "math" ? "aqua" : "warm",
+        style,
       }),
     );
-    const button = pad(
-      kind,
-      kind === "mic" || kind === "math" ? "aqua" : "warm",
-    );
+    const button = pad(kind, style);
     button.scale.set(1, 0.9, 0.91);
     group.add(button);
     group = batch(group);

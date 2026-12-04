@@ -273,8 +273,14 @@ function dressStation(key) {
   panel.dataset.view = key;
   panel.dataset.theme = kind;
   const figure = panel.querySelector(".station-figure");
+  const mood = $("#world").dataset.mood || "joy";
   figure.dataset.relic = kind;
-  figure.querySelector(".relic-poster").src = "assets/relics/" + kind + ".webp";
+  figure.dataset.mood = mood;
+  const region = $("#world").dataset.biome;
+  figure.querySelector(".relic-poster").src =
+    kind === "nox" && (region === "night" || region === "ice")
+      ? "assets/map-pieces/familiar-" + region + ".webp"
+      : "assets/relics/" + kind + ".webp";
 }
 function openPage(key) {
   closeMenu();
@@ -456,14 +462,26 @@ function openPage(key) {
       ) +
       "</div>";
   } else if (key === "nox") {
-    view =
-      '<img class="nox-portrait" src="trainer/assets/nox-playful.png" alt="Nox in a floppy orange wizard hat">' +
-      h(
-        "YOUR FAMILIAR",
-        "Meet Nox",
+    const mood = $("#world").dataset.mood;
+    const greetings = {
+      joy: [
         "“I’m Nox. Bring me a tricky idea and we’ll trace it together. Shall we try a Codeforces problem?”",
-      ) +
-      btn("voice", "Talk with Nox");
+        "voice",
+        "Talk with Nox",
+      ],
+      thoughtful: [
+        "“I’m counting the stars again. A loop would make the job easier! Want to trace one with me?”",
+        "past-2",
+        "Trace a loop",
+      ],
+      excited: [
+        "“Hear that echo? Tell me how you’d solve a problem. I’m ready to listen!”",
+        "voice",
+        "Enter Voice Arena",
+      ],
+    };
+    const [greeting, page, action] = greetings[mood] || greetings.joy;
+    view = h("YOUR FAMILIAR", "Meet Nox", greeting) + btn(page, action);
   }
   content.innerHTML = view;
   if (!view) {

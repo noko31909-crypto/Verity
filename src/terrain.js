@@ -131,6 +131,49 @@ function bush(group, x, z, size, rand, tint) {
     leaf.scale.y = 0.9;
   }
 }
+const terrainColors = {
+  warm: {
+    surface: "#ffd6a5",
+    rock: ["#f3ca96", "#c194a9", "#997fa7", "#826a9d", "#614f87"],
+    foliage: ["#ffb54c", "#ffa14f", "#f38a4a", "#ffc966"],
+    crystal: "#ffc468",
+    pad: "#ffad43",
+    ring: "#fff1a0",
+  },
+  night: {
+    surface: "#426966",
+    rock: ["#4a7676", "#445269", "#373953", "#29374b", "#22273e"],
+    foliage: ["#246665", "#328885", "#4c9280"],
+    crystal: "#e79f69",
+    pad: "#63999e",
+    ring: "#f0c385",
+  },
+  ice: {
+    surface: "#ebfaff",
+    rock: ["#c1e6f2", "#8acbdd", "#64a7c6", "#607eb2", "#4e6397"],
+    foliage: ["#a9dfed", "#7dc9df", "#d3ecff"],
+    crystal: "#97efea",
+    pad: "#639fe1",
+    ring: "#bafff4",
+  },
+};
+function conifer(group, x, z, size) {
+  for (const [y, r, h, color] of [
+    [0.14, 0.06, 0.3, "#574557"],
+    [0.32, 0.29, 0.42, "#204e55"],
+    [0.55, 0.23, 0.43, "#286769"],
+    [0.78, 0.15, 0.36, "#438c81"],
+  ]) {
+    mesh(
+      group,
+      new THREE.ConeGeometry(r * size, h * size, 7),
+      material(color),
+      x,
+      y * size,
+      z,
+    );
+  }
+}
 function rockBody(g, rx, rz, depth, style, rand) {
   const count = 13,
     phase = rand() * 0.5,
@@ -163,17 +206,14 @@ function rockBody(g, rx, rz, depth, style, rand) {
       color.push(col.r, col.g, col.b);
     }
   };
-  const stone =
-    style === "aqua"
-      ? ["#a1d0b6", "#788bab", "#6c679e", "#574e89", "#474472"]
-      : ["#f3ca96", "#c194a9", "#997fa7", "#826a9d", "#614f87"];
+  const stone = terrainColors[style].rock;
   for (let i = 0; i < count; i++) {
     const j = (i + 1) % count;
     add(
       [0, 0.015, 0],
       rows[0][j],
       rows[0][i],
-      style === "aqua" ? "#bad3a6" : "#ffd6a5",
+      terrainColors[style].surface,
       0.95 + rand() * 0.05,
     );
     for (let k = 0; k < rows.length - 1; k++) {
@@ -222,17 +262,19 @@ export function island({
   const g = new THREE.Group(),
     rand = random(seed);
   rockBody(g, rx, rz, depth, style, rand);
-  const leaves =
-    style === "aqua"
-      ? ["#64bfaf", "#91d5aa", "#69bba1"]
-      : ["#ffb54c", "#ffa14f", "#f38a4a", "#ffc966"];
+  const leaves = terrainColors[style].foliage;
   const small = garden ? 8 : 3;
   for (let i = 0; i < small; i++) {
     const a = rand() * TAU,
       x = Math.cos(a) * rx * 0.85,
       z = Math.sin(a) * rz * 0.82;
     if (garden && z < 0.3) {
-      bush(g, x, z, 0.4 + rand() * 0.65, rand, leaves);
+      const size = 0.4 + rand() * 0.65;
+      if (style === "night") conifer(g, x, z, size);
+      else if (style === "ice") {
+        shard(g, x, 0, z, size, terrainColors.ice.crystal, -0.19);
+        shard(g, x + 0.09, 0, z + 0.03, size * 0.68, "#85b9e9", 0.24);
+      } else bush(g, x, z, size, rand, leaves);
       continue;
     }
     for (let n = 0; n < 3; n++) {
@@ -256,7 +298,7 @@ export function island({
       0.01,
       Math.sin(a) * rz * 0.81,
       0.11 + rand() * (garden ? 0.42 : 0.18),
-      style === "aqua" ? "#87f1dc" : "#ffc468",
+      terrainColors[style].crystal,
       rand() * 0.35 - 0.175,
     );
   }
@@ -309,8 +351,7 @@ export function island({
 }
 export function pad(kind, theme = "warm") {
   const group = new THREE.Group();
-  const gold = theme === "aqua" ? "#63cdbb" : "#ffad43",
-    pale = theme === "aqua" ? "#caf7da" : "#fff1a0";
+  const { pad: gold, ring: pale } = terrainColors[theme];
   const shape = [
     [0, 0.014],
     [0.76, 0.014],
@@ -414,7 +455,7 @@ export function pad(kind, theme = "warm") {
   }
   return batch(group);
 }
-export function bridge(a, b, i) {
+export function bridge(a, b, i, theme = "warm") {
   const curve = new THREE.CatmullRomCurve3([
     a,
     a
@@ -453,10 +494,13 @@ export function bridge(a, b, i) {
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   geo.setIndex(ix);
   geo.computeVertexNormals();
-  const m = material("#fbcf9b", 0.1);
+  const m = material(
+    theme === "night" ? "#66858b" : theme === "ice" ? "#91d4ec" : "#fbcf9b",
+    0.1,
+  );
   m.side = THREE.DoubleSide;
   mesh(group, geo, m);
-  path(group, l, 0.028, "#ffdf91", 0.2, 0.2);
-  path(group, r, 0.028, "#ffdf91", 0.2, 0.2);
+  path(group, l, 0.028, terrainColors[theme].ring, 0.2, 0.2);
+  path(group, r, 0.028, terrainColors[theme].ring, 0.2, 0.2);
   return batch(group);
 }
