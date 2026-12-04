@@ -2,46 +2,244 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AlgoQuest — тренажёр по алгоритмам</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <title>AlgoQuest</title>
+  <meta name="description" content="Тренажёр по алгоритмам: три карточки перед уроком, разбор причины каждой ошибки и задачи под слабое место.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="landing.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FF8A1F' d='M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z'/%3E%3C/svg%3E">
 </head>
 <body>
-  <div class="sky" aria-hidden="true"></div>
 
-  <header class="top wrap">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
-        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC466"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient></defs>
-        <path fill="url(#lg)" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/>
-      </svg>
+<header class="nav">
+  <div class="in">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC466"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient></defs><path fill="url(#g)" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>
+      AlgoQuest
+    </a>
+    <nav class="links" aria-label="Разделы">
+      <a href="#how">Как это работает</a>
+      <a href="#features">Возможности</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+    <a class="btn sm" href="app.html">Начать</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="in">
       <div>
-        <div class="brand-name">AlgoQuest</div>
-        <div class="brand-sub">Тренажёр по алгоритмам</div>
+        <p class="tag">(Алгоритмы · подготовка к уроку информатики)</p>
+        <h1>Тренажёр, который понимает, <mark>почему</mark> ты ошибся</h1>
+        <p class="lead">Три карточки за три минуты. Нокс найдёт причину каждой ошибки, даст повторить только неверные карточки и подберёт новую задачу под слабое место.</p>
+        <div class="ctas">
+          <a class="btn" href="app.html"><span class="play"></span>Начать тренировку</a>
+          <a class="btn ghost" href="#how">Как это работает</a>
+        </div>
+        <p class="calm">Без регистрации · в браузере и на телефоне</p>
+      </div>
+      <div class="art" aria-hidden="true">
+        <img class="castle" src="assets/castle.webp" alt="" width="620" height="470">
+        <img class="nox-hero" src="assets/nox-hero.webp" alt="" width="417" height="546">
+        <div class="float f1"><b>Похоже, причина: ошибка на единицу</b>Посчитай повторы по одному: 1-й, 2-й, 3-й, 4-й. Сигналов 4.</div>
+        <div class="float f2">
+          <div class="row"><span>Циклы</span><span>32% → 71%</span></div>
+          <div class="track"><i style="width:71%"></i></div>
+        </div>
       </div>
     </div>
-    <div class="chips" id="chips"></div>
-  </header>
+  </section>
 
-  <main class="wrap layout">
-    <section id="screen" class="panel quest" aria-live="polite"></section>
-    <aside class="side" id="side"></aside>
-  </main>
+  <div class="strip" aria-hidden="true">
+    <div class="tape" id="tape"></div>
+  </div>
 
-  <footer class="wrap foot">
-    Нокс — проводник AlgoQuest · клавиши <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> — выбор, <kbd>Enter</kbd> — подтвердить / далее
-  </footer>
+  <section class="band" id="how">
+    <div class="in">
+      <p class="num">(01)</p>
+      <h2>Ошибка полезна, когда понятна её причина</h2>
+      <p class="sub">Обычная викторина говорит только «неверно». AlgoQuest объясняет, какое заблуждение стоит за ответом, и тренирует именно его.</p>
+      <div class="steps">
+        <article class="card step">
+          <div class="n">01</div>
+          <h3>Ответь на карточку</h3>
+          <p>По одному вопросу. Выбери вариант и подтверди: без выбора дальше не пройти.</p>
+          <div class="mock">
+            <div>Сколько раз прозвучит сигнал по команде «повторить 4 раза»?</div>
+            <div class="opt"><span class="k">1</span>1</div>
+            <div class="opt sel"><span class="k">2</span>3</div>
+            <div class="opt"><span class="k">3</span>4</div>
+          </div>
+        </article>
+        <article class="card step">
+          <div class="n">02</div>
+          <h3>Узнай причину</h3>
+          <p>Каждый неверный вариант связан с типичным заблуждением. Нокс объясняет его простыми словами.</p>
+          <div class="mock">
+            <div class="bub">Похоже, это <span class="hl">ошибка на единицу</span>. Повторов ровно 4, на каждом по сигналу.</div>
+          </div>
+        </article>
+        <article class="card step">
+          <div class="n">03</div>
+          <h3>Закрепи</h3>
+          <p>Повтори только ошибки, а потом реши новые задачи, которые модель подобрала под слабое место.</p>
+          <div class="mock">
+            <div class="path"><span class="dot ok">✓</span><span class="line"></span><span class="dot bad">✗</span><span class="line"></span><span class="dot now">3</span></div>
+            <div>Новая задача: «для i от 2 до 6 включительно: подать сигнал»</div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 
-  <script src="js/quiz.js"></script>
-  <script src="js/diagnosis.js"></script>
-  <script src="js/bkt.js"></script>
-  <script src="js/generator.js"></script>
-  <script src="js/trace.js"></script>
-  <script src="js/ml.js"></script>
-  <script src="js/ui.js"></script>
+  <section class="band" id="features">
+    <div class="in show">
+      <div>
+        <p class="num">(02)</p>
+        <h2>Как на уроке, только с разбором</h2>
+        <p class="sub">Основной сценарий сделан точно по заданию: результат и история раундов всегда на виду.</p>
+        <ul class="ticks">
+          <li>Результат «X из 3» после основной попытки</li>
+          <li>Повтор только тех карточек, где была ошибка, пока все не будут решены</li>
+          <li>История каждого раунда: верно и всего карточек</li>
+          <li>Клавиши 1, 2, 3 и Enter для быстрой тренировки</li>
+        </ul>
+      </div>
+      <div class="screen" aria-hidden="true">
+        <span class="pill">Основная попытка</span>
+        <p class="q">Зачёт дают при балле ≥ 70. Что получит ученик с 70 баллами?</p>
+        <div class="opt ok"><span class="k">1</span>Зачёт ✓</div>
+        <div class="opt bad"><span class="k">2</span>Незачёт ✗</div>
+        <div class="who">
+          <img src="assets/nox-confused.png" alt="" width="64" height="64">
+          <div class="bub">Знак ≥ читается «больше <span class="hl">или равно</span>». 70 ≥ 70 — верно, значит, зачёт.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="in show flip">
+      <div>
+        <p class="num">(03)</p>
+        <h2>Нокс знает типичные ошибки</h2>
+        <p class="sub">Для каждого неверного варианта записана своя причина. Тренажёр показывает её сразу после ответа, а в итоге собирает список найденных причин.</p>
+      </div>
+      <div class="card scroll">
+        <table>
+          <thead><tr><th>Вопрос</th><th>Ответ</th><th>Причина</th></tr></thead>
+          <tbody>
+            <tr><td><code>x = x + 2</code></td><td>3</td><td>Кажется, что присваивание не меняет переменную</td></tr>
+            <tr><td><code>x = x + 2</code></td><td>6</td><td>Перепутана операция</td></tr>
+            <tr><td><code>повторить 4</code></td><td>1</td><td>Тело цикла будто выполняется один раз</td></tr>
+            <tr><td><code>повторить 4</code></td><td>3</td><td>Ошибка на единицу</td></tr>
+            <tr><td><code>≥ 70</code></td><td>Незачёт</td><td>Знак ≥ перепутан со знаком &gt;</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="in show">
+      <div>
+        <p class="num">(04)</p>
+        <h2>Модель знаний считает честно</h2>
+        <p class="sub">Bayesian Knowledge Tracing после каждого ответа пересчитывает вероятность, что навык освоен. Верный ответ на повторе почти не повышает оценку: ты уже видел правильный вариант.</p>
+        <ul class="ticks">
+          <li>Три навыка: присваивание, циклы, сравнения</li>
+          <li>Задачи «Закрепить» подбираются под неисправленное заблуждение</li>
+          <li>Заблуждение считается исправленным после двух новых верных задач</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="ringrow">
+          <div class="ring"><span>71%</span></div>
+          <div><b style="font-size:19px">Основы алгоритмов</b><br><span style="color:var(--muted);font-size:15px">пример после тренировки</span></div>
+        </div>
+        <div class="sk"><div class="row"><span>Присваивание</span><span>84%</span></div><div class="track"><i style="width:84%"></i></div></div>
+        <div class="sk"><div class="row"><span>Циклы</span><span>71%</span></div><div class="track"><i style="width:71%"></i></div></div>
+        <div class="sk"><div class="row"><span>Сравнения</span><span>58%</span></div><div class="track"><i style="width:58%"></i></div></div>
+        <div class="formula">P(L|верно) = P(L)(1−S) / [P(L)(1−S) + (1−P(L))G]
+P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="in show flip">
+      <div>
+        <p class="num">(05)</p>
+        <h2>«Покажи по шагам»</h2>
+        <p class="sub">После ответа можно пройти задачу шаг за шагом: как меняется переменная, сколько раз выполнился цикл и где граница у сравнения.</p>
+      </div>
+      <div class="card" aria-hidden="true">
+        <div class="code">  x = 3
+▶ x = x + 2      <b>x = 5</b></div>
+        <div class="bells">🔔🔔🔔🔔</div>
+        <div class="trio">
+          <div class="np f">69 ≥ 70<br>Незачёт</div>
+          <div class="np p me">70 ≥ 70<br>Зачёт</div>
+          <div class="np p">71 ≥ 70<br>Зачёт</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="faq">
+    <div class="in">
+      <p class="num">(06)</p>
+      <h2>Вопросы</h2>
+      <div class="faq">
+        <details><summary>Нужна регистрация?</summary><p>Нет. Тренажёр открывается в браузере и сразу готов к работе, на компьютере и на телефоне.</p></details>
+        <details><summary>Это нейросеть?</summary><p>Нет. Разбор ошибок и подбор задач работают по прозрачным правилам и формуле BKT прямо в браузере. Каждое утверждение проверено автотестами, а все ответы в новых задачах вычисляет программа.</p></details>
+        <details><summary>Откуда берутся новые задачи?</summary><p>Их создаёт генератор по шаблонам навыка. Модель выбирает навык и заблуждение, которое ещё не исправлено, и не повторяет задачи, которые ты уже видел.</p></details>
+        <details><summary>Сохраняется ли прогресс?</summary><p>Прогресс хранится до перезагрузки страницы. Кнопка «Начать заново» очищает историю.</p></details>
+        <details><summary>Кто сделал AlgoQuest?</summary><p>Команда школьной лиги хакатона Co-Pilot School Final 2026, направление EdTech.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band final">
+    <div class="in">
+      <div class="card">
+        <img src="assets/nox-celebrating.png" alt="Нокс празднует" width="360" height="360">
+        <div>
+          <h2>Три минуты, и ты знаешь, где ошибаешься</h2>
+          <p class="sub" style="margin-bottom:24px">Пройди три карточки перед уроком. Нокс уже ждёт.</p>
+          <a class="btn" href="app.html"><span class="play"></span>Начать тренировку</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    <div class="cols">
+      <div>
+        <a class="brand" href="#top" style="margin-bottom:10px">AlgoQuest</a>
+        <p>Тренажёр по алгоритмам с разбором причин ошибок.</p>
+      </div>
+      <div><h4>Тренажёр</h4><a href="app.html">Начать</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></div>
+      <div><h4>Проект</h4><p>Co-Pilot School Final 2026</p><p>Школьная лига · EdTech</p></div>
+      <div><h4>Код</h4><a href="https://github.com/noko31909-crypto/unoficial">GitHub</a><a href="app.html">Демо</a></div>
+    </div>
+    <p class="copy">© 2026 AlgoQuest. Нокс — маскот проекта.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const topics = ['<code>x = x + 2</code>', 'Присваивание', '<code>повторить 4 раза</code>', 'Циклы', 'Ошибка на единицу', '<code>≥ 70</code>', 'Сравнения', 'Повтор ошибок', 'Модель знаний BKT', '<code>для i от 2 до 6</code>', 'Покажи по шагам', 'История раундов'];
+  const tape = document.getElementById('tape');
+  const html = topics.map(t => '<span class="chip">' + t + '</span>').join('');
+  tape.innerHTML = html + html;
+}
+</script>
 </body>
 </html>
