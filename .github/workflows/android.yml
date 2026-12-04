@@ -24,12 +24,12 @@ jobs:
           java-version: 17
 
       - name: Тесты
-        run: node tests/run.js
-
-      - name: Собрать веб-часть
         run: |
-          mkdir -p mobile/www
-          cp -r index.html app.html lessons.html landing.css style.css lessons.css lesson-stage.css js assets mobile/www/
+          node tests/run.js
+          node dist/trainer/tests/run.js
+
+      - name: Веб-часть из dist (тот же сайт, что в браузере)
+        run: node mobile/prepare-www.mjs
 
       - name: Создать Android-проект
         working-directory: mobile
