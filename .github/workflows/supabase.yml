@@ -25,11 +25,10 @@ jobs:
           version: latest
           github-token: ${{ github.token }}
       - name: Prepare public browser configuration
-        id: browser
         continue-on-error: true
         run: |
           python3 - <<'PYTHON'
-          import json, os, pathlib, re, urllib.parse, urllib.request
+          import json, os, re, urllib.parse, urllib.request
           ref = os.environ["PROJECT_REF"]
           api = f"https://api.supabase.com/v1/projects/{ref}/api-keys"
           def read(url):
@@ -44,19 +43,13 @@ jobs:
           key = item.get("api_key", "")
           if item.get("type") != "publishable" or not re.fullmatch(r"sb_publishable_[A-Za-z0-9_-]+", key):
               raise SystemExit("Could not obtain the public browser key.")
-          pathlib.Path("public-connection.json").write_text(json.dumps({"supabaseUrl": f"https://{ref}.supabase.co", "publishableKey": key}))
+          print("NOXEL_PUBLIC_CONNECTION=" + json.dumps({"supabaseUrl": f"https://{ref}.supabase.co", "publishableKey": key}))
           PYTHON
-      - uses: actions/upload-artifact@v4
-        if: steps.browser.outcome == 'success'
-        with:
-          name: public-browser-connection
-          path: public-connection.json
-          retention-days: 1
       - name: Apply migrations and deploy tutor
         run: |
           supabase link --project-ref "$PROJECT_REF"
-          supabase db push --linked
-          supabase functions deploy noxel-tutor --project-ref "$PROJECT_REF"
+          supabase db push --remote --yes
+          supabase functions deploy noxel-tutor --project-ref "$PROJECT_REF" --yes
       - name: Enable anonymous learner accounts
         run: |
           curl --silent --show-error --fail --output /dev/null --request PATCH \
