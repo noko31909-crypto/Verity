@@ -215,5 +215,24 @@ test('≥ 70: 69 — незачёт, 70 и 71 — зачёт', () => {
   eq(Tr.trace(Q.cardById(3)).map(s => [s.value, s.pass]), [[69, false], [70, true], [71, true]]);
 });
 
+console.log('\nУроки за 30 секунд');
+const LS = require('../js/lessons.js');
+test('18 уроков, у каждого свой slug', () => {
+  eq(LS.LESSONS.length, 18);
+  eq(new Set(LS.LESSONS.map(l => l.slug)).size, 18);
+});
+test('Симуляция каждой программы выводит верный ответ', () => {
+  for (const l of LS.LESSONS) {
+    const outs = l.steps.filter(s => s.out !== undefined).map(s => s.out);
+    eq([l.id, outs[outs.length - 1]], [l.id, l.check || l.answer]);
+  }
+});
+test('Верный и частый неверный ответ есть среди вариантов', () => {
+  for (const l of LS.LESSONS) eq([l.id, l.options.includes(l.answer), l.options.includes(l.wrong), l.answer !== l.wrong], [l.id, true, true, true]);
+});
+test('Подсветка шагов указывает на существующие строки кода', () => {
+  for (const l of LS.LESSONS) for (const s of l.steps) eq([l.id, s.line >= 0 && s.line < l.code.length], [l.id, true]);
+});
+
 console.log(`\n${passed} пройдено, ${failed} провалено\n`);
 process.exit(failed ? 1 : 0);
