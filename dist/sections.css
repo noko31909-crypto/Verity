@@ -724,3 +724,7 @@
 .code-smart a {
   color: inherit;
 }
+
+.tutor-discussion{margin-top:1.5rem}
+.tutor-discussion textarea{display:block;width:100%;margin:8px 0;padding:.6rem;font:inherit;border-radius:8px}
+.tutor-discussion .transcript:empty{display:none}

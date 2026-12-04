@@ -60,7 +60,9 @@
       locked = true;
       state.answers[state.level].push({ id: current.task.id, selected });
       save(); render();
-      const ok = selected === current.task.answer;
+      const task = current.task;
+      const ok = selected === task.answer;
+      Learning.record("code", task.skill, task.id, ok, 1 / task.options.length, task.misconceptions[selected]?.code);
       live.textContent = (ok ? 'Верно. ' : 'Неверно. Правильный ответ: ' + current.task.answer + '. ') + current.task.explain;
       if (window.FX) { FX.sound(ok ? 'ok' : 'bad'); if (ok) FX.confetti(false); }
     }

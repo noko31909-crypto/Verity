@@ -1,0 +1,8 @@
+project_id = "noxel"
+
+[auth]
+enable_anonymous_sign_ins = true
+
+[functions.noxel-tutor]
+# The function validates the user's JWT with Auth before reserving a model call.
+verify_jwt = false

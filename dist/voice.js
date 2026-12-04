@@ -223,7 +223,7 @@ function runVoice() {
       const el = document.createElement("div");
       el.className = "message " + msg.role;
       const author = document.createElement("b");
-      author.textContent = msg.role === "user" ? t("You", "Ты") : "Nox";
+      author.textContent = msg.role === "user" ? t("You", "Ты") : (msg.source || "Nox");
       el.append(author, document.createTextNode(msg.text));
       thread.append(el);
     }
@@ -254,12 +254,13 @@ function runVoice() {
       icon("sound") + (v.audio ? t("On", "Вкл") : t("Off", "Выкл"));
     if (!v.audio) window.speechSynthesis?.cancel();
   };
-  function submitIdea() {
+  const send = $("#voice-form button[type=submit]");
+  async function submitIdea() {
     const idea = input.value.trim();
-    if (!idea) return;
+    if (!idea || send.disabled) return;
     stopVoice();
     $("#dictate").innerHTML = icon("mic") + t("Speak", "Говорить");
-    let reply;
+    let reply, source;
     if (v.mode === "idea") {
       const context = history
         .filter((x) => x.role === "user" && x.mode === "idea")
@@ -268,6 +269,29 @@ function runVoice() {
         .concat(idea)
         .join(" ");
       reply = makeFeedback(p, context, v.lang);
+      source = t("Local hint", "Локальная подсказка");
+      if (window.NoxelCloud?.configured) {
+        const messages = history.filter(x => x.mode === "idea")
+          .map(x => ({role:x.role === "user" ? "user" : "assistant", content:x.text}));
+        messages.push({role:"user", content:idea});
+        send.disabled = true;
+        input.readOnly = true;
+        $("#dictate").disabled = true;
+        status.textContent = t("Nox is thinking…", "Нокс обдумывает ответ…");
+        try {
+          reply = await NoxelCloud.discuss({domain:"codeforces",problem:p.title+" · "+p[v.lang]},
+            messages, v.lang, AbortSignal.timeout(55000));
+          source = "Nox · Grok";
+        } catch (error) {
+          source = error.message === "quota" ? t("Daily AI limit · Local hint","Дневной лимит ИИ · Локальная подсказка")
+            : t("AI unavailable · Local hint","ИИ недоступен · Локальная подсказка");
+        } finally {
+          send.disabled = false;
+          input.readOnly = false;
+          if (input.isConnected) $("#dictate").disabled = false;
+        }
+        if (!input.isConnected) return;
+      }
     } else {
       const current = v.cases[p.id] ?? 0,
         correct =
@@ -283,7 +307,7 @@ function runVoice() {
           ) + p.check[ru ? 1 : 0];
       if (correct) {
         v.cases[p.id] = (current + 1) % p.cases.length;
-        if (current === 2) {
+        if (current === p.cases.length - 1) {
           reply +=
             " " +
             t(
@@ -304,7 +328,7 @@ function runVoice() {
     }
     history.push(
       { role: "user", text: idea, mode: v.mode },
-      { role: "nox", text: reply, mode: v.mode },
+      { role: "nox", text: reply, mode: v.mode, source },
     );
     drawHistory();
     input.value = "";

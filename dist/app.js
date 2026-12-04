@@ -378,21 +378,21 @@ function renderView(key, content) {
     if (key === "learn")
       view += '<div class="action-row"><a class="primary" href="lessons.html">Видеотека уроков</a></div>';
     if (key === "mathematics")
-      view +=
+      view = btn("math","Подобрать математическую задачу") + view +
         '<section class="math-topics"><h2>Практика по темам</h2>' +
         mathTopicLinks() +
         "</section>";
   } else if (key === "practice") {
     view =
       '<h2>Choose a challenge</h2><div class="stack practice-grid">' +
-      row("code", "code", "Код на Python", "225 задач: три уровня, по четыре ступени") +
-      row("logic", "logic", "Logic", "Evaluate a condition") +
       row(
         "math",
         "sigma",
         "Математика",
-        "Дроби, проценты, уравнения и другие темы",
+        "Автоподбор и разбор ошибок: от порядка действий до уравнений",
       ) +
+      row("code", "code", "Код на Python", "225 задач: три уровня, по четыре ступени") +
+      row("logic", "logic", "Логика", "Проверь условие") +
       row(
         "voice",
         "mic",
@@ -575,6 +575,7 @@ function renderView(key, content) {
     view = h("YOUR FAMILIAR", "Meet Nox", greeting) + btn(page, action);
   }
   content.innerHTML = view;
+  if(key==="profile" && window.NoxelCloud){const status=document.createElement("p");status.id="cloud-status";status.setAttribute("role","status");status.textContent=NoxelCloud.status;content.append(status);}
   if (!view) {
     panel.close();
     return;
@@ -648,6 +649,7 @@ function showLesson(l, content) {
         String(l.number).padStart(2, "0") +
         '.mp4"></video></details>'
       : "");
+  mountTutor(content,course?"course":"code",[l.title,l.code,l.q].filter(Boolean).join("\n"),l.why);
   const check = $("#check-answer"),
     answers = Array.from(content.querySelectorAll("[data-answer]"));
   answers.forEach(
@@ -674,12 +676,14 @@ function showLesson(l, content) {
     checked = true;
     const good = selected === l.right,
       won = good && recordWin(l.id, 50);
+    const cause=!good && l.answers[selected]===l.commonWrong ? l.mistake : "";
+    Learning.record(course?"course":"code",l.id,l.id,good,1/l.answers.length,cause);
     answers.forEach((b) => (b.disabled = true));
     $("#feedback").innerHTML =
       '<p class="note"><strong>' +
       (good ? "Верно!" : "Разберём решение.") +
       "</strong> " +
-      asText(l.why) +
+      (cause?asText("Возможная причина: "+cause)+". ":"")+asText(l.why) +
       (won ? " <b>+50 XP · +5 gems</b>" : "") +
       "</p>" +
       (l.steps

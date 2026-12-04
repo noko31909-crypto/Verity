@@ -9,7 +9,7 @@ const at = (base, p) => new URL(p, base);
 
 async function page(src, dst, replacements) {
   const source = await readFile(at(root, src), "utf8");
-  let html = source.replaceAll('href="dist/', 'href="');
+  let html = source.replaceAll('href="dist/', 'href="').replaceAll('src="dist/', 'src="');
   for (const [from, to] of replacements) html = html.split(from).join(to);
   await writeFile(at(dist, dst), html);
 }
