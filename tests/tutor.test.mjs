@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {makeHandler} from "../supabase/functions/noxel-tutor/handler.js";
 
-const env = {SUPABASE_URL:"https://db.example", SUPABASE_ANON_KEY:"anon", XAI_API_KEY:"server-only"};
+const env = {SUPABASE_URL:"https://db.example", SUPABASE_ANON_KEY:"anon", OPENAI_API_KEY:"server-only"};
 const body = {topic:{domain:"math",problem:"4 + 2 × 3"},lang:"ru",messages:[{role:"user",content:"Почему получается 18?"}]};
 function call(handler, payload = body, token = "Bearer session") {
   return handler(new Request("https://example.test/tutor", {method:"POST",headers:{Authorization:token},body:JSON.stringify(payload)}));
@@ -13,8 +13,10 @@ test("A verified learner gets a contextual response in Russian", async () => {
     urls.push(url);
     if (url.endsWith("/user")) return Response.json({id:"learner"});
     if (url.includes("/rpc/")) return Response.json(true);
+    assert.equal(url, "https://api.openai.com/v1/responses");
     assert.equal(options.headers.Authorization, "Bearer server-only");
     const sent = JSON.parse(options.body);
+    assert.equal(sent.model,"gpt-4.1-mini");
     assert.equal(sent.store,false);
     assert.match(sent.instructions,/Russian/);
     assert.match(sent.input[0].content,/4 \+ 2/);
