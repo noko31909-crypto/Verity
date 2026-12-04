@@ -72,6 +72,9 @@ function createMap(mount) {
     templates = new Map(),
     pieces = [],
     roads = [];
+  const remembered = history.state?.algoquestRegion;
+  const startingRegion =
+    Number.isInteger(remembered) && zones[remembered] ? remembered : 0;
   let renderer = null,
     layout,
     width,
@@ -80,9 +83,9 @@ function createMap(mount) {
     prevTime = 0,
     elapsed = 0,
     needsDraw = true,
-    progress = 0,
-    goal = 0,
-    selected = 0,
+    progress = startingRegion,
+    goal = startingRegion,
+    selected = startingRegion,
     pointer = null,
     hover = null;
   const look = { x: 0, y: 0 },
@@ -354,6 +357,9 @@ function createMap(mount) {
   function setGoal(value) {
     goal = clamp(value, 0, 2);
     selected = Math.round(goal);
+    if (history.state?.algoquestRegion !== selected) {
+      history.replaceState({ ...history.state, algoquestRegion: selected }, "");
+    }
     stationText();
     needsDraw = true;
     wake();
@@ -644,12 +650,14 @@ function createMap(mount) {
     e.preventDefault();
     setGoal(selected + (e.key === "ArrowLeft" ? -1 : 1));
   });
-  panel.addEventListener("close", () => {
+  function resumeMap() {
     stationText();
     needsDraw = true;
     prevTime = 0;
     wake();
-  });
+  }
+  panel.addEventListener("close", resumeMap);
+  window.addEventListener("pageshow", resumeMap);
   reduced.addEventListener("change", () => {
     needsDraw = true;
     wake();

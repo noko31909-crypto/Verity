@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="adventure.css" />
     <script src="icons.js" defer></script>
     <script src="voice.js" defer></script>
+    <script src="routes.js" defer></script>
     <script src="app.js" defer></script>
     <script src="world.js" defer></script>
   </head>
@@ -85,23 +86,21 @@
       </header>
       <aside id="main-navigation" class="sidebar" aria-label="Main navigation">
         <nav>
-          <button class="nav-item selected" data-open="home">
-            <i data-icon="home"></i>Home</button
-          ><button class="nav-item" data-open="learn">
-            <i data-icon="book"></i>Learn</button
-          ><button class="nav-item" data-open="practice">
-            <i data-icon="code"></i>Practice</button
-          ><button class="nav-item" data-open="quests">
-            <i data-icon="flag"></i>Quests</button
-          ><button class="nav-item" data-open="leaderboard">
-            <i data-icon="trophy"></i>Leaderboard</button
-          ><button class="nav-item" data-open="profile">
+          <a class="nav-item selected" href="./" aria-current="page">
+            <i data-icon="home"></i>Home</a
+          ><a class="nav-item" href="learn/"> <i data-icon="book"></i>Learn</a
+          ><a class="nav-item" href="practice/">
+            <i data-icon="code"></i>Practice</a
+          ><a class="nav-item" href="quests/"> <i data-icon="flag"></i>Quests</a
+          ><a class="nav-item" href="leaderboard/">
+            <i data-icon="trophy"></i>Leaderboard</a
+          ><a class="nav-item" href="profile/">
             <i data-icon="user"></i>Profile
-          </button>
+          </a>
           <div class="nav-line"></div>
-          <button class="nav-item arena-nav" data-open="voice">
+          <a class="nav-item arena-nav" href="voice/">
             <i data-icon="mic"></i>Voice Arena
-          </button>
+          </a>
         </nav>
       </aside>
       <button

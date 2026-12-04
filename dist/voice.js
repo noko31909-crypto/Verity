@@ -148,9 +148,8 @@ function runVoice() {
     t = (en, rus) => (ru ? rus : en);
   const history = (v.threads[p.id] ??= []),
     testIndex = v.cases[p.id] ?? 0;
-  const edit = document.querySelector("#panel-content");
+  const edit = document.querySelector("#page-content");
   edit.innerHTML =
-    '<div class="coach-head"><img src="trainer/assets/nox-thinking.png" alt=""><div><span class="smallcap">CODEFORCES</span><h2>Voice Arena</h2></div></div>' +
     '<div class="voice-selects"><div><label for="problem">' +
     t("Problem", "Задача") +
     '</label><select id="problem">' +

@@ -4,6 +4,7 @@ const dayKey = (d = new Date()) =>
     String(d.getMonth() + 1).padStart(2, "0"),
     String(d.getDate()).padStart(2, "0"),
   ].join("-");
+const currentPage = document.body.dataset.page;
 const defaultPlayer = {
   name: "Zhantore",
   baseDate: dayKey(),
@@ -15,15 +16,17 @@ const defaultPlayer = {
   claimed: [],
   read: false,
 };
-let player;
-try {
-  player = {
-    ...defaultPlayer,
-    ...JSON.parse(localStorage.getItem("algoquest-player-v1") || "{}"),
-  };
-} catch {
-  player = { ...defaultPlayer };
+function readPlayer(previous = defaultPlayer) {
+  try {
+    return {
+      ...defaultPlayer,
+      ...JSON.parse(localStorage.getItem("algoquest-player-v1") || "{}"),
+    };
+  } catch {
+    return previous;
+  }
 }
+let player = readPlayer();
 function save() {
   try {
     localStorage.setItem("algoquest-player-v1", JSON.stringify(player));
@@ -44,7 +47,8 @@ function refreshDay() {
 }
 const $ = (s) => document.querySelector(s),
   panel = $("#panel"),
-  content = $("#panel-content");
+  modalContent = $("#panel-content"),
+  pageContent = $("#page-content");
 const asText = (v) =>
   String(v).replace(
     /[&<>"']/g,
@@ -156,6 +160,7 @@ function gemBalance() {
   return 260 + Object.keys(player.wins).length * 5 + player.claimed.length * 15;
 }
 function recordWin(id, xp) {
+  player = readPlayer(player);
   refreshDay();
   if (hasWin(id)) return false;
   player.wins[id] = { xp, date: dayKey() };
@@ -179,7 +184,13 @@ function updateHome() {
   $("#xp").textContent = (xp % 5000).toLocaleString("en-US") + " / 5,000 XP";
   $("#xp-bar").style.width = (xp % 5000) / 50 + "%";
   $("#gem-top").textContent = gemBalance();
-  $("#streak-top").textContent = $("#streak-big").textContent = player.streak;
+  $("#streak-top").textContent = player.streak;
+  $("#unread").hidden = player.read;
+  if (currentPage) {
+    updatePageProgress();
+    return;
+  }
+  $("#streak-big").textContent = player.streak;
   $("#daily-count").textContent = Math.min(3, player.daily) + " / 3";
   $("#daily-fill").style.width = (Math.min(3, player.daily) / 3) * 100 + "%";
   const n = totalLessons(),
@@ -212,7 +223,32 @@ function updateHome() {
     .join("");
   $("#unread").hidden = player.read;
 }
-const h = (cap, title, intro = "") =>
+function pageHref(key) {
+  return pageRoutes[key === "lesson" ? nextLesson().id : key];
+}
+function updatePageProgress() {
+  const host = $("#hero-progress");
+  if (currentPage === "learn") {
+    host.innerHTML =
+      '<a class="primary" href="' +
+      pageHref("lesson") +
+      '">' +
+      icon("play") +
+      ' Continue learning</a><span class="hero-count">' +
+      totalLessons() +
+      " / 18 lessons</span>";
+  } else if (currentPage === "quests") {
+    host.innerHTML =
+      '<span class="hero-count">' +
+      art.gem +
+      " " +
+      gemBalance() +
+      " gems</span>";
+  } else if (currentPage === "profile") {
+    $(".section-hero h1").textContent = player.name;
+  }
+}
+const modalHeading = (cap, title, intro = "") =>
   '<div class="smallcap">' +
   cap +
   '</div><h2 id="dialog-title">' +
@@ -220,8 +256,8 @@ const h = (cap, title, intro = "") =>
   "</h2>" +
   (intro ? '<p class="intro">' + intro + "</p>" : "");
 const row = (dest, ic, title, sub, tail = "") =>
-  '<button class="row" data-open="' +
-  dest +
+  '<a class="row" href="' +
+  pageHref(dest) +
   '">' +
   iconWrap(ic) +
   "<span><strong>" +
@@ -230,10 +266,10 @@ const row = (dest, ic, title, sub, tail = "") =>
   sub +
   "</small></span><b>" +
   tail +
-  "</b></button>";
+  "</b></a>";
 const iconWrap = (key) => '<i data-icon="' + key + '">' + icon(key) + "</i>";
 const btn = (dest, label) =>
-  '<button class="primary" data-open="' + dest + '">' + label + "</button>";
+  '<a class="primary" href="' + pageHref(dest) + '">' + label + "</a>";
 function setExpanded(button, expanded, target) {
   const label = (expanded ? "Collapse " : "Expand ") + target;
   button.setAttribute("aria-expanded", String(expanded));
@@ -244,7 +280,7 @@ $(".nav-edge").addEventListener("click", (event) => {
   const folded = $("#world").classList.toggle("nav-folded");
   setExpanded(event.currentTarget, !folded, "navigation");
 });
-$(".stats-edge").addEventListener("click", (event) => {
+$(".stats-edge")?.addEventListener("click", (event) => {
   const stats = $("#adventure-stats");
   stats.hidden = !stats.hidden;
   setExpanded(event.currentTarget, !stats.hidden, "adventure stats");
@@ -286,7 +322,13 @@ function openPage(key) {
   closeMenu();
   stopVoice();
   if (key === "home") {
-    if (panel.open) panel.close();
+    if (currentPage) location.assign(new URL("./", document.baseURI).href);
+    else if (panel.open) panel.close();
+    return;
+  }
+  const href = pageHref(key);
+  if (href) {
+    location.assign(new URL(href, document.baseURI).href);
     return;
   }
   dressStation(key);
@@ -296,45 +338,52 @@ function openPage(key) {
     "aria-label",
     key === "voice" ? "Codeforces Voice Arena" : "AlgoQuest " + key,
   );
+  renderView(key, modalContent);
+}
+function renderView(key, content) {
+  const h = modalHeading;
   if (key === "voice") {
     runVoice();
     return;
   }
   const specific = lessons.find((x) => x.id === key);
   if (key === "lesson" || specific) {
-    showLesson(specific || nextLesson());
+    showLesson(specific || nextLesson(), content);
     return;
   }
   const xp = totalXp();
   let view = "";
   if (key === "learn") {
+    const path = [lessons[6], lessons[7], ...mainLessons];
     view =
-      h(
-        "LEARNING PATH",
-        "Algorithms Fundamentals",
-        "Follow the path from variables to sorting.",
-      ) +
-      '<div class="stack">' +
-      [lessons[6], lessons[7], ...mainLessons]
-        .map((l, i) =>
-          row(
-            l.id,
-            i < 2 || hasWin(l.id) ? "check" : "book",
-            l.title,
-            i < 2 || hasWin(l.id) ? "Review lesson" : "Learn and practice",
-            i < 2 || hasWin(l.id) ? "✓" : "+50 XP",
-          ),
-        )
+      '<section class="lesson-path"><h2>Lesson path</h2><ol>' +
+      path
+        .map((l, i) => {
+          const completed = i < 2 || hasWin(l.id),
+            current = !completed && l === nextLesson();
+          return (
+            '<li><a href="' +
+            pageHref(l.id) +
+            '" class="path-stop ' +
+            (completed ? "done" : current ? "current" : "") +
+            '"><span class="path-medal">' +
+            (completed ? icon("check") : icon("book")) +
+            '</span><span class="stop-title"><small>' +
+            (i < 2
+              ? "FOUNDATIONS"
+              : "LESSON " + String(i + 2).padStart(2, "0")) +
+            "</small><strong>" +
+            l.title +
+            '</strong></span><span class="stop-status">' +
+            (completed ? "Review" : current ? "Continue" : "Start lesson") +
+            "</span></a></li>"
+          );
+        })
         .join("") +
-      "</div>";
+      "</ol></section>";
   } else if (key === "practice") {
     view =
-      h(
-        "TRAINING GROUNDS",
-        "Practice",
-        "Choose a skill to practise with Nox.",
-      ) +
-      '<div class="stack">' +
+      '<h2>Choose a challenge</h2><div class="stack practice-grid">' +
       row("code", "code", "Code", "Trace values and assignments") +
       row("logic", "logic", "Logic", "Evaluate a condition") +
       row("math", "sigma", "Math", "Work with integers and remainders") +
@@ -348,39 +397,66 @@ function openPage(key) {
       iconWrap("book") +
       "<span><strong>Тренажёр с Ноксом</strong><small>3 карточки · диагностика и повтор ошибок</small></span></a></div>";
   } else if (key === "quests") {
+    const quests = [
+      {
+        id: "daily-" + dayKey(),
+        title: "Daily explorer",
+        desc: "Complete three lessons today.",
+        count: Math.min(player.daily, 3),
+        goal: 3,
+        icon: "book",
+        page: "lesson",
+        action: "Open lesson",
+      },
+      {
+        id: "first-voice",
+        title: "Voice challenger",
+        desc: "Finish all three test cases for one Codeforces problem.",
+        count: Object.keys(player.wins).some((id) => id.startsWith("cf-"))
+          ? 1
+          : 0,
+        goal: 1,
+        icon: "mic",
+        page: "voice",
+        action: "Enter Voice Arena",
+      },
+    ];
     view =
-      h("QUEST LOG", "Your Quests") +
-      '<div class="stack">' +
-      [
-        [
-          "daily-" + dayKey(),
-          "Daily explorer",
-          "Complete 3 lessons today",
-          player.daily >= 3,
-        ],
-        [
-          "first-voice",
-          "Voice challenger",
-          "Finish 3 test cases for one Codeforces problem",
-          Object.keys(player.wins).some((id) => id.startsWith("cf-")),
-        ],
-      ]
-        .map(
-          ([id, title, desc, ready]) =>
-            '<div class="row"><span><strong>' +
-            title +
-            "</strong><small>" +
-            desc +
-            "</small></span><b>" +
-            (player.claimed.includes(id)
-              ? "Claimed"
-              : ready
-                ? '<button class="soft" data-claim="' +
-                  id +
-                  '">Claim 15 ◆</button>'
-                : "+15 ◆") +
-            "</b></div>",
-        )
+      '<h2>Quest log</h2><div class="quest-grid">' +
+      quests
+        .map((q) => {
+          const claimed = player.claimed.includes(q.id);
+          const action = claimed
+            ? '<span class="claimed">' + icon("check") + " Claimed</span>"
+            : q.count === q.goal
+              ? '<button class="primary" data-claim="' +
+                q.id +
+                '">Claim reward</button>'
+              : btn(q.page, q.action);
+          return (
+            '<article class="quest-card"><div class="quest-top">' +
+            iconWrap(q.icon) +
+            '<span class="reward">' +
+            art.gem +
+            " 15 gems</span></div><h3>" +
+            q.title +
+            "</h3><p>" +
+            q.desc +
+            '</p><div class="quest-meter"><progress aria-label="' +
+            q.title +
+            '" value="' +
+            q.count +
+            '" max="' +
+            q.goal +
+            '"></progress><b>' +
+            q.count +
+            " / " +
+            q.goal +
+            "</b></div>" +
+            action +
+            "</article>"
+          );
+        })
         .join("") +
       "</div>";
   } else if (key === "leaderboard") {
@@ -388,11 +464,7 @@ function openPage(key) {
       (a, b) => b[1].xp - a[1].xp,
     );
     view =
-      h(
-        "PERSONAL RECORDS",
-        "Leaderboard",
-        "Your completed challenges, ranked by XP earned on this device.",
-      ) +
+      "<h2>Challenge scores</h2>" +
       (entries.length
         ? '<div class="stack">' +
           entries
@@ -416,9 +488,7 @@ function openPage(key) {
           btn("lesson", "Start a lesson"));
   } else if (key === "profile") {
     view =
-      '<div class="profile-head"><img src="trainer/assets/nox-happy.png" alt=""><div>' +
-      h("ADVENTURER PROFILE", asText(player.name)) +
-      '</div></div><div class="profile-stats"><div><b>' +
+      '<h2>Adventurer stats</h2><div class="profile-stats"><div><b>' +
       xp.toLocaleString("en-US") +
       "</b><small>Experience</small></div><div><b>" +
       gemBalance() +
@@ -426,7 +496,7 @@ function openPage(key) {
       totalLessons() +
       ' / 18</b><small>Lessons</small></div></div><form id="profile-form"><label for="profile-name">Adventurer name</label><input id="profile-name" required maxlength="26" value="' +
       asText(player.name) +
-      '"><div class="action-row"><button class="primary">Save profile</button></div></form>';
+      '"><div class="action-row"><button class="primary">Save profile</button><span id="profile-save-status" role="status"></span></div></form>';
   } else if (key === "streak") {
     view =
       h("ADVENTURE ACTIVITY", "Daily Streak") +
@@ -499,22 +569,21 @@ function openPage(key) {
         $("#profile-name").oninput = (e) => e.target.setCustomValidity("");
         return;
       }
+      player = readPlayer(player);
       player.name = name;
       save();
       updateHome();
-      panel.close();
+      $("#profile-save-status").textContent = "Profile saved.";
     };
 }
-function showLesson(l) {
+function showLesson(l, content) {
   let selected = -1,
     checked = false;
   const review = l.id.startsWith("past-") || hasWin(l.id);
   content.innerHTML =
-    h(
-      review ? "LESSON REVIEW" : "ALGORITHMS FUNDAMENTALS",
-      l.title,
-      l.concept,
-    ) +
+    '<p class="lesson-intro">' +
+    l.concept +
+    "</p>" +
     '<pre class="lesson-code">' +
     asText(l.code) +
     "</pre><h3>" +
@@ -548,9 +617,11 @@ function showLesson(l) {
   check.onclick = () => {
     if (checked) {
       if (selected === l.right) {
-        panel.close();
+        openPage(
+          ["code", "logic", "math"].includes(l.id) ? "practice" : "learn",
+        );
       } else {
-        showLesson(l);
+        showLesson(l, content);
       }
       return;
     }
@@ -565,7 +636,11 @@ function showLesson(l) {
       l.why +
       (won ? " <b>+50 XP · +5 gems</b>" : "") +
       "</p>";
-    check.textContent = good ? "Back to map" : "Try again";
+    check.textContent = good
+      ? ["code", "logic", "math"].includes(l.id)
+        ? "Back to practice"
+        : "Back to lessons"
+      : "Try again";
   };
 }
 document.addEventListener("click", (e) => {
@@ -575,11 +650,14 @@ document.addEventListener("click", (e) => {
     return;
   }
   const claim = e.target.closest("[data-claim]");
-  if (claim && !player.claimed.includes(claim.dataset.claim)) {
-    player.claimed.push(claim.dataset.claim);
-    save();
+  if (claim) {
+    player = readPlayer(player);
+    if (!player.claimed.includes(claim.dataset.claim)) {
+      player.claimed.push(claim.dataset.claim);
+      save();
+    }
     updateHome();
-    openPage("quests");
+    renderView("quests", pageContent);
     return;
   }
   if (e.target.closest("[data-menu]")) {
@@ -601,13 +679,21 @@ panel.addEventListener("click", (e) => {
   }
 });
 panel.addEventListener("close", stopVoice);
-window.addEventListener("pageshow", () => {
+window.addEventListener("pagehide", stopVoice);
+window.addEventListener("pageshow", (event) => {
+  player = readPlayer(player);
   try {
     if (localStorage.getItem("algoquest-trainer-cleared") === "1")
       recordWin("trainer", 75);
   } catch {}
   updateHome();
+  if (
+    event.persisted &&
+    ["learn", "quests", "leaderboard", "profile"].includes(currentPage)
+  )
+    renderView(currentPage, pageContent);
 });
+if (currentPage) renderView(currentPage, pageContent);
 paintIcons();
 updateHome();
 save();

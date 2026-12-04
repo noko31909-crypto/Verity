@@ -1006,3 +1006,8 @@ dialog#panel {
   .relic-poster {
   mix-blend-mode: normal;
 }
+a.nav-item,
+a.primary,
+a.row {
+  text-decoration: none;
+}
