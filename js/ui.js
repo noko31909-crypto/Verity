@@ -70,6 +70,7 @@
   }
 
   function beep() {
+    if (window.FX) return FX.sound('tick');
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
@@ -354,7 +355,8 @@
     const correct = correctness().filter(Boolean).length;
     chips.replaceChildren(
       h('span', { class: 'chip' }, h('span', { class: 'ico' }, icon('map', 18)), app.practice ? 'Закрепление' : Quiz.roundLabel(g.round)),
-      h('span', { class: 'chip', title: 'Всего верных ответов' }, h('span', { class: 'ico gem' }, icon('gem', 18)), correct)
+      h('span', { class: 'chip', title: 'Всего верных ответов' }, h('span', { class: 'ico gem' }, icon('gem', 18)), correct),
+      window.FX && h('button', { class: 'chip sound', type: 'button', 'aria-pressed': String(!FX.muted), onclick: () => { FX.setMuted(!FX.muted); if (!FX.muted) FX.sound('ok'); renderChips(); } }, FX.muted ? 'Звук выкл' : 'Звук вкл')
     );
   }
 
@@ -362,6 +364,7 @@
 
   function doPrimary() {
     const p = app.practice;
+    let fx = null;
     if (p) {
       if (p.phase === 'question' && p.selected !== null) {
         p.lastCorrect = p.selected === p.task.answer;
@@ -369,19 +372,25 @@
         p.results.push(p.lastCorrect);
         p.phase = 'feedback';
         app.practiceAnswers.push({ task: p.task, selected: p.selected });
+        fx = p.lastCorrect ? 'ok' : 'bad';
       } else if (p.phase === 'feedback') {
         if (p.idx + 1 < PRACTICE_SIZE) {
           const r = analysis();
           Object.assign(p, { task: r.nextTask, reason: r.reason, idx: p.idx + 1, selected: null, phase: 'question' });
-        } else p.phase = 'done';
+        } else { p.phase = 'done'; fx = p.correct ? 'win' : null; }
       }
     } else {
       const g = app.game;
-      if (g.phase === 'question') app.game = Quiz.confirm(g);
-      else if (g.phase === 'feedback') app.game = Quiz.next(g);
-      else if (g.phase === 'result') app.game = Quiz.startRetry(g);
+      if (g.phase === 'question') {
+        app.game = Quiz.confirm(g);
+        if (app.game.phase === 'feedback') fx = app.game.lastCorrect ? 'ok' : 'bad';
+      } else if (g.phase === 'feedback') {
+        app.game = Quiz.next(g);
+        if (app.game.phase === 'result' && Quiz.isFinished(app.game)) fx = 'win';
+      } else if (g.phase === 'result') app.game = Quiz.startRetry(g);
     }
     render();
+    if (fx && window.FX) { FX.sound(fx); if (fx !== 'bad') FX.confetti(fx === 'win'); }
     const btn = document.getElementById('primary');
     if (btn) btn.focus();
   }

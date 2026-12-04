@@ -1,6 +1,7 @@
 @font-face { font-family: "Nunito"; src: url("assets/fonts/Nunito.woff") format("woff"); font-weight: 200 1000; font-display: swap; }
 :root { color-scheme: dark; --night: #1A0F2E; --deep: #2c1860; --orange: #FF8A1F; --amber: #FFC466; --cream: #FFEFD6; --muted: #cbbdf5; --panel: rgba(44,24,96,.78); --panel2: rgba(26,15,58,.62); --edge: rgba(255,255,255,.12); --ok: #5fe3a1; --bad: #ff8080; --grad: linear-gradient(180deg,#FFA43A,#FF8A1F); --ease: cubic-bezier(.22,1,.36,1); }
 * { box-sizing: border-box; min-width: 0; }
+html { background: #2a1658; }
 body { margin: 0; color: #fff; font: 600 17px/1.5 "Nunito", system-ui, sans-serif; background: linear-gradient(160deg, #2a1658 0%, #3A2270 45%, #4b2fa3 100%) fixed; min-height: 100vh; }
 a { color: inherit; }
 .in { max-width: 1200px; margin: 0 auto; padding-left: max(5vw,16px,env(safe-area-inset-left,0px)); padding-right: max(5vw,16px,env(safe-area-inset-right,0px)); }
@@ -9,7 +10,7 @@ a { color: inherit; }
 .top-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-block: calc(env(safe-area-inset-top,0px) + 20px) 10px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 900; font-size: 22px; }
 .brand svg { width: 30px; height: 30px; }
-.top-bar nav { margin-left: auto; display: flex; gap: 10px; }
+.top-bar nav { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
 .pillbtn { text-decoration: none; font-weight: 800; border: 2px solid rgba(255,239,214,.3); border-radius: 999px; padding: 8px 16px; color: var(--cream); transition: border-color .2s; }
 .pillbtn:hover { border-color: var(--amber); }
 .pillbtn.solid { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 4px 0 #c4600a; }
@@ -43,3 +44,18 @@ h1 { font-size: clamp(34px,5vw,56px); line-height: 1.05; letter-spacing: -0.03em
 .native .web-only { display: none !important; }
 .lite .player { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(14,8,30,.97); }
 .lcard small.code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+
+/* ---------- прогресс и фильтры ---------- */
+.progress-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--edge); border-radius: 22px; padding: 14px 16px; margin-bottom: 14px; }
+.pbar { flex: 1 1 220px; height: 12px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; }
+.pbar i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg,#5fe3a1,#2de0c0); transition: width .6s var(--ease); }
+#ptext { font-weight: 900; color: var(--cream); }
+.progress-row .pillbtn { font: inherit; font-weight: 800; cursor: pointer; }
+.progress-row .pillbtn[hidden] { display: none; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.filters button { font: inherit; font-size: 15px; font-weight: 800; color: var(--cream); background: var(--panel2); border: 1px solid var(--edge); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--cream); color: #2c1860; border-color: var(--cream); }
+.filters button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+.lcard.seen .no { background: linear-gradient(180deg,#5fe3a1,#22b87a); box-shadow: 0 0 16px rgba(95,227,161,.35); }
+.lcard .tag.ok { color: var(--ok); border-color: rgba(95,227,161,.4); }
+.empty { color: var(--muted); padding: 20px 0; }

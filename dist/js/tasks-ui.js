@@ -62,6 +62,7 @@
       save(); render();
       const ok = selected === current.task.answer;
       live.textContent = (ok ? 'Верно. ' : 'Неверно. Правильный ответ: ' + current.task.answer + '. ') + current.task.explain;
+      if (window.FX) { FX.sound(ok ? 'ok' : 'bad'); if (ok) FX.confetti(false); }
     }
     const btn = document.getElementById('primary');
     if (btn) btn.focus();

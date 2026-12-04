@@ -187,3 +187,7 @@ tr.last td { color: var(--amber); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .chip.link { min-height: 44px; }
 .lite .panel { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(44,24,96,.94); }
+
+button.chip { font: inherit; font-weight: 800; color: var(--cream); cursor: pointer; min-height: 44px; }
+button.chip[aria-pressed="false"] { opacity: .7; }
+button.chip:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
