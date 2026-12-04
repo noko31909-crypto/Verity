@@ -1,0 +1,9 @@
+{
+  "appId": "kz.algoquest.app",
+  "appName": "AlgoQuest",
+  "webDir": "www",
+  "backgroundColor": "#2c1860",
+  "android": {
+    "backgroundColor": "#2c1860"
+  }
+}
