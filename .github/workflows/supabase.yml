@@ -24,19 +24,9 @@ jobs:
         with:
           version: latest
           github-token: ${{ github.token }}
-      - name: Apply migrations and deploy tutor
-        run: |
-          supabase link --project-ref "$PROJECT_REF"
-          supabase db push
-          supabase functions deploy noxel-tutor --project-ref "$PROJECT_REF"
-      - name: Enable anonymous learner accounts
-        run: |
-          curl --silent --show-error --fail --output /dev/null --request PATCH \
-            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
-            --header 'Content-Type: application/json' \
-            --data '{"external_anonymous_users_enabled":true}' \
-            "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth"
       - name: Prepare public browser configuration
+        id: browser
+        continue-on-error: true
         run: |
           python3 - <<'PYTHON'
           import json, os, pathlib, re, urllib.parse, urllib.request
@@ -57,7 +47,20 @@ jobs:
           pathlib.Path("public-connection.json").write_text(json.dumps({"supabaseUrl": f"https://{ref}.supabase.co", "publishableKey": key}))
           PYTHON
       - uses: actions/upload-artifact@v4
+        if: steps.browser.outcome == 'success'
         with:
           name: public-browser-connection
           path: public-connection.json
           retention-days: 1
+      - name: Apply migrations and deploy tutor
+        run: |
+          supabase link --project-ref "$PROJECT_REF"
+          supabase db push --linked
+          supabase functions deploy noxel-tutor --project-ref "$PROJECT_REF"
+      - name: Enable anonymous learner accounts
+        run: |
+          curl --silent --show-error --fail --output /dev/null --request PATCH \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            --header 'Content-Type: application/json' \
+            --data '{"external_anonymous_users_enabled":true}' \
+            "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth"
