@@ -319,7 +319,7 @@ function openPage(key) {
   panel.scrollTop = 0;
   panel.setAttribute(
     "aria-label",
-    key === "voice" ? "Codeforces Voice Arena" : "AlgoQuest " + key,
+    key === "voice" ? "Codeforces Voice Arena" : "Noxel " + key,
   );
   renderView(key, modalContent);
 }
