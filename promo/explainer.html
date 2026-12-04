@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>AlgoQuest — explainer</title>
+<link rel="stylesheet" href="../lesson-stage.css">
+<style>
+@font-face { font-family: "Nunito"; src: url("../assets/fonts/Nunito.woff") format("woff"); font-weight: 200 1000; }
+@font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/JetBrainsMono.woff") format("woff"); font-weight: 100 800; }
+html, body { margin: 0; background: #000; overflow: hidden; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: "Nunito", system-ui, sans-serif; color: #FFEFD6; background: #120a2e; }
+#stage * { box-sizing: border-box; }
+.a { position: absolute; left: 0; top: 0; }
+.sc { position: absolute; inset: 0; overflow: hidden; display: none; }
+.cam { transform-origin: 50% 50%; }
+.eb { font-size: 28px; font-weight: 900; letter-spacing: 5px; color: #FFC466; }
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em .14em; margin: 0 -.04em -.14em; }
+.w > span { display: inline-block; }
+.card { background: #fff; border-radius: 36px; box-shadow: 0 40px 90px rgba(26, 15, 46, .28); color: #1A0F2E; }
+.opt { left: 48px; width: 804px; height: 74px; border-radius: 20px; border: 3px solid #E9DDF7; background: #FBF5EA; font-size: 36px; font-weight: 900; display: flex; align-items: center; padding-left: 22px; gap: 20px; color: #1A0F2E; }
+.opt i { font-style: normal; width: 44px; height: 44px; border-radius: 12px; background: #EDE3FF; color: #5b3bd6; display: grid; place-items: center; font-size: 24px; }
+.chip { padding: 16px 30px; border-radius: 999px; font-size: 34px; font-weight: 900; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="../js/lessons.js"></script>
+<script>
+(function () {
+  'use strict';
+  const BEAT = 60 / 128, DUR = 71.25;
+  const S = document.getElementById('stage');
+  const E = {
+    lin: u => u, o3: u => 1 - Math.pow(1 - u, 3), o5: u => 1 - Math.pow(1 - u, 5), i3: u => u * u * u,
+    io: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2,
+    back: u => { const c = 2.1; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); }
+  };
+  const D = { x: 0, y: 0, s: 1, sx: 1, sy: 1, r: 0, o: 1, b: 0 };
+  const T = [], U = [], SC = [], SH = [];
+  let seed = 4242;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const at = beat => beat * BEAT;
+
+  function A(p, html, css) {
+    const d = document.createElement('div');
+    d.className = 'a';
+    if (css) d.style.cssText += css;
+    if (html != null) d.innerHTML = html;
+    p.appendChild(d);
+    return d;
+  }
+  function K(el, keys) { T.push({ el, keys }); return el; }
+  function val(keys, t) {
+    const p = Object.assign({}, D, keys[0][1]);
+    for (let i = 1; i < keys.length; i++) {
+      const t0 = keys[i - 1][0], [t1, v, e] = keys[i];
+      if (t >= t1) { Object.assign(p, v); continue; }
+      if (t > t0) { const k = (E[e] || E.o3)((t - t0) / (t1 - t0)); for (const n in v) p[n] = p[n] + (v[n] - p[n]) * k; }
+      break;
+    }
+    return p;
+  }
+  function apply(el, p) {
+    el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.r.toFixed(2)}deg) scale(${(p.s * p.sx).toFixed(4)},${(p.s * p.sy).toFixed(4)})`;
+    el.style.opacity = clamp(p.o).toFixed(3);
+    el.style.filter = p.b > .05 ? `blur(${p.b.toFixed(1)}px)` : 'none';
+  }
+
+  const WORLD = A(S, null, 'width:1920px;height:1080px');
+  function scene(t0, t1, bg) {
+    const el = A(WORLD, null, 'width:1920px;height:1080px;background:' + bg);
+    el.className = 'a sc';
+    const cam = A(el, null, 'width:1920px;height:1080px');
+    cam.className = 'a cam';
+    SC.push({ t0, t1, el });
+    return cam;
+  }
+  function words(p, text, css, t, gap = .07) {
+    const box = A(p, null, css);
+    text.split(' ').forEach((w, i) => {
+      const wrap = document.createElement('span'); wrap.className = 'w';
+      const inner = document.createElement('span'); inner.textContent = w;
+      wrap.appendChild(inner); box.appendChild(wrap); box.appendChild(document.createTextNode(' '));
+      K(inner, [[t + i * gap, { y: 120, r: 7 }], [t + i * gap + .5, { y: 0, r: 0 }, 'o5']]);
+    });
+    return box;
+  }
+  function letters(p, text, css, t, gap, from, to, d = .5, e = 'back') {
+    const box = A(p, null, css);
+    [...text].forEach((ch, i) => {
+      const s = document.createElement('span');
+      s.style.display = 'inline-block';
+      s.textContent = ch === ' ' ? ' ' : ch;
+      box.appendChild(s);
+      K(s, [[t + i * gap, from], [t + i * gap + d, to, e]]);
+    });
+    return box;
+  }
+  function deco(cam, light) {
+    if (!light) {
+      let h = '';
+      for (let i = 0; i < 70; i++) h += `<i style="position:absolute;left:${(rnd() * 1920).toFixed(0)}px;top:${(rnd() * 1080).toFixed(0)}px;width:${(2 + rnd() * 3).toFixed(1)}px;height:${(2 + rnd() * 3).toFixed(1)}px;border-radius:50%;background:${rnd() < .3 ? '#FFC466' : '#fff'};opacity:${(.25 + rnd() * .6).toFixed(2)}"></i>`;
+      A(cam, h, 'width:1920px;height:1080px');
+    }
+    const b1 = A(cam, null, `left:-260px;top:-260px;width:1000px;height:1000px;border-radius:50%;background:radial-gradient(closest-side,${light ? 'rgba(255,196,102,.38)' : 'rgba(91,59,214,.55)'},transparent)`);
+    const b2 = A(cam, null, `left:1180px;top:460px;width:1100px;height:1100px;border-radius:50%;background:radial-gradient(closest-side,${light ? 'rgba(203,189,245,.5)' : 'rgba(255,138,31,.22)'},transparent)`);
+    U.push(t => {
+      b1.style.transform = `translate(${(Math.sin(t * .5) * 90).toFixed(1)}px,${(Math.cos(t * .4) * 70).toFixed(1)}px)`;
+      b2.style.transform = `translate(${(Math.cos(t * .45) * 100).toFixed(1)}px,${(Math.sin(t * .35) * 80).toFixed(1)}px)`;
+    });
+  }
+  function eyebrow(cam, text, light) { const e = A(cam, text, 'left:140px;top:86px'); e.classList.add('eb'); if (light) e.style.color = '#B4540A'; return e; }
+  function title(cam, text, t, light, css = '') {
+    return words(cam, text, `left:140px;top:128px;width:1700px;font-size:80px;font-weight:1000;letter-spacing:-2px;line-height:1.05;color:${light ? '#1A0F2E' : '#FFEFD6'};${css}`, t, .065);
+  }
+  function confetti(p, cx, cy, t0, n, spread = 1, glyphs) {
+    const cols = ['#FF8A1F', '#FFC466', '#5fe3a1', '#8be9fd', '#ff79c6', '#FFEFD6', '#7b5cff'];
+    const parts = [];
+    for (let i = 0; i < n; i++) {
+      const g = glyphs ? glyphs[i % glyphs.length] : null;
+      const el = A(p, g, g
+        ? `left:${cx}px;top:${cy}px;font-size:${(60 + rnd() * 70).toFixed(0)}px;font-weight:1000;color:${cols[i % 3 === 0 ? 0 : i % 3 === 1 ? 6 : 4]};opacity:0`
+        : `left:${cx}px;top:${cy}px;width:${(10 + rnd() * 14).toFixed(0)}px;height:${(6 + rnd() * 9).toFixed(0)}px;border-radius:2px;background:${cols[i % cols.length]};opacity:0`);
+      const a = rnd() * Math.PI * 2, v = (420 + rnd() * 900) * spread;
+      parts.push({ el, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 520 * spread, rot: (rnd() - .5) * 1500 });
+    }
+    U.push(t => {
+      const k = t - t0;
+      for (const q of parts) {
+        if (k < 0 || k > 2.8) { q.el.style.opacity = 0; continue; }
+        q.el.style.opacity = (1 - clamp((k - 1.9) / .8)).toFixed(3);
+        q.el.style.transform = `translate(${(q.vx * k * .85).toFixed(1)}px,${(q.vy * k + 950 * k * k).toFixed(1)}px) rotate(${(q.rot * k).toFixed(1)}deg)`;
+      }
+    });
+  }
+  function cursor(cam, keys) {
+    const c = A(cam, '<svg width="70" height="70" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.6L9.6 21z" fill="#1A0F2E" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>', 'z-index:5');
+    return K(c, keys);
+  }
+  function ripple(cam, x, y, t) {
+    const r = A(cam, null, `left:${x - 50}px;top:${y - 50}px;width:100px;height:100px;border-radius:50%;border:6px solid #FF8A1F`);
+    K(r, [[t, { s: 0, o: 0 }], [t + .02, { s: .2, o: 1 }], [t + .5, { s: 2.6, o: 0 }, 'o3']]);
+  }
+  function tint(cam, color, t, peak = .35) {
+    const f = A(cam, null, `width:1920px;height:1080px;background:${color}`);
+    K(f, [[t - .01, { o: 0 }], [t, { o: peak }], [t + .45, { o: 0 }, 'o3']]);
+  }
+  const avatarCss = 'border-radius:50%;overflow:hidden;border:7px solid #FFC466;background:radial-gradient(circle at 50% 35%,#FFEFD6,#FFC466 65%,#FF8A1F);box-shadow:0 0 50px rgba(255,138,31,.45)';
+  const img = (name, fit = 'cover') => `<img src="../assets/${name}" alt="" style="width:100%;height:100%;object-fit:${fit};display:block">`;
+  const bell = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path fill="#FFC466" d="M12 2a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 10.5v3.9l1.8 2.7a1 1 0 0 1-.8 1.6H4.5a1 1 0 0 1-.8-1.6l1.8-2.7v-3.9a6.5 6.5 0 0 1 5-6.4v-.6A1.5 1.5 0 0 1 12 2Zm-2.5 17.5h5a2.5 2.5 0 0 1-5 0Z"/></svg>';
+
+  // ---------- переходы поверх всего ----------
+  function slash(t, color) {
+    const o = A(S, null, 'left:-340px;top:-310px;width:2600px;height:1700px');
+    A(o, null, `width:2600px;height:1700px;background:${color};transform:skewX(-18deg)`);
+    K(o, [[t - .36, { x: -2900 }], [t, { x: 0 }, 'i3'], [t + .36, { x: 2900 }, 'o3']]);
+  }
+  function burst(t, color) {
+    const c = A(S, null, `left:900px;top:480px;width:120px;height:120px;border-radius:50%;background:${color}`);
+    K(c, [[t - .36, { s: 0, o: 1 }], [t, { s: 25 }, 'i3'], [t + .02, { s: 25, o: 1 }], [t + .38, { s: 25, o: 0 }, 'o3']]);
+  }
+  function flash(t) {
+    const f = A(S, null, 'width:1920px;height:1080px;background:#fff');
+    K(f, [[t - .14, { o: 0 }], [t, { o: .95 }, 'o3'], [t + .32, { o: 0 }, 'o3']]);
+  }
+  function stripes(t, colors) {
+    for (let i = 0; i < 6; i++) {
+      const dir = i % 2 ? 1 : -1;
+      const b = A(S, null, `left:0;top:${i * 180}px;width:1920px;height:181px;background:${colors[i % colors.length]}`);
+      K(b, [[t - .38 + i * .025, { x: dir * 2000 }], [t, { x: 0 }, 'i3'], [t + .3 + i * .025, { x: -dir * 2000 }, 'o3']]);
+    }
+  }
+
+  function build() {
+    // ===== 1. Логотип (0–7.5) =====
+    {
+      const cam = scene(0, 7.5, 'radial-gradient(circle at 50% 45%,#3b2385 0%,#1A0F2E 72%)');
+      deco(cam, false);
+      const rays = A(cam, null, 'left:-340px;top:-760px;width:2600px;height:2600px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,196,102,.11) 0deg 7deg,transparent 7deg 18deg)');
+      U.push(t => { rays.style.transform = `rotate(${(t * 9).toFixed(2)}deg)`; rays.style.opacity = clamp((t - 1) / .6).toFixed(3); });
+      const nox = A(cam, img('nox-happy.webp'), `left:840px;top:92px;width:240px;height:240px;${avatarCss}`);
+      K(nox, [[1.75, { s: 0, r: -200 }], [2.3, { s: 1, r: 0 }, 'back']]);
+      U.push(t => { nox.style.translate = `0 ${(t > 2.3 ? Math.sin((t - 2.3) * 3) * 10 : 0).toFixed(1)}px`; });
+      letters(cam, 'AlgoQuest', 'left:0;top:360px;width:1920px;text-align:center;font-size:236px;font-weight:1000;letter-spacing:-7px;color:#FFEFD6;text-shadow:0 10px 0 #FF8A1F,0 20px 0 #b4540a,0 44px 70px rgba(0,0,0,.45)',
+        at(2) + .02, .055, { y: -760, r: -38, o: 0, s: 1.3 }, { y: 0, r: 0, o: 1, s: 1 });
+      words(cam, 'Тренажёр по алгоритмам,', 'left:0;top:690px;width:1920px;text-align:center;font-size:62px;font-weight:800;color:#CBBDF5', 2.6, .07);
+      const tag = words(cam, 'который понимает, почему ты ошибся', 'left:0;top:780px;width:1920px;text-align:center;font-size:74px;font-weight:1000;color:#FFEFD6', 2.95, .08);
+      cam._mark = { tag, idx: 2, t: 3.75 };
+      K(cam, [[3.8, { s: 1 }], [7.12, { s: 1.07 }, 'lin'], [7.5, { s: 1.4, b: 8 }, 'i3']]);
+      const blk = A(S, null, 'width:1920px;height:1080px;background:#07040f');
+      K(blk, [[at(2) - .02, { o: 1 }], [at(2), { o: 0 }, 'lin']]);
+      const oc = A(S, null, 'left:900px;top:480px;width:120px;height:120px;border-radius:50%;background:#FF8A1F');
+      K(oc, [[.12, { s: 0 }], [.42, { s: .4 }, 'back'], [at(2), { s: 25 }, 'i3'], [at(2) + .42, { s: 25, o: 0 }, 'o3']]);
+      SH.push([at(2), .4, 18]);
+      slash(7.5, '#FF8A1F');
+    }
+
+    // ===== 2. Проблема (7.5–15) =====
+    {
+      const cam = scene(7.5, 15, '#FBF5EA');
+      deco(cam, true);
+      eyebrow(cam, 'ПРОБЛЕМА', true);
+      title(cam, 'Викторина говорит только «неверно»', 7.75, true);
+      const card = A(cam, `<div class="a" style="left:48px;top:40px;padding:10px 22px;border-radius:999px;background:#EDE3FF;color:#5b3bd6;font-size:26px;font-weight:1000">Вопрос 2 из 3</div>
+        <div class="a" style="left:48px;top:110px;width:804px;font-size:44px;font-weight:1000;line-height:1.2">Сколько раз прозвучит сигнал по команде «повторить 4 раза: подать сигнал»?</div>`,
+        'left:140px;top:290px;width:900px;height:630px');
+      card.classList.add('card');
+      const opts = ['1', '3', '4'].map((o, i) => { const d = A(card, `<i>${i + 1}</i>${o}`, `top:${330 + i * 92}px`); d.classList.add('opt'); return d; });
+      K(card, [[7.62, { x: -1500, r: -10, b: 14 }], [8.2, { x: 0, r: 0, b: 0 }, 'back']]);
+      const tClick = 9.33, tStamp = at(21) + .03;
+      U.push(t => {
+        const o = opts[1];
+        if (t >= tStamp) { o.style.borderColor = '#ff3d5e'; o.style.background = '#FFE4E9'; }
+        else if (t >= tClick) { o.style.borderColor = '#5b3bd6'; o.style.background = '#EDE3FF'; }
+        else { o.style.borderColor = '#E9DDF7'; o.style.background = '#FBF5EA'; }
+      });
+      cursor(cam, [[8.5, { x: 1500, y: 1000, o: 0 }], [8.6, { o: 1 }], [9.25, { x: 560, y: 728 }, 'io'], [9.32, { s: .82 }, 'o3'], [9.46, { s: 1 }, 'o3'], [10.4, { o: 1 }], [10.7, { o: 0 }]]);
+      ripple(cam, 575, 742, tClick);
+      const stamp = A(cam, 'НЕВЕРНО', 'left:290px;top:505px;width:600px;height:176px;border:12px solid #ff3d5e;border-radius:30px;color:#ff3d5e;font-size:112px;font-weight:1000;display:flex;align-items:center;justify-content:center;letter-spacing:4px;background:rgba(255,255,255,.72)');
+      K(stamp, [[tStamp - .17, { s: 3.3, o: 0, r: -30 }], [tStamp, { s: 1, o: 1, r: -12 }, 'o5']]);
+      SH.push([tStamp, .55, 30]);
+      tint(cam, '#ff3d5e', tStamp, .3);
+      confetti(cam, 580, 590, tStamp + .05, 16, .8, ['?']);
+      const nx = A(cam, img('nox-confused.webp', 'contain'), 'left:1260px;top:250px;width:420px;height:420px');
+      K(nx, [[10.5, { s: 0, r: 25, y: 200 }], [11.0, { s: 1, r: 0, y: 0 }, 'back']]);
+      U.push(t => { nx.style.rotate = `${(t > 11 ? Math.sin((t - 11) * 5) * 4 : 0).toFixed(2)}deg`; });
+      letters(cam, 'А почему?', 'left:1080px;top:680px;width:780px;text-align:center;font-size:132px;font-weight:1000;color:#FF8A1F;text-shadow:0 8px 0 #b4540a', 11.05, .05, { s: 0, y: 90, r: 25, o: 0 }, { s: 1, y: 0, r: 0, o: 1 });
+      words(cam, 'Ученик запоминает кнопку, а не правило', 'left:140px;top:952px;width:1700px;font-size:46px;font-weight:900;color:#4A4060', 12.3, .06);
+      K(cam, [[7.5, { s: 1.1 }], [8.3, { s: 1 }, 'o5'], [14.62, { s: 1.04 }, 'lin'], [15, { s: 1.3 }, 'i3']]);
+      burst(15, '#2C1860');
+    }
+
+    // ===== 3. Причина ошибки (15–22.5) =====
+    {
+      const cam = scene(15, 22.5, 'linear-gradient(160deg,#1A0F2E,#2C1860 60%,#3b2385)');
+      deco(cam, false);
+      eyebrow(cam, 'РЕШЕНИЕ');
+      title(cam, 'AlgoQuest находит причину ошибки', 15.3);
+      const nodes = [['1', 'Ответ «3»', 'вопрос о сигналах'], ['2', 'Причина', 'ошибка на единицу'], ['3', 'Повтор', 'только ошибки'], ['4', 'Новая задача', 'то же заблуждение']];
+      nodes.forEach(([n, a, b], i) => {
+        const x = 110 + i * 440, t = 15.8 + i * .7, hot = i === 1;
+        const nd = A(cam, `<div class="a" style="left:24px;top:26px;width:58px;height:58px;border-radius:50%;background:${hot ? '#FFC466' : '#FF8A1F'};color:#1A0F2E;display:grid;place-items:center;font-size:30px;font-weight:1000">${n}</div>
+          <div class="a" style="left:100px;top:22px;font-size:40px;font-weight:1000;color:#FFEFD6;white-space:nowrap">${a}</div>
+          <div class="a" style="left:100px;top:78px;font-size:28px;font-weight:700;color:#CBBDF5;white-space:nowrap">${b}</div>`,
+          `left:${x}px;top:300px;width:380px;height:140px;border-radius:28px;background:rgba(44,24,96,.92);border:3px solid ${hot ? '#FFC466' : 'rgba(255,255,255,.18)'};box-shadow:${hot ? '0 0 60px rgba(255,196,102,.4)' : 'none'}`);
+        K(nd, [[t, { s: 0, o: 0, y: 70 }], [t + .45, { s: 1, o: 1, y: 0 }, 'back']]);
+        if (i < 3) { const ln = A(cam, null, `left:${x + 380}px;top:367px;width:60px;height:6px;border-radius:3px;background:#FFC466;transform-origin:0 50%`); K(ln, [[t + .3, { sx: 0 }], [t + .62, { sx: 1 }, 'o3']]); }
+      });
+      const av = A(cam, img('nox-confused.webp'), `left:140px;top:560px;width:184px;height:184px;${avatarCss}`);
+      K(av, [[18.4, { s: 0 }], [18.8, { s: 1 }, 'back']]);
+      const bub = A(cam, '', 'left:360px;top:556px;width:800px;height:224px;padding:30px 36px;border-radius:32px;background:#FFEFD6;color:#1A0F2E;font-size:38px;font-weight:800;line-height:1.3;transform-origin:0 50%');
+      K(bub, [[18.6, { s: 0, o: 0 }], [18.95, { s: 1, o: 1 }, 'back']]);
+      const full = 'Похоже, причина — ошибка на единицу. Посчитай повторы: 1-й, 2-й, 3-й, 4-й.';
+      U.push(t => { bub.textContent = full.slice(0, clamp(Math.floor((t - 19) * 34), 0, full.length)); });
+      const beats = [42, 43, 44, 45].map(at);
+      beats.forEach((tb, i) => {
+        const b = A(cam, bell, `left:${1250 + i * 150}px;top:584px;width:112px;height:112px;transform-origin:50% 10%`);
+        K(b, [[tb - .01, { s: 0 }], [tb + .3, { s: 1 }, 'back']]);
+        U.push(t => { const k = t - tb; b.style.rotate = `${(k > 0 ? Math.sin(k * 28) * 22 * Math.exp(-k * 3.5) : 0).toFixed(2)}deg`; });
+      });
+      const cnt = A(cam, '', 'left:1250px;top:742px;font-family:"JetBrains Mono",monospace;font-size:46px;font-weight:800;color:#FFC466');
+      U.push(t => { const n = beats.filter(tb => t >= tb).length; cnt.textContent = n ? 'сигналов: ' + n : ''; });
+      K(cam, [[15, { s: 1.2, b: 5 }], [15.5, { s: 1, b: 0 }, 'o5'], [22.14, { s: 1.03, x: 0 }, 'lin'], [22.5, { x: -760, b: 16 }, 'i3']]);
+      slash(22.5, '#FFC466');
+    }
+
+    // ===== 4. Модель знаний (22.5–30) =====
+    {
+      const cam = scene(22.5, 30, '#FBF5EA');
+      deco(cam, true);
+      eyebrow(cam, 'МОДЕЛЬ ЗНАНИЙ · BKT', true);
+      title(cam, 'Считает, насколько навык освоен', 22.75, true);
+      const C = 2 * Math.PI * 200;
+      const ring = A(cam, `<svg width="520" height="520" viewBox="0 0 520 520"><circle cx="260" cy="260" r="200" fill="none" stroke="#E9DDF7" stroke-width="42"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#FF8A1F" stroke-width="42" stroke-linecap="round" transform="rotate(-90 260 260)" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}"/></svg>
+        <div class="a num" style="left:0;top:150px;width:520px;text-align:center;font-size:168px;font-weight:1000;color:#1A0F2E;letter-spacing:-6px">30</div>
+        <div class="a" style="left:0;top:340px;width:520px;text-align:center;font-size:34px;font-weight:900;color:#B4540A">% знает</div>`, 'left:240px;top:330px;width:520px;height:520px');
+      const arc = ring.querySelector('.arc'), num = ring.querySelector('.num');
+      const steps = [[22.9, 30], [at(51), 34], [at(53), 52], [at(55), 78], [at(57), 95]];
+      const labels = ['Старт', 'Ответ «3»', 'Причина найдена', 'Повтор и новая задача', 'Освоено'];
+      const keys = [[22.7, { s: .3, o: 0, r: -90 }], [23.2, { s: 1, o: 1, r: 0 }, 'back']];
+      steps.slice(1).forEach(([ts]) => keys.push([ts, { s: 1 }], [ts + .1, { s: 1.06 }, 'o3'], [ts + .35, { s: 1 }, 'o3']));
+      K(ring, keys);
+      const lab = A(cam, '', 'left:240px;top:880px;width:520px;text-align:center;font-size:40px;font-weight:1000;color:#1A0F2E');
+      U.push(t => {
+        let v = steps[0][1], idx = 0;
+        for (let i = 1; i < steps.length; i++) { const [ts, tv] = steps[i]; if (t >= ts) { idx = i; v = steps[i - 1][1] + (tv - steps[i - 1][1]) * E.back(clamp((t - ts) / .4)); } }
+        arc.setAttribute('stroke-dashoffset', (C * (1 - clamp(v / 100))).toFixed(1));
+        num.textContent = Math.round(v);
+        lab.textContent = labels[idx];
+      });
+      [['Присваивание', 84], ['Циклы', 71], ['Сравнения', 58]].forEach(([name, v], i) => {
+        const y = 350 + i * 130, t = 23.3 + i * .2;
+        const row = A(cam, null, `left:1000px;top:${y}px;width:780px;height:100px`);
+        A(row, name, 'font-size:40px;font-weight:1000;color:#1A0F2E');
+        const pct = A(row, '0%', 'left:640px;width:140px;text-align:right;font-size:40px;font-weight:1000;color:#B4540A');
+        A(row, null, 'top:62px;width:780px;height:28px;border-radius:14px;background:#E9DDF7');
+        const fill = A(row, null, `top:62px;width:${780 * v / 100}px;height:28px;border-radius:14px;background:linear-gradient(90deg,#FFA43A,#FF8A1F);transform-origin:0 50%`);
+        K(row, [[t - .2, { x: 300, o: 0 }], [t + .2, { x: 0, o: 1 }, 'o5']]);
+        K(fill, [[t, { sx: 0 }], [t + .7, { sx: 1 }, 'back']]);
+        U.push(tt => { pct.textContent = Math.round(v * E.o3(clamp((tt - t) / .7))) + '%'; });
+      });
+      const f = A(cam, '<div style="font-family:\'JetBrains Mono\',monospace;font-size:25px;color:#FFEFD6">P(L|верно) = P(L)(1−S) / [P(L)(1−S) + (1−P(L))·G]</div><div style="margin-top:12px;font-size:26px;font-weight:700;color:#CBBDF5">Повтор показанной карточки почти не поднимает оценку</div>',
+        'left:1000px;top:770px;width:780px;padding:26px 30px;border-radius:26px;background:#1A0F2E');
+      K(f, [[26.9, { x: 1000, b: 12 }], [27.4, { x: 0, b: 0 }, 'o5']]);
+      K(cam, [[22.5, { s: 1.15 }], [23, { s: 1 }, 'o5'], [29.7, { s: 1.04 }, 'lin'], [30, { s: 1.3 }, 'i3']]);
+      flash(30);
+    }
+
+    // ===== 5. Генератор (30–37.5) =====
+    {
+      const cam = scene(30, 37.5, '#120a2e');
+      A(cam, null, 'width:1920px;height:1080px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 2px,transparent 2px 60px),repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 2px,transparent 2px 60px)');
+      deco(cam, false);
+      eyebrow(cam, 'ГЕНЕРАТОР ЗАДАЧ');
+      title(cam, 'Новая задача — точно под слабое место', 30.25);
+      const finals = ['2', '6', '1'], stops = [at(68), at(69), at(70)], labs = ['от', 'до', 'сигнал за шаг'];
+      finals.forEach((fv, i) => {
+        const x = 150 + i * 270;
+        const reel = A(cam, '', `left:${x}px;top:330px;width:230px;height:270px;border-radius:30px;background:#0c0820;border:5px solid #FFC466;box-shadow:0 0 50px rgba(255,196,102,.25);overflow:hidden`);
+        const n = A(reel, fv, 'left:0;top:40px;width:220px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:160px;font-weight:800;color:#FFEFD6');
+        A(cam, labs[i], `left:${x}px;top:620px;width:230px;text-align:center;font-size:32px;font-weight:900;color:#CBBDF5`);
+        K(reel, [[30.35 + i * .1, { s: .5, o: 0 }], [30.8 + i * .1, { s: 1, o: 1 }, 'back']]);
+        K(n, [[stops[i], { y: -70 }], [stops[i] + .35, { y: 0 }, 'back']]);
+        U.push(t => {
+          if (t >= 30.6 && t < stops[i]) { n.textContent = String(Math.floor(t * 30 + i * 3) % 10); n.style.filter = 'blur(4px)'; }
+          else { n.textContent = t < 30.6 ? '?' : fv; n.style.filter = 'none'; }
+        });
+      });
+      const card = A(cam, `<div class="a" style="left:48px;top:40px;padding:10px 22px;border-radius:999px;background:#E3F8EE;color:#127A4B;font-size:26px;font-weight:1000">Новая задача</div>
+        <div class="a" style="left:48px;top:110px;width:680px;font-size:40px;font-weight:1000;line-height:1.2">Для i от 2 до 6 включительно: подать сигнал. Сколько сигналов?</div>`,
+        'left:1000px;top:290px;width:780px;height:600px');
+      card.classList.add('card');
+      const opts = ['4', '5', '6'].map((o, i) => { const d = A(card, `<i>${i + 1}</i>${o}`, `top:${300 + i * 92}px;width:684px`); d.classList.add('opt'); return d; });
+      const tOk = at(73);
+      K(card, [[32.8, { y: 900, r: 6 }], [33.3, { y: 0, r: 0 }, 'back']]);
+      U.push(t => {
+        const o = opts[1];
+        if (t >= tOk) { o.style.borderColor = '#127A4B'; o.style.background = '#E3F8EE'; o.lastChild.textContent = '5   ✓'; }
+        else { o.style.borderColor = '#E9DDF7'; o.style.background = '#FBF5EA'; o.lastChild.textContent = '5'; }
+      });
+      cursor(cam, [[33.4, { x: 1900, y: 1000, o: 0 }], [33.5, { o: 1 }], [tOk - .08, { x: 1140, y: 712 }, 'io'], [tOk, { s: .82 }, 'o3'], [tOk + .14, { s: 1 }, 'o3'], [35.2, { o: 1 }], [35.5, { o: 0 }]]);
+      ripple(cam, 1155, 727, tOk);
+      const ok = A(cam, 'Верно!', 'left:1520px;top:236px;padding:14px 34px;border-radius:999px;background:#5fe3a1;color:#1A0F2E;font-size:48px;font-weight:1000');
+      K(ok, [[tOk, { s: 0, r: -30 }], [tOk + .35, { s: 1, r: -6 }, 'back']]);
+      confetti(cam, 1390, 600, tOk, 46, 1);
+      SH.push([tOk, .35, 12]);
+      words(cam, 'Ответ считает код · 10 000 задач без единой ошибки', 'left:150px;top:952px;width:1700px;font-size:42px;font-weight:900;color:#CBBDF5', 35.2, .06);
+      K(cam, [[30, { s: 1.25, b: 6 }], [30.45, { s: 1, b: 0 }, 'o5'], [37.12, { s: 1.02 }, 'lin'], [37.5, { s: 2.1, b: 12 }, 'i3']]);
+      burst(37.5, '#FFC466');
+    }
+
+    // ===== 6. Уроки (37.5–45) =====
+    {
+      const cam = scene(37.5, 45, 'linear-gradient(180deg,#120a2e 0%,#1d1046 40%,#2a175c 100%)');
+      deco(cam, false);
+      const eb = eyebrow(cam, 'УРОКИ ЗА 30 СЕКУНД'); eb.style.top = '110px';
+      words(cam, '18 уроков по 30 секунд', 'left:140px;top:150px;width:1100px;font-size:86px;font-weight:1000;letter-spacing:-2px;color:#FFEFD6', 37.75, .07);
+      letters(cam, 'на Python', 'left:140px;top:270px;font-family:"Press Start 2P",monospace;font-size:58px;color:#FFD84A;text-shadow:5px 5px 0 #b4540a', 38.3, .05, { y: 60, o: 0, s: .4 }, { y: 0, o: 1, s: 1 }, .4);
+      const topics = [['01', 'Деление и остаток'], ['05', 'Циклы for и while'], ['08', 'Функции'], ['14', 'Рекурсия'], ['16', 'Два указателя'], ['18', 'Бинарный поиск']];
+      topics.forEach(([n, name], i) => {
+        const x = 140 + (i % 2) * 500, y = 420 + Math.floor(i / 2) * 104, t = 38.7 + i * .12;
+        const c = A(cam, `<b style="display:inline-grid;place-items:center;width:52px;height:52px;border-radius:14px;background:linear-gradient(180deg,#FFA43A,#FF8A1F);color:#1A0F2E;font-size:24px;margin-right:18px;vertical-align:middle">${n}</b><span style="vertical-align:middle">${name}</span>`,
+          `left:${x}px;top:${y}px;width:470px;height:84px;padding:16px 20px;border-radius:24px;background:rgba(44,24,96,.92);border:2px solid rgba(255,255,255,.14);font-size:32px;font-weight:900;color:#FFEFD6;white-space:nowrap`);
+        K(c, [[t, { x: -140, o: 0 }], [t + .42, { x: 0, o: 1 }, 'back']]);
+      });
+      words(cam, 'Код → частая ошибка → запуск по строкам → правило', 'left:140px;top:770px;width:1060px;font-size:36px;font-weight:800;color:#CBBDF5', 39.8, .05);
+      const phone = A(cam, '', 'left:1270px;top:70px;width:480px;height:940px;border-radius:72px;background:#0c0820;box-shadow:0 50px 100px rgba(0,0,0,.55),0 0 0 3px rgba(255,255,255,.08)');
+      const screen = A(phone, '', 'left:16px;top:16px;width:448px;height:908px;border-radius:58px;overflow:hidden;background:#160c34');
+      const ls = A(screen, '', 'top:56px');
+      ls.className = 'lstage';
+      ls.style.transform = 'scale(.6222)';
+      K(phone, [[37.6, { y: 1200, r: 20 }], [38.35, { y: 0, r: 5 }, 'back']]);
+      U.push(t => { phone.style.translate = `0 ${(Math.sin(t * 1.6) * 12).toFixed(1)}px`; });
+      const L18 = window.Lessons && window.Lessons.LESSONS[17];
+      U.push(t => { if (L18 && t >= 37.5 && t < 45) window.Lessons.render(ls, L18, clamp(9 + (t - 38.3) * 3, 0, 30), { assets: '../assets/' }); });
+      K(cam, [[37.5, { s: 1.15 }], [38, { s: 1 }, 'o5'], [44.62, { s: 1.03 }, 'lin'], [45, { s: 1.03 }]]);
+      stripes(45, ['#FF8A1F', '#FFC466', '#5b3bd6']);
+    }
+
+    // ===== 7. 3D-мир и практика (45–52.5) =====
+    {
+      const cam = scene(45, 52.5, '#FBF5EA');
+      deco(cam, true);
+      eyebrow(cam, '3D-МИР И ПРАКТИКА', true);
+      title(cam, '18 островов-уроков и 200 задач', 45.25, true);
+      const g = A(cam, '', 'left:220px;top:280px;width:1120px;height:750px');
+      const bez = A(g, img('../promo/shots/map.jpg'), 'width:1120px;height:700px;border-radius:30px;background:#1A0F2E;padding:18px;box-shadow:0 40px 90px rgba(26,15,46,.3)');
+      bez.firstChild.style.borderRadius = '14px';
+      A(g, null, 'left:-60px;top:700px;width:1240px;height:44px;border-radius:0 0 34px 34px;background:linear-gradient(180deg,#d9cff5,#b9abe6)');
+      K(g, [[45.2, { x: 1500, r: 8, b: 14 }], [45.8, { x: 0, r: 0, b: 0 }, 'back'], [48.3, { s: 1, x: 0, y: 0 }], [48.85, { s: .62, x: -300, y: 40 }, 'io']]);
+      [['Курс из 18 уроков', '#FF8A1F', '#1A0F2E', 1190, 340], ['Открываются по порядку', '#5b3bd6', '#FFEFD6', 1240, 470], ['XP, награды, квесты', '#1A0F2E', '#FFEFD6', 1200, 600]].forEach(([txt, bg, fg, x, y], i) => {
+        const c = A(cam, txt, `left:${x}px;top:${y}px;background:${bg};color:${fg};box-shadow:0 18px 40px rgba(26,15,46,.2)`);
+        c.classList.add('chip');
+        K(c, [[46.3 + i * .3, { s: 0, r: -12 }], [46.7 + i * .3, { s: 1, r: 0 }, 'back'], [48.1, { o: 1, x: 0 }], [48.4, { o: 0, x: 240 }, 'i3']]);
+      });
+      words(cam, '200 задач на Python', 'left:1000px;top:300px;width:900px;font-size:72px;font-weight:1000;letter-spacing:-2px;color:#1A0F2E', 48.6, .07);
+      const cnt = A(cam, '0', 'left:1000px;top:372px;font-size:150px;font-weight:1000;color:#FF8A1F;letter-spacing:-4px');
+      U.push(t => { cnt.textContent = Math.round(200 * E.o3(clamp((t - 48.7) / 1.4))); cnt.style.opacity = t < 48.6 ? 0 : 1; });
+      const tiles = [];
+      for (let r = 0; r < 10; r++) for (let c = 0; c < 20; c++) tiles.push({ el: A(cam, null, `left:${1000 + c * 37}px;top:${560 + r * 37}px;width:30px;height:30px;border-radius:8px;background:#E9DDF7`), tf: 48.9 + (c + r) * .045 });
+      U.push(t => {
+        for (const q of tiles) {
+          const k = t - q.tf;
+          q.el.style.opacity = t < 48.5 ? 0 : 1;
+          q.el.style.background = k >= 0 ? '#5fe3a1' : '#E9DDF7';
+          q.el.style.transform = `scale(${(1 + (k >= 0 && k < .3 ? Math.sin(k / .3 * Math.PI) * .45 : 0)).toFixed(3)})`;
+        }
+      });
+      words(cam, '2 уровня × 4 ступени · каждая проверена в Python', 'left:1000px;top:952px;width:900px;font-size:32px;font-weight:900;color:#4A4060', 50.3, .05);
+      K(cam, [[45, { s: 1.12 }], [45.5, { s: 1 }, 'o5'], [52.12, { s: 1.03 }, 'lin'], [52.5, { s: 1.3 }, 'i3']]);
+      burst(52.5, '#FF8A1F');
+    }
+
+    // ===== 8. Доказательства (52.5–60) =====
+    {
+      const cam = scene(52.5, 60, '#120a2e');
+      const lines = A(cam, null, 'left:-240px;width:2400px;height:1080px;background:repeating-linear-gradient(100deg,rgba(255,255,255,.06) 0 3px,transparent 3px 80px)');
+      U.push(t => { lines.style.transform = `translateX(${(-(t * 1100) % 240).toFixed(1)}px)`; });
+      deco(cam, false);
+      const slams = [[at(113), '33/33', 'автотеста проходят', '#FF8A1F'], [at(116), '200/200', 'задач проверены в Python', '#7b5cff'], [at(119), '18/18', 'программ уроков совпали с Python', '#2de0c0'], [at(122), '10 000', 'задач генератора без ошибки', '#FFC466']];
+      slams.forEach(([ts, big, sub, col], i) => {
+        const end = i < 3 ? slams[i + 1][0] : 58.15;
+        const b = A(cam, big, `left:0;top:300px;width:1920px;text-align:center;font-size:270px;font-weight:1000;letter-spacing:-8px;color:#FFEFD6;text-shadow:0 14px 0 ${col},0 30px 80px rgba(0,0,0,.5)`);
+        const s = A(cam, sub, `left:0;top:640px;width:1920px;text-align:center;font-size:62px;font-weight:1000;color:${col}`);
+        K(b, [[ts - .01, { s: 3.4, o: 0, b: 18 }], [ts + .16, { s: 1, o: 1, b: 0 }, 'o5'], [end - .12, { s: 1.03 }, 'lin'], [end + .06, { s: .5, o: 0, b: 12 }, 'i3']]);
+        K(s, [[ts + .08, { y: 70, o: 0 }], [ts + .4, { y: 0, o: 1 }, 'o5'], [end - .12, { o: 1 }], [end + .06, { o: 0 }, 'i3']]);
+        tint(cam, col, ts + .16, .32);
+        SH.push([ts + .16, .45, 26]);
+      });
+      A(cam, 'Проверки из задания', 'left:0;top:790px;width:1920px;text-align:center;font-size:34px;font-weight:900;color:#CBBDF5;opacity:0').id = 'chk-l';
+      const chkL = cam.querySelector('#chk-l');
+      U.push(t => { chkL.style.opacity = t >= 58.3 ? 1 : 0; });
+      for (let i = 0; i < 7; i++) {
+        const c = A(cam, `T${i + 1} ✓`, `left:${375 + i * 170}px;top:860px;width:150px;height:76px;border-radius:22px;background:#5fe3a1;color:#1A0F2E;font-size:36px;font-weight:1000;display:grid;place-items:center`);
+        K(c, [[58.35 + i * .15, { s: 0, r: -20 }], [58.65 + i * .15, { s: 1, r: 0 }, 'back']]);
+      }
+      K(cam, [[52.5, { s: 1 }], [59.62, { s: 1.04 }, 'lin'], [60, { s: 1.3 }, 'i3']]);
+      slash(60, '#FF8A1F');
+    }
+
+    // ===== 9. Android (60–63.75) =====
+    {
+      const cam = scene(60, 63.75, '#FBF5EA');
+      deco(cam, true);
+      const ph = A(cam, '', 'left:300px;top:110px;width:440px;height:860px;border-radius:64px;background:#1A0F2E;box-shadow:0 50px 100px rgba(26,15,46,.35)');
+      const sc = A(ph, '', 'left:16px;top:16px;width:408px;height:828px;border-radius:50px;background:linear-gradient(180deg,#2C1860,#1A0F2E);overflow:hidden');
+      A(sc, img('nox-happy.webp'), `left:114px;top:150px;width:180px;height:180px;${avatarCss}`);
+      A(sc, 'AlgoQuest', 'left:0;top:370px;width:408px;text-align:center;font-size:52px;font-weight:1000;color:#FFEFD6');
+      A(sc, 'Android · APK', 'left:0;top:440px;width:408px;text-align:center;font-size:28px;font-weight:800;color:#CBBDF5');
+      A(sc, null, 'left:44px;top:540px;width:320px;height:22px;border-radius:11px;background:rgba(255,255,255,.14)');
+      const pf = A(sc, null, 'left:44px;top:540px;width:320px;height:22px;border-radius:11px;background:linear-gradient(90deg,#FFA43A,#FF8A1F);transform-origin:0 50%');
+      const st = A(sc, '', 'left:0;top:590px;width:408px;text-align:center;font-size:32px;font-weight:900;color:#FFEFD6');
+      U.push(t => {
+        const u = clamp((t - 60.5) / 1.3);
+        pf.style.transform = `scaleX(${E.io(u).toFixed(3)})`;
+        st.textContent = u < 1 ? 'Загрузка ' + Math.round(E.io(u) * 100) + '%' : 'Установлено ✓';
+        st.style.color = u < 1 ? '#FFEFD6' : '#5fe3a1';
+      });
+      K(ph, [[60.05, { y: 1100, r: -12 }], [60.6, { y: 0, r: -3 }, 'back']]);
+      words(cam, 'Android-приложение', 'left:880px;top:300px;width:1000px;font-size:80px;font-weight:1000;letter-spacing:-2px;color:#1A0F2E;white-space:nowrap', 60.3, .08);
+      [['Работает офлайн', '#FF8A1F', '#1A0F2E'], ['Без регистрации', '#5b3bd6', '#FFEFD6'], ['Тот же сайт и 3D-мир', '#1A0F2E', '#FFEFD6']].forEach(([txt, bg, fg], i) => {
+        const c = A(cam, txt, `left:880px;top:${450 + i * 110}px;background:${bg};color:${fg};font-size:40px`);
+        c.classList.add('chip');
+        K(c, [[at(130) + i * BEAT, { x: -200, o: 0, s: .6 }], [at(130) + i * BEAT + .35, { x: 0, o: 1, s: 1 }, 'back']]);
+      });
+      K(cam, [[60, { s: 1.15 }], [60.5, { s: 1 }, 'o5'], [63.42, { s: 1.03 }, 'lin'], [63.75, { s: 1.2 }, 'i3']]);
+      flash(63.75);
+    }
+
+    // ===== 10. Финал (63.75–71.25) =====
+    {
+      const cam = scene(63.75, DUR + 1, 'radial-gradient(circle at 50% 45%,#3b2385 0%,#1A0F2E 72%)');
+      deco(cam, false);
+      const rays = A(cam, null, 'left:-340px;top:-900px;width:2600px;height:2600px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,196,102,.1) 0deg 7deg,transparent 7deg 18deg)');
+      U.push(t => { rays.style.transform = `rotate(${(-t * 10).toFixed(2)}deg)`; });
+      const nx = A(cam, img('nox-celebrating.webp', 'contain'), 'left:770px;top:40px;width:380px;height:380px');
+      K(nx, [[64.0, { s: 0, y: 300, r: -30 }], [64.5, { s: 1, y: 0, r: 0 }, 'back']]);
+      U.push(t => { nx.style.translate = `0 ${(t > 64.5 ? -Math.abs(Math.sin((t - 64.5) * 3.4)) * 26 : 0).toFixed(1)}px`; });
+      letters(cam, 'AlgoQuest', 'left:0;top:410px;width:1920px;text-align:center;font-size:214px;font-weight:1000;letter-spacing:-6px;color:#FFEFD6;text-shadow:0 10px 0 #FF8A1F,0 20px 0 #b4540a,0 44px 70px rgba(0,0,0,.45)',
+        64.2, .045, { y: -700, r: 30, o: 0, s: 1.3 }, { y: 0, r: 0, o: 1, s: 1 });
+      words(cam, 'Ошибка полезна, когда понятна её причина', 'left:0;top:700px;width:1920px;text-align:center;font-size:60px;font-weight:1000;color:#FFEFD6', 65.3, .07);
+      const pill = A(cam, 'github.com/noko31909-crypto/Verity', 'left:510px;top:822px;width:900px;text-align:center;padding:20px;border-radius:999px;background:#FF8A1F;color:#1A0F2E;font-size:42px;font-weight:1000;box-shadow:0 20px 50px rgba(255,138,31,.35)');
+      K(pill, [[66.3, { s: 0 }], [66.7, { s: 1 }, 'back']]);
+      const small = A(cam, 'Co-Pilot School Final 2026 · EdTech', 'left:0;top:960px;width:1920px;text-align:center;font-size:32px;font-weight:800;color:#CBBDF5');
+      K(small, [[66.8, { o: 0, y: 30 }], [67.2, { o: 1, y: 0 }, 'o5']]);
+      confetti(cam, 960, 250, 64.5, 70, 1.1);
+      confetti(cam, 960, 860, 66.6, 40, .9);
+      SH.push([64.5, .4, 16]);
+      K(cam, [[63.75, { s: 1.15 }], [64.3, { s: 1 }, 'o5'], [71.25, { s: 1.05 }, 'lin']]);
+      const end = A(S, null, 'width:1920px;height:1080px;background:#07040f');
+      K(end, [[69.9, { o: 0 }], [71.2, { o: 1 }, 'io']]);
+    }
+  }
+
+  function mark() {
+    for (const s of SC) {
+      const cam = s.el.firstChild;
+      if (!cam._mark) continue;
+      const { tag, idx, t } = cam._mark;
+      s.el.style.display = 'block';
+      const wrap = tag.querySelectorAll('.w')[idx];
+      const sr = S.getBoundingClientRect(), r = wrap.getBoundingClientRect();
+      const bar = A(cam, null, `left:${r.left - sr.left - 10}px;top:${r.top - sr.top + r.height * .52}px;width:${r.width + 20}px;height:${r.height * .42}px;border-radius:12px;background:#FF8A1F;transform-origin:0 50%`);
+      cam.insertBefore(bar, tag);
+      s.el.style.display = 'none';
+      K(bar, [[t, { sx: 0 }], [t + .35, { sx: 1 }, 'o5']]);
+    }
+  }
+
+  function renderAt(t) {
+    for (const s of SC) s.el.style.display = t >= s.t0 && t < s.t1 ? 'block' : 'none';
+    for (const tr of T) apply(tr.el, val(tr.keys, t));
+    for (const f of U) f(t);
+    let sx = 0, sy = 0;
+    for (const [t0, d, a] of SH) {
+      const k = (t - t0) / d;
+      if (k >= 0 && k < 1) { const f = a * (1 - k) * (1 - k); sx += Math.sin(t * 93 + t0) * f; sy += Math.cos(t * 71 + t0 * 2) * f; }
+    }
+    WORLD.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`;
+  }
+
+  document.fonts.ready.then(async () => {
+    build();
+    await Promise.all([...document.images].map(i => i.decode().catch(() => null)));
+    mark();
+    window.renderAt = renderAt;
+    window.DURATION = DUR;
+    window.ready = true;
+    renderAt(+(new URLSearchParams(location.search).get('t') || 0));
+  });
+})();
+</script>
+</body>
+</html>
