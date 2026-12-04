@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>NexoLED scene</title>
+<style>
+@font-face { font-family: N; src: url(../../assets/fonts/Nunito.woff) format("woff"); font-weight: 200 1000; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #160c34; font-family: N, sans-serif; }
+iframe { position: absolute; left: 0; top: 0; width: 2640px; height: 1080px; border: 0; }
+.photo { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; opacity: 0; transform-origin: 50% 50%; }
+.shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(22,12,52,.8) 0%, rgba(22,12,52,.3) 42%, rgba(22,12,52,0) 66%), linear-gradient(0deg, rgba(22,12,52,.75) 0%, rgba(22,12,52,0) 40%); opacity: 0; }
+.title { position: absolute; left: 110px; top: 330px; color: #FFEFD6; }
+.title h1 { margin: 0; font-size: 150px; line-height: 1; font-weight: 1000; letter-spacing: -4px; text-shadow: 0 8px 0 #FF8A1F, 0 16px 0 #b4540a, 0 36px 60px rgba(0,0,0,.45); }
+.title p { margin: 34px 0 0; font-size: 44px; font-weight: 800; color: #FFEFD6; }
+.spec { position: absolute; left: 110px; top: 600px; max-width: 640px; font-size: 34px; line-height: 1.35; font-weight: 800; color: #cbbdf5; }
+.chips { position: absolute; left: 110px; top: 330px; display: grid; gap: 20px; }
+.chip { display: inline-flex; align-items: center; gap: 16px; padding: 18px 32px; border-radius: 999px; background: rgba(26,15,58,.88); border: 2px solid rgba(255,196,102,.6); color: #FFEFD6; font-size: 40px; font-weight: 900; box-shadow: 0 14px 30px rgba(0,0,0,.35); width: max-content; }
+.chip i { width: 18px; height: 18px; border-radius: 50%; background: #FF8A1F; box-shadow: 0 0 14px #FF8A1F; }
+.tag { position: absolute; left: 110px; bottom: 110px; color: #FFEFD6; }
+.tag b { display: block; font-size: 84px; line-height: 1.05; font-weight: 1000; text-shadow: 0 6px 0 #FF8A1F, 0 12px 0 #b4540a, 0 26px 50px rgba(0,0,0,.5); }
+.tag span { display: block; margin-top: 24px; font-size: 42px; font-weight: 800; color: #FFEFD6; text-shadow: 0 4px 18px rgba(0,0,0,.7); }
+.x { opacity: 0; }
+#fade { position: absolute; inset: 0; background: #1A0F2E; }
+</style></head>
+<body>
+<iframe id="v" src="../../hardware/case/viewer.html#render=1&dpr=2&parts=top,bottom,dpad,m_joy,m_screen,m_tft,m_oled&yaw=-55&pitch=16"></iframe>
+<img class="photo" id="p1" src="photo-front.jpg" alt="">
+<img class="photo" id="p2" src="photo-back.jpg" alt="">
+<div class="shade" id="shade"></div>
+<div class="title x" id="title"><h1>NexoLED</h1><p>карманный тренажёр Noxel</p></div>
+<div class="spec x" id="spec">ESP32 · TFT 1,8″ · 2 × OLED<br>джойстик · крестовина</div>
+<div class="chips">
+  <div class="chip x"><i></i>Работает без интернета</div>
+  <div class="chip x"><i></i>Находит причину ошибки</div>
+  <div class="chip x"><i></i>Решение по шагам</div>
+  <div class="chip x"><i></i>Второй экран — рост навыков</div>
+</div>
+<div class="tag x" id="tag1"><b>Настоящий прототип</b><span>Қазақша · Русский · English</span></div>
+<div class="tag x" id="tag2"><b>Свой корпус</b><span>Спроектировали сами, печать на 3D-принтере</span></div>
+<div id="fade"></div>
+<script>
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const o3 = x => 1 - Math.pow(1 - clamp(x), 3);
+const span = (t, a, b) => clamp((t - a) / (b - a));
+const show = (el, t, a, b, fade = .45, dy = 30) => {
+  const k = o3(span(t, a, a + fade)) * (1 - o3(span(t, b - fade, b)));
+  el.style.opacity = k;
+  el.style.transform = `translateY(${(1 - o3(span(t, a, a + fade))) * dy}px)`;
+};
+window.DURATION = 25.6;
+const ASM = ['top', 'bottom', 'dpad', 'm_joy', 'm_screen', 'm_tft', 'm_oled'];
+const EXP = ['top', 'bottom', 'dpad', 'm_board', 'm_tft', 'm_screen', 'm_oled', 'm_buttons', 'm_joy', 'm_esp32', 'm_battery', 'm_power'];
+window.ready = new Promise(res => {
+  const f = document.getElementById('v');
+  const poll = () => { try { if (f.contentWindow.renderReady && f.contentWindow.setView) return res(); } catch (e) {} setTimeout(poll, 50); };
+  poll();
+});
+const CHIP_AT = [8.75, 10.65, 12.4, 14.45];
+window.renderAt = async t => {
+  await window.ready;
+  const V = document.getElementById('v').contentWindow;
+  if (t < 8.4) {
+    const k = ease(span(t, 0, 8.4));
+    V.setView({ parts: ASM, yaw: -55 + 80 * k, pitch: 14 + 10 * k, explode: 0, zoom: 0.98 - 0.07 * k });
+  } else if (t < 18) {
+    const k = span(t, 8.4, 17.6);
+    const e = ease(span(t, 8.6, 11.6));
+    V.setView({ parts: EXP, yaw: 25 + 30 * ease(k), pitch: 24 + 6 * ease(k), explode: e, zoom: 0.91 + 0.13 * e });
+  } else {
+    const k = span(t, 20.8, 25.6);
+    V.setView({ parts: ASM, yaw: 24 - 36 * k, pitch: 8 + 6 * k, explode: 0, zoom: 0.9 - 0.07 * k });
+  }
+  const p1 = document.getElementById('p1'), p2 = document.getElementById('p2');
+  const a1 = o3(span(t, 17.1, 17.6)), a2 = o3(span(t, 19.2, 19.7)), a3 = o3(span(t, 20.8, 21.3));
+  p1.style.opacity = a1 * (1 - a2);
+  p1.style.transform = `scale(${1.04 + 0.05 * span(t, 17.1, 19.7)}) translateX(${-18 * span(t, 17.1, 19.7)}px)`;
+  p2.style.opacity = a2 * (1 - a3);
+  p2.style.transform = `scale(${1.1 - 0.05 * span(t, 19.2, 21.3)})`;
+  document.getElementById('shade').style.opacity = a1 * (1 - a3);
+  show(document.getElementById('title'), t, 0.6, 8.3);
+  show(document.getElementById('spec'), t, 3.6, 8.3, .4, 20);
+  [...document.querySelectorAll('.chip')].forEach((c, i) => show(c, t, CHIP_AT[i], 17.15, .4, 24));
+  show(document.getElementById('tag1'), t, 17.7, 20.95, .4);
+  show(document.getElementById('tag2'), t, 21.3, 25.6, .45, 30);
+  document.getElementById('fade').style.opacity = 1 - o3(span(t, 0, 0.45)) + o3(span(t, 25.15, 25.6));
+};
+</script>
+</body></html>

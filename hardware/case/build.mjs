@@ -276,7 +276,7 @@ const parts = [
 const mocks = [
   ['m_board', mock.board, 'Перфоплата', [0.12, 0.45, 0.25]],
   ['m_tft', mock.tft, 'TFT', [0.10, 0.25, 0.55]],
-  ['m_screen', mock.screen, 'Экраны', [0.05, 0.05, 0.08]],
+  ['m_screen', mock.screen, 'Экраны', [0.07, 0.1, 0.2]],
   ['m_oled', mock.oled, 'OLED', [0.10, 0.28, 0.6]],
   ['m_buttons', mock.buttons, 'Кнопки', [0.15, 0.15, 0.17]],
   ['m_joy', mock.joy, 'Джойстик', [0.12, 0.12, 0.14]],
