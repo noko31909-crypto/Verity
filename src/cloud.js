@@ -89,6 +89,15 @@ async function discuss(topic,messages,lang) {
   if(typeof reply!=="string" || !reply.trim()) throw new Error("empty");
   return reply;
 }
+async function recordedVoiceAvailable() {
+  if (!client) return false;
+  try {
+    const result = await fetch(supabaseUrl.replace(/\/$/,"") + "/functions/v1/noxel-tutor/voice-status", {
+      headers:{apikey:publishableKey}, cache:"no-store", signal:AbortSignal.timeout(4500)
+    });
+    return result.ok && (await result.json()).recordedVoice === true;
+  } catch { return false; }
+}
 async function voiceTurn(topic,messages,lang,draft,speak,clip,signal) {
   const {access_token}=await session(true);
   const form=new FormData();
@@ -97,12 +106,19 @@ async function voiceTurn(topic,messages,lang,draft,speak,clip,signal) {
   const r=await fetch(supabaseUrl.replace(/\/$/,"")+"/functions/v1/noxel-tutor",{
     method:"POST",signal,headers:{apikey:publishableKey,Authorization:"Bearer "+access_token},body:form
   });
-  if (!r.ok) throw new Error(r.status===429?"quota":r.status===422?"no_speech":"voice_unavailable");
+  if (!r.ok) {
+    const failure = await r.json().catch(() => ({}));
+    if (r.status === 401 || r.status === 403) throw new Error("login_required");
+    if (r.status === 429) throw new Error("quota");
+    if (failure.error === "no_speech") throw new Error("no_speech");
+    if (failure.error === "input") throw new Error("invalid_recording");
+    throw new Error("recording_service_unavailable");
+  }
   const result=await r.json();
   if (!result.transcript || !result.reply) throw new Error("voice_unavailable");
   return result;
 }
-window.NoxelCloud={configured:Boolean(client),captchaEnabled:hasCaptcha(config),challenge:() => hasCaptcha(config) ? getCaptchaToken(config) : undefined,sync,discuss,voiceTurn,startVoiceCapture,requireLearner:()=>session(true),get status(){return status;}};
+window.NoxelCloud={configured:Boolean(client),captchaEnabled:hasCaptcha(config),challenge:() => hasCaptcha(config) ? getCaptchaToken(config) : undefined,sync,discuss,recordedVoiceAvailable,voiceTurn,startVoiceCapture,requireLearner:()=>session(true),get status(){return status;}};
 window.addEventListener("noxel-attempt",sync);
 window.addEventListener("online",sync);
 window.addEventListener("pageshow",()=>{if(client && typeof Learning !== "undefined" && (Learning.entries().length || document.body.dataset.page==="profile"))sync();});
