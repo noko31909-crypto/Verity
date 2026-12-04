@@ -283,7 +283,7 @@ function runVoice() {
             messages, v.lang);
           source = "Nox · OpenAI";
         } catch (error) {
-          source = error.message === "quota" ? t("Daily AI limit · Local hint","Дневной лимит ИИ · Локальная подсказка")
+          source = error.message === "login_required" ? t("Sign in to chat · Local hint","Войди для обсуждения · Локальная подсказка") : error.message === "quota" ? t("Daily AI limit · Local hint","Дневной лимит ИИ · Локальная подсказка")
             : t("AI unavailable · Local hint","ИИ недоступен · Локальная подсказка");
         } finally {
           send.disabled = false;

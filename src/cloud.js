@@ -1,14 +1,22 @@
 import {createClient} from "@supabase/supabase-js";
-
-import {getCaptchaToken, hasCaptcha} from "./captcha.js";
+import {getCaptchaToken,hasCaptcha} from "./captcha.js";
 
 const config = window.NoxelConfig || {};
 const {supabaseUrl, publishableKey} = config;
-const captchaEnabled = Boolean(supabaseUrl && publishableKey) && hasCaptcha(config);
+
 const client = supabaseUrl && publishableKey ? createClient(supabaseUrl,publishableKey,{
   auth:{detectSessionInUrl:false, persistSession:true, autoRefreshToken:true},
 }) : null;
-let signingIn, syncing;
+// Select an existing learner's local namespace before the world reads its player.
+if (client) {
+  try {
+    const authKey = "sb-" + new URL(supabaseUrl).hostname.split(".")[0] + "-auth-token";
+    const stored = JSON.parse(localStorage.getItem(authKey) || "null");
+    NoxelStorage.activate(stored?.user?.id);
+  } catch {}
+}
+let syncing;
+window.NoxelAuth = client?.auth;
 let status = client ? "Ожидание синхронизации" : "История хранится на этом устройстве";
 function setStatus(message) {
   status=message;
@@ -16,27 +24,29 @@ function setStatus(message) {
   if(el) el.textContent=message;
 }
 async function session(interactive = false) {
-  if(!client) throw new Error("not_configured");
-  const startedHere = !signingIn;
-  if(startedHere) signingIn=(async()=>{
-    const current=await client.auth.getSession();
-    if(current.error) throw current.error;
-    if(current.data.session) return current.data.session;
-    if(captchaEnabled && !interactive) throw new Error("captcha_required");
-    const captchaToken = captchaEnabled ? await getCaptchaToken(config) : undefined;
-    const result=await client.auth.signInAnonymously({options:{captchaToken}});
-    if(result.error?.code === "captcha_failed") throw new Error("captcha_required");
-    if(result.error || !result.data.session) throw new Error("auth_unavailable");
-    return result.data.session;
-  })().finally(()=>{signingIn=null;});
-  try { return await signingIn; }
-  catch (error) {
-    if (interactive && captchaEnabled && !startedHere && error.message === "captcha_required") return session(true);
-    throw error;
+  if (!client) throw new Error("not_configured");
+  const {data,error} = await client.auth.getSession();
+  if (error) throw error;
+  const current = data.session;
+  if (!current?.user.email || current.user.is_anonymous) {
+    if (interactive) window.NoxelOnboarding?.open("auth");
+    throw new Error("login_required");
   }
+  NoxelStorage.activate(current.user.id);
+  return current;
 }
+client?.auth.onAuthStateChange((event, current) => {
+  NoxelStorage.activate(current?.user.id);
+  // Auth listeners must release the SDK lock before another SDK call.
+  setTimeout(() => {
+    window.dispatchEvent(new Event("noxel-auth-updated"));
+    if (current && !current.user.is_anonymous && event === "SIGNED_IN" && typeof Learning !== "undefined") sync();
+    if (!current || current.user.is_anonymous) setStatus("Войди с почтой и паролем для синхронизации.");
+  }, 0);
+});
 let requested=false;
 function sync() {
+  if(typeof Learning === "undefined") return;
   if(!client || navigator.onLine === false) return;
   requested=true;
   if(syncing) return syncing;
@@ -48,6 +58,7 @@ function sync() {
         requested=false;
         const pending=Learning.entries().filter(e=>!localStorage.getItem(ack+e.event_id));
         for(let i=0;i<pending.length;i+=100){
+          if (NoxelStorage.owner() !== user.id) return;
           const batch=pending.slice(i,i+100);
           const {error}=await client.from("noxel_attempts").upsert(batch.map(e=>({...e,user_id:user.id})),
             {onConflict:"user_id,event_id",ignoreDuplicates:true});
@@ -57,9 +68,9 @@ function sync() {
       }
       const {count,error}=await client.from("noxel_attempts").select("event_id",{count:"exact",head:true}).eq("user_id",user.id);
       if(error)throw error;
-      setStatus("Попыток в Supabase: "+count);
+      if (NoxelStorage.owner() === user.id) setStatus("Попыток в Supabase: "+count);
     } catch (error) {
-      if (error.message === "captcha_required" && captchaEnabled) setStatus("Для синхронизации нажми «Войти в облако».");
+      if (error.message === "login_required") setStatus("Войди с почтой и паролем для синхронизации.");
       else setStatus("Облако недоступно. Попытки останутся на устройстве до следующей синхронизации.");
       requested=false;
     }
@@ -77,11 +88,7 @@ async function discuss(topic,messages,lang) {
   if(typeof reply!=="string" || !reply.trim()) throw new Error("empty");
   return reply;
 }
-async function connect(){
-  try { await session(true); await sync(); }
-  catch { setStatus("Вход не завершён. Прогресс сохранён на этом устройстве."); }
-}
-window.NoxelCloud={configured:Boolean(client),captchaEnabled,connect,sync,discuss,get status(){return status;}};
+window.NoxelCloud={configured:Boolean(client),captchaEnabled:hasCaptcha(config),challenge:() => hasCaptcha(config) ? getCaptchaToken(config) : undefined,sync,discuss,get status(){return status;}};
 window.addEventListener("noxel-attempt",sync);
 window.addEventListener("online",sync);
-window.addEventListener("pageshow",()=>{if(client && (Learning.entries().length || document.body.dataset.page==="profile"))sync();});
+window.addEventListener("pageshow",()=>{if(client && typeof Learning !== "undefined" && (Learning.entries().length || document.body.dataset.page==="profile"))sync();});

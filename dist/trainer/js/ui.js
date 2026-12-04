@@ -194,7 +194,7 @@
   }
 
   function resultScreen(g) {
-    if (!g.wrong.length) { try { localStorage.setItem('algoquest-trainer-cleared', '1'); } catch {} }
+    if (!g.wrong.length) { try { localStorage.setItem(NoxelStorage.key('algoquest-trainer-cleared'), '1'); } catch {} }
     const last = g.history[g.history.length - 1];
     const finished = Quiz.isFinished(g);
     const perfectFirst = finished && g.history.length === 1;

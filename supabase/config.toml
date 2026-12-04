@@ -1,9 +1,9 @@
 project_id = "noxel"
 
 [auth]
-enable_anonymous_sign_ins = true
+enable_anonymous_sign_ins = false
 site_url = "https://noko31909-crypto.github.io/Verity/"
-additional_redirect_urls = ["https://noko31909-crypto.github.io/Verity/**"]
+additional_redirect_urls = ["https://noko31909-crypto.github.io/Verity/**", "https://algoquest-with-nox.higgsfield-i-1075.chatgpt.site/profile/"]
 
 [auth.email]
 enable_signup = true

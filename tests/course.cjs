@@ -16,7 +16,7 @@ function visit(route) {
   });
   const { window } = dom;
   if (saved) window.localStorage.setItem(memoryKey, saved);
-  for (const name of ["icons", "voice", "routes", "js/bkt", "learning", "tutor", "math-practice", "app"]) {
+  for (const name of ["js/learner-storage", "icons", "voice", "routes", "js/bkt", "learning", "tutor", "math-practice", "app"]) {
     new vm.Script(
       fs.readFileSync(path.join(root, name + ".js"), "utf8"),
     ).runInContext(dom.getInternalVMContext());

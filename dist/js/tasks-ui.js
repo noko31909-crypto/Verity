@@ -16,13 +16,13 @@
   function load() {
     const empty = { level: 'easy', answers: { easy: [], medium: [], hard: [] } };
     try {
-      const s = JSON.parse(localStorage.getItem(KEY));
+      const s = JSON.parse(localStorage.getItem(NoxelStorage.key(KEY)));
       if (s && Bank.LEVELS[s.level] && Object.keys(Bank.LEVELS).every(l => Array.isArray(s.answers[l]))) return s;
     } catch (e) { /* нет сохранения — начинаем заново */ }
     return empty;
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* хранилище недоступно */ }
+    try { localStorage.setItem(NoxelStorage.key(KEY), JSON.stringify(state)); } catch (e) { /* хранилище недоступно */ }
   }
 
   function h(tag, attrs, ...children) {
