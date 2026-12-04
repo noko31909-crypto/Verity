@@ -7,6 +7,7 @@
   <title>AlgoQuest</title>
   <meta name="description" content="Тренажёр по алгоритмам: три карточки перед уроком, разбор причины каждой ошибки и задачи под слабое место.">
   <link rel="stylesheet" href="landing.css">
+  <link rel="stylesheet" href="lesson-stage.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FF8A1F' d='M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -26,9 +27,9 @@
     <a class="brand" href="#top"><svg aria-hidden="true"><use href="#star"/></svg>AlgoQuest</a>
     <nav class="links" aria-label="Разделы">
       <a href="#voyage">Путь ученика</a>
-      <a href="lessons.html">Уроки</a>
+      <a href="#lessons">Уроки</a>
       <a href="#how">Как это работает</a>
-      <a href="#faq">Вопросы</a>
+      <a class="web-only" href="https://github.com/noko31909-crypto/unoficial/releases/latest/download/AlgoQuest.apk">APK</a>
     </nav>
     <a class="btn sm" href="app.html" data-wave>Начать</a>
   </div>
@@ -93,9 +94,27 @@
     </div>
   </section>
 
+  <section class="band" id="lessons">
+    <div class="in show">
+      <div>
+        <div class="head rv"><p class="num">(02)</p><h2>Уроки за 30 секунд</h2></div>
+        <p class="sub rv">18 тем от порядка действий до бинарного поиска. В каждом уроке Нокс задаёт вопрос, показывает частую ошибку, разбирает решение по шагам и даёт правило.</p>
+        <div class="topics rv" id="topics"></div>
+        <div class="ctas left rv">
+          <a class="btn" href="lessons.html">Смотреть уроки <svg class="arr" width="20" height="20" aria-hidden="true"><use href="#arr"/></svg></a>
+          <a class="btn ghost web-only" href="https://github.com/noko31909-crypto/unoficial/releases/latest/download/AlgoQuest.apk">Скачать APK</a>
+        </div>
+      </div>
+      <div class="demo rv" style="--d:.15s">
+        <div class="pframe"><div class="pfit" id="demo-fit"><div class="lstage" id="demo-stage"></div></div></div>
+        <a class="demo-cap" id="demo-cap" href="lessons.html">Урок</a>
+      </div>
+    </div>
+  </section>
+
   <section class="band" id="how">
     <div class="in">
-      <div class="head rv"><p class="num">(02)</p><h2>Ошибка полезна, когда понятна её причина</h2></div>
+      <div class="head rv"><p class="num">(03)</p><h2>Ошибка полезна, когда понятна её причина</h2></div>
       <p class="sub rv">Обычная викторина говорит только «неверно». AlgoQuest объясняет, какое заблуждение стоит за ответом, и тренирует именно его.</p>
       <div class="steps">
         <article class="card step rv" style="--d:0s">
@@ -131,7 +150,7 @@
   <section class="band">
     <div class="in show">
       <div>
-        <div class="head rv"><p class="num">(03)</p><h2>Как на уроке, только с разбором</h2></div>
+        <div class="head rv"><p class="num">(04)</p><h2>Как на уроке, только с разбором</h2></div>
         <p class="sub rv">Основной сценарий сделан точно по заданию: результат и история раундов всегда на виду.</p>
         <ul class="ticks rv">
           <li>Результат «X из 3» после основной попытки</li>
@@ -156,7 +175,7 @@
   <section class="band">
     <div class="in show flip">
       <div>
-        <div class="head rv"><p class="num">(04)</p><h2>Нокс знает типичные ошибки</h2></div>
+        <div class="head rv"><p class="num">(05)</p><h2>Нокс знает типичные ошибки</h2></div>
         <p class="sub rv">Для каждого неверного варианта записана своя причина. Тренажёр показывает её сразу после ответа, а в итоге собирает список найденных причин.</p>
       </div>
       <div class="card scroll rv" style="--d:.15s">
@@ -177,7 +196,7 @@
   <section class="band">
     <div class="in show">
       <div>
-        <div class="head rv"><p class="num">(05)</p><h2>Модель знаний считает честно</h2></div>
+        <div class="head rv"><p class="num">(06)</p><h2>Модель знаний считает честно</h2></div>
         <p class="sub rv">Bayesian Knowledge Tracing после каждого ответа пересчитывает вероятность, что навык освоен. Верный ответ на повторе почти не повышает оценку: правильный вариант ты уже видел.</p>
         <ul class="ticks rv">
           <li>Три навыка: присваивание, циклы, сравнения</li>
@@ -202,7 +221,7 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
   <section class="band">
     <div class="in show flip">
       <div>
-        <div class="head rv"><p class="num">(06)</p><h2>«Покажи по шагам»</h2></div>
+        <div class="head rv"><p class="num">(07)</p><h2>«Покажи по шагам»</h2></div>
         <p class="sub rv">После ответа можно пройти задачу шаг за шагом: как меняется переменная, сколько раз выполнился цикл и где граница у сравнения.</p>
       </div>
       <div class="card rv" style="--d:.15s" aria-hidden="true">
@@ -220,7 +239,7 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
 
   <section class="band" id="faq">
     <div class="in">
-      <div class="head rv"><p class="num">(07)</p><h2>Вопросы</h2></div>
+      <div class="head rv"><p class="num">(08)</p><h2>Вопросы</h2></div>
       <div class="faq rv">
         <details><summary>Нужна регистрация?</summary><p>Нет. Тренажёр открывается в браузере и сразу готов к работе, на компьютере и на телефоне.</p></details>
         <details><summary>Это нейросеть?</summary><p>Нет. Разбор ошибок и подбор задач работают по прозрачным правилам и формуле BKT прямо в браузере. Каждое правило проверено автотестами, а ответы в новых задачах вычисляет программа.</p></details>
@@ -238,7 +257,7 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
         <div>
           <h2>Три минуты, и ты знаешь, где ошибаешься</h2>
           <p class="sub" style="margin-bottom:24px">Пройди три карточки перед уроком. Нокс уже ждёт.</p>
-          <a class="btn" href="app.html" data-wave>Начать тренировку <svg class="arr" width="20" height="20" aria-hidden="true"><use href="#arr"/></svg></a>
+          <div class="ctas left"><a class="btn" href="app.html" data-wave>Начать тренировку <svg class="arr" width="20" height="20" aria-hidden="true"><use href="#arr"/></svg></a><a class="btn ghost web-only" href="https://github.com/noko31909-crypto/unoficial/releases/latest/download/AlgoQuest.apk">Скачать APK для Android</a></div>
         </div>
       </div>
     </div>
@@ -251,7 +270,7 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
       <div><a class="brand" href="#top" style="margin-bottom:10px">AlgoQuest</a><p>Тренажёр по алгоритмам с разбором причин ошибок.</p></div>
       <div><h4>Тренажёр</h4><a href="app.html" data-wave>Начать</a><a href="lessons.html">Уроки за 30 секунд</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></div>
       <div><h4>Проект</h4><p>Co-Pilot School Final 2026</p><p>Школьная лига · EdTech</p></div>
-      <div><h4>Код</h4><a href="https://github.com/noko31909-crypto/unoficial">GitHub</a><a href="app.html" data-wave>Демо</a></div>
+      <div><h4>Код</h4><a href="https://github.com/noko31909-crypto/unoficial">GitHub</a><a class="web-only" href="https://github.com/noko31909-crypto/unoficial/releases/latest/download/AlgoQuest.apk">Скачать APK</a><a href="app.html" data-wave>Демо</a></div>
     </div>
     <div class="word" aria-hidden="true">AlgoQuest</div>
     <p class="copy">© 2026 AlgoQuest. Нокс — маскот проекта.</p>
@@ -261,6 +280,7 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
 <div class="wave" id="wave" aria-hidden="true"></div>
 
 <script src="js/native.js"></script>
+<script src="js/lessons.js"></script>
 <script>
 {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -346,6 +366,42 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(scene); } }, { passive: true });
   addEventListener('resize', scene);
   scene();
+
+
+  // уроки на лендинге: темы и живой урок в рамке телефона
+  const LS = window.Lessons;
+  if (LS) {
+    const topics = document.getElementById('topics');
+    LS.LESSONS.forEach(x => {
+      const a = document.createElement('a');
+      a.className = 'topic'; a.href = 'lessons.html?lesson=' + x.id;
+      const n = document.createElement('b'); n.textContent = x.id;
+      a.append(n, document.createTextNode(x.title));
+      topics.append(a);
+    });
+    const order = [8, 1, 16, 5, 18, 6];
+    const fit = document.getElementById('demo-fit'), stage = document.getElementById('demo-stage'), capEl = document.getElementById('demo-cap');
+    const fitScale = () => { stage.style.transform = `scale(${fit.clientWidth / 720})`; };
+    new ResizeObserver(fitScale).observe(fit);
+    let k = 0, t0 = 0, lt = 0, running = false, rafId = 0;
+    const show = () => { const L = LS.LESSONS.find(x => x.id === order[k]); capEl.textContent = `Урок ${L.id} · ${L.title} — смотреть`; capEl.href = 'lessons.html?lesson=' + L.id; return L; };
+    let cur = show();
+    if (reduce) { LS.render(stage, cur, 27); }
+    else {
+      const tick = now => {
+        if (!running) return;
+        lt += (now - t0) / 1000; t0 = now;
+        if (lt >= LS.DURATION) { lt = 0; k = (k + 1) % order.length; cur = show(); }
+        LS.render(stage, cur, lt);
+        rafId = requestAnimationFrame(tick);
+      };
+      new IntersectionObserver(es => es.forEach(e => {
+        running = e.isIntersecting;
+        if (running) { t0 = performance.now(); cancelAnimationFrame(rafId); rafId = requestAnimationFrame(tick); }
+      })).observe(fit);
+      LS.render(stage, cur, 0);
+    }
+  }
 
   // переход-волна на тренажёр
   const wave = document.getElementById('wave');

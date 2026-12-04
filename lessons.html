@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Уроки AlgoQuest</title>
   <link rel="stylesheet" href="lessons.css">
+  <link rel="stylesheet" href="lesson-stage.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FF8A1F' d='M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -22,7 +23,7 @@
 
   <div class="player" id="player" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle">
     <div class="p-top"><b id="ptitle">Урок</b><button class="x" id="close" type="button">Закрыть</button></div>
-    <div class="screen"><div class="fit" id="fit"><div class="stage" id="stage"></div></div></div>
+    <div class="screen"><div class="fit" id="fit"><div class="lstage" id="stage"></div></div></div>
     <div class="ctrl">
       <button type="button" id="prev" aria-label="Предыдущий урок">‹</button>
       <button type="button" class="main" id="play" aria-label="Пауза">Пауза</button>
@@ -30,6 +31,7 @@
       <input type="range" id="seek" min="0" max="30" step="0.1" value="0" aria-label="Время урока">
       <span class="t" id="time">0:00</span>
       <a class="pillbtn solid" id="practice" href="app.html" hidden>Тренироваться</a>
+      <a class="pillbtn web-only" id="mp4" href="#" download>Скачать MP4</a>
     </div>
   </div>
 
@@ -43,7 +45,7 @@
 
     // режим съёмки видео: lessons.html?render=5 — только сцена 720×1280
     if (params.has('render')) {
-      document.body.innerHTML = '<div class="stage" id="stage"></div>';
+      document.body.innerHTML = '<div class="lstage" id="stage"></div>';
       document.body.style.cssText = 'margin:0;background:#1f1046;width:720px;height:1280px;overflow:hidden';
       const stage = document.getElementById('stage');
       const lesson = L.find(x => x.id === +params.get('render'));
@@ -100,6 +102,7 @@
         cur = L.find(x => x.id === id); t = 0;
         title.textContent = `Урок ${cur.id} · ${cur.title}`;
         practice.hidden = !cur.practice;
+        document.getElementById('mp4').href = 'videos/lesson-' + String(cur.id).padStart(2, '0') + '.mp4';
         player.hidden = false; scale(); draw(); play();
         document.getElementById('close').focus();
       }
