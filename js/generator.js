@@ -28,28 +28,58 @@
     return a;
   }
 
-  function genAssign(r) {
+  function plural(n, one, few, many) {
+    const d = n % 10, h = n % 100;
+    if (d === 1 && h !== 11) return one;
+    if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return few;
+    return many;
+  }
+
+  // focus — код заблуждения (см. diagnosis.js). С ним задача строится так,
+  // чтобы ученик с этим заблуждением ошибся, а без него — нет.
+
+  function genAssign(r, focus) {
+    if (focus === 'assign-no-change') return genAssignChain(r);
     // b ≥ 3 гарантирует, что a, a + b и a · b различны.
     const a = int(r, 2, 9), b = int(r, 3, 9);
-    const answer = String(a + b);
+    const op = focus === 'assign-wrong-op' && r() < 0.5 ? '×' : '+';
+    const res = op === '+' ? a + b : a * b;
+    const swapped = op === '+' ? a * b : a + b;
     const mis = {
       [String(a)]: { code: 'assign-no-change', title: 'Кажется, что присваивание не меняет переменную',
-        hint: `Сначала считаем x + ${b} = ${a + b}, потом записываем результат обратно в x.` },
-      [String(a * b)]: { code: 'assign-wrong-op', title: 'Перепутана операция',
-        hint: `В команде «+», а не «×»: ${a} + ${b} = ${a + b}.` }
+        hint: `Сначала считаем x ${op} ${b} = ${res}, потом записываем результат обратно в x.` },
+      [String(swapped)]: { code: 'assign-wrong-op', title: 'Перепутана операция',
+        hint: `В команде «${op}», а не «${op === '+' ? '×' : '+'}»: ${a} ${op} ${b} = ${res}.` }
     };
     return {
-      skill: 'assign', type: 'assign', params: { a, b },
-      q: `x = ${a}, затем x = x + ${b}. Чему равно x?`,
-      options: shuffle([answer, String(a), String(a * b)], r),
-      answer, misconceptions: mis,
-      explain: `К прежнему значению ${a} прибавили ${b}: x = ${a + b}.`
+      skill: 'assign', type: 'assign', params: { a, ops: [[op, b]] },
+      q: `x = ${a}, затем x = x ${op} ${b}. Чему равно x?`,
+      options: shuffle([String(res), String(a), String(swapped)], r),
+      answer: String(res), misconceptions: mis,
+      explain: op === '+' ? `К прежнему значению ${a} прибавили ${b}: x = ${res}.`
+        : `Прежнее значение ${a} умножили на ${b}: x = ${res}.`
     };
   }
 
-  function genLoop(r) {
+  // Два присваивания подряд: видно, что x меняется каждый раз.
+  function genAssignChain(r) {
+    const a = int(r, 2, 9), b = int(r, 2, 9), c = int(r, 2, 9);
+    const answer = String(a + b + c);
+    const m = { code: 'assign-no-change', title: 'Кажется, что присваивание не меняет переменную',
+      hint: `x меняется после каждой команды: ${a} → ${a + b} → ${a + b + c}.` };
+    return {
+      skill: 'assign', type: 'assign', params: { a, ops: [['+', b], ['+', c]] },
+      q: `x = ${a}, затем x = x + ${b}, затем x = x + ${c}. Чему равно x?`,
+      options: shuffle([answer, String(a), String(a + b)], r),
+      answer, misconceptions: { [String(a)]: m, [String(a + b)]: m },
+      explain: `${a} + ${b} = ${a + b}, затем ${a + b} + ${c} = ${answer}.`
+    };
+  }
+
+  function genLoop(r, focus) {
+    if (focus === 'loop-off-by-one') return genLoopRange(r);
     // n ≥ 3, чтобы k и (n − 1) · k не совпали.
-    const n = int(r, 3, 7), k = int(r, 1, 3);
+    const n = int(r, 3, 7), k = focus === 'loop-once' ? int(r, 2, 4) : int(r, 1, 3);
     const answer = String(n * k);
     const body = k === 1 ? 'подать сигнал' : `подать сигнал ${k} раза`;
     const mis = {
@@ -60,17 +90,40 @@
     };
     return {
       skill: 'loop', type: 'loop', params: { n, k },
-      q: `Сколько сигналов прозвучит по команде «повторить ${n} раз: ${body}»?`,
+      q: `Сколько сигналов прозвучит по команде «повторить ${n} ${plural(n, 'раз', 'раза', 'раз')}: ${body}»?`,
       options: shuffle([answer, String(k), String((n - 1) * k)], r),
       answer, misconceptions: mis,
-      explain: `${n} повторов × ${k} сигн. = ${n * k}.`
+      explain: `${n} ${plural(n, 'повтор', 'повтора', 'повторов')} × ${k} сигн. = ${n * k}.`
     };
   }
 
-  function genCompare(r) {
-    const op = r() < 0.5 ? '>=' : '>';
-    const t = 50 + 5 * int(r, 0, 8);
-    const score = t + int(r, -1, 1); // граничные случаи: t − 1, t, t + 1
+  // Цикл с границами: здесь чаще всего теряют один повтор (5 − 2 = 3 вместо 4).
+  function genLoopRange(r) {
+    const n = int(r, 3, 6), from = int(r, 2, 5), to = from + n - 1;
+    const answer = String(n);
+    const list = Array.from({ length: n }, (_, i) => from + i).join(', ');
+    return {
+      skill: 'loop', type: 'loop', params: { n, k: 1, from, to },
+      q: `Сколько сигналов прозвучит по команде «для i от ${from} до ${to} включительно: подать сигнал»?`,
+      options: shuffle([answer, String(n - 1), '1'], r),
+      answer,
+      misconceptions: {
+        [String(n - 1)]: { code: 'loop-off-by-one', title: 'Ошибка на единицу (off-by-one)',
+          hint: `${to} − ${from} = ${n - 1}, но оба края входят в цикл: i = ${list}.` },
+        '1': { code: 'loop-once', title: 'Кажется, что тело цикла выполняется один раз',
+          hint: `Сигнал звучит для каждого i: ${list}.` }
+      },
+      explain: `i = ${list} — это ${n} ${plural(n, 'повтор', 'повтора', 'повторов')}.`
+    };
+  }
+
+  function genCompare(r, focus) {
+    const op = focus === 'compare-strict' ? '>=' : focus === 'compare-inclusive' ? '>' : r() < 0.5 ? '>=' : '>';
+    const t = int(r, 50, 90);
+    // Граничные случаи: t − 1, t, t + 1. Путаницу ≥ и > ловит только score = t.
+    const score = focus === 'compare-strict' || focus === 'compare-inclusive' ? t
+      : focus === 'compare-misread' ? t + (r() < 0.5 ? -1 : 1)
+      : t + int(r, -1, 1);
     const pass = op === '>=' ? score >= t : score > t;
     const sign = op === '>=' ? '≥' : '>';
     const answer = pass ? 'Зачёт' : 'Незачёт';
@@ -86,7 +139,7 @@
     }
     return {
       skill: 'compare', type: 'compare', params: { op, t, score },
-      q: `Зачёт дают при балле ${sign} ${t}. Что получит ученик с ${score} баллами?`,
+      q: `Зачёт дают при балле ${sign} ${t}. Что получит ученик с ${score} ${plural(score, 'баллом', 'баллами', 'баллами')}?`,
       options: ['Зачёт', 'Незачёт'],
       answer, misconceptions: { [wrong]: m },
       explain: `${score} ${sign} ${t} — ${pass ? 'верно' : 'неверно'}, поэтому «${answer}».`
@@ -95,15 +148,21 @@
 
   const GENERATORS = { assign: genAssign, loop: genLoop, compare: genCompare };
 
-  function generate(skill, r) {
-    return GENERATORS[skill](r);
+  function generate(skill, r, focus) {
+    return GENERATORS[skill](r, focus);
   }
 
   // Ответ «заново», независимо от генератора — для самопроверки в тестах.
   function solve(task) {
     const p = task.params;
-    if (task.type === 'assign') return String(p.a + p.b);
-    if (task.type === 'loop') return String(p.n * p.k);
+    if (task.type === 'assign') {
+      return String(p.ops.reduce((x, [op, v]) => (op === '+' ? x + v : x * v), p.a));
+    }
+    if (task.type === 'loop') {
+      let total = 0;
+      for (let i = p.from || 1; i <= (p.to || p.n); i++) total += p.k;
+      return String(total);
+    }
     if (task.type === 'compare') return (p.op === '>=' ? p.score >= p.t : p.score > p.t) ? 'Зачёт' : 'Незачёт';
     throw new Error('unknown type');
   }

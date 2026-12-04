@@ -5,11 +5,16 @@
   function trace(task) {
     const p = task.params;
     if (task.type === 'assign') {
-      return [
-        { line: `x = ${p.a}`, vars: { x: p.a }, note: `В x записали ${p.a}.` },
-        { line: `x = x + ${p.b}`, vars: { x: p.a }, note: `Справа считаем x + ${p.b} = ${p.a} + ${p.b} = ${p.a + p.b}.` },
-        { line: `x = x + ${p.b}`, vars: { x: p.a + p.b }, note: `Результат ${p.a + p.b} записали обратно в x. Старое значение ${p.a} стёрто.` }
-      ];
+      let x = p.a;
+      const steps = [{ line: `x = ${x}`, vars: { x }, note: `В x записали ${x}.` }];
+      for (const [op, v] of p.ops || [['+', p.b]]) {
+        const old = x, line = `x = x ${op} ${v}`;
+        x = op === '+' ? x + v : x * v;
+        steps.push(
+          { line, vars: { x: old }, note: `Справа считаем x ${op} ${v} = ${old} ${op} ${v} = ${x}.` },
+          { line, vars: { x }, note: `Результат ${x} записали обратно в x. Старое значение ${old} стёрто.` });
+      }
+      return steps;
     }
     if (task.type === 'loop') {
       const steps = [];

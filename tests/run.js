@@ -4,6 +4,7 @@ const D = require('../js/diagnosis.js');
 const B = require('../js/bkt.js');
 const G = require('../js/generator.js');
 const Tr = require('../js/trace.js');
+const ML = require('../js/ml.js');
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -109,6 +110,17 @@ test('После T1 самый слабый навык — циклы', () => {
   eq(B.weakest(B.mastery(entries, ['assign', 'loop', 'compare'])), 'loop');
 });
 
+test('Верный повтор показанной карточки поднимает P(знает) слабее, чем новая задача', () => {
+  const first = { skill: 'loop', correct: false, optionsCount: 3 };
+  const after = seen => B.mastery([first, { skill: 'loop', correct: true, optionsCount: 3, seen }], ['loop']).loop;
+  const start = B.mastery([first], ['loop']).loop;
+  ok(after(true) > start && after(true) < after(false), `${start} / ${after(true)} / ${after(false)}`);
+});
+test('Ошибка на показанной карточке понижает P(знает) так же, как в первый раз', () => {
+  const p = B.afterReveal({ ...B.DEFAULTS, G: 1 / 3 });
+  ok(Math.abs(B.update(0.5, false, p) - B.update(0.5, false, P)) < 1e-9);
+});
+
 console.log('\nГенератор задач');
 test('1000 задач на каждый навык: ответ верен, варианты уникальны, у неверных есть заблуждение', () => {
   const r = G.rng(42);
@@ -122,6 +134,72 @@ test('1000 задач на каждый навык: ответ верен, ва�
 });
 test('Генератор воспроизводим по seed', () => {
   eq(G.generate('loop', G.rng(7)), G.generate('loop', G.rng(7)));
+});
+
+const FOCUS = {
+  'assign-no-change': 'assign', 'assign-wrong-op': 'assign',
+  'loop-once': 'loop', 'loop-off-by-one': 'loop',
+  'compare-strict': 'compare', 'compare-inclusive': 'compare', 'compare-misread': 'compare'
+};
+test('Задачи под ошибку: 1000 на каждую, ответ верен и ошибка ловится', () => {
+  const r = G.rng(1);
+  for (const code in FOCUS) for (let i = 0; i < 1000; i++) {
+    const t = G.generate(FOCUS[code], r, code);
+    eq(t.answer, G.solve(t), code + ':');
+    ok(new Set(t.options).size === t.options.length, `повтор вариантов: ${t.q} ${t.options}`);
+    for (const o of t.options) if (o !== t.answer) ok(t.misconceptions[o], `${code}: нет причины для ${o}`);
+    ok(Object.values(t.misconceptions).some(m => m.code === code), `${code} не ловится: ${t.q}`);
+    const last = Tr.trace(t).slice(-1)[0];
+    if (t.type === 'assign') eq(String(last.vars.x), t.answer, 'визуализатор:');
+    if (t.type === 'loop') eq(String(last.vars['сигналов']), t.answer, 'визуализатор:');
+  }
+});
+
+console.log('\nML.analyze');
+// Ученик с заблуждением: выбирает вариант этого заблуждения, если он есть, иначе отвечает верно.
+const answerWith = code => t => Object.keys(t.misconceptions).find(o => t.misconceptions[o].code === code) || t.answer;
+function practice(answers, n, choose) {
+  const log = [...answers];
+  for (let i = 0; i < n; i++) {
+    const task = ML.analyze(log).nextTask;
+    log.push({ task, selected: choose(task) });
+  }
+  return log;
+}
+test('Принимает game.log; после T1 причина и следующая задача — off-by-one', () => {
+  const r = ML.analyze(T1().log);
+  eq(r.weakest, 'loop');
+  ok(Object.values(r.nextTask.misconceptions).some(m => m.code === 'loop-off-by-one'));
+  eq(ML.analyze(T1().log.slice(0, 2)).cause.code, 'loop-off-by-one');
+});
+test('Работает без ответов и не меняет входные данные', () => {
+  const empty = ML.analyze([]);
+  eq([empty.correct, empty.cause, !!empty.nextTask], [null, null, true]);
+  const log = T1().log, copy = JSON.stringify(log);
+  ML.analyze(log);
+  eq(JSON.stringify(log), copy);
+});
+test('Одинаковые ответы — одинаковый результат (можно вызывать при перерисовке)', () => {
+  eq(ML.analyze(T1().log, 5), ML.analyze(T1().log, 5));
+});
+test('Повтор показанной карточки не снимает ошибку, две новые задачи — снимают', () => {
+  const retried = answer(Q.startRetry(T1()), '4').log;
+  ok(ML.analyze(retried).reason.includes('off-by-one'));
+  ok(!ML.analyze(practice(retried, 2, t => t.answer)).reason.includes('off-by-one'));
+});
+test('Путает ≥ и >: каждая задача на границе, знаки чередуются', () => {
+  const log = practice(answerAll(Q.newGame(), ['5', '4', 'Незачёт']).log, 3, t => t.answer).slice(3);
+  eq(log.slice(0, 2).map(a => a.task.params.op), ['>=', '>']);
+  ok(log.every(a => a.task.params.score === a.task.params.t));
+});
+test('Ученик с неисправленной ошибкой продолжает получать задачи на неё', () => {
+  for (const [first, code] of [[['3', '4', 'Зачёт'], 'assign-no-change'], [['6', '4', 'Зачёт'], 'assign-wrong-op'],
+    [['5', '1', 'Зачёт'], 'loop-once'], [['5', '3', 'Зачёт'], 'loop-off-by-one'], [['5', '4', 'Незачёт'], 'compare-strict']]) {
+    const log = practice(answerAll(Q.newGame(), first).log, 10, answerWith(code));
+    const caught = log.slice(3).filter(a => a.selected !== a.task.answer).length;
+    eq(caught, 10, code + ': поймано');
+    eq(new Set(log.map(a => a.task ? a.task.q : a.cardId)).size, log.length, code + ': вопросы повторяются,');
+  }
 });
 
 console.log('\nВизуализатор');
