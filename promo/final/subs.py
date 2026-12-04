@@ -86,5 +86,6 @@ for name, start in tl['vo']:
         t += d
 with open(os.path.join(D, 'Noxel promo.srt'), 'w', encoding='utf-8') as f:
     for i, (a, b, s) in enumerate(cues, 1):
-        f.write(f'{i}\n{ts(a)} --> {ts(b + 0.15)}\n{wrap(s)}\n\n')
+        nxt = cues[i][0] - 0.04 if i < len(cues) else b + 0.15
+        f.write(f'{i}\n{ts(a)} --> {ts(min(b + 0.15, max(b, nxt)))}\n{wrap(s)}\n\n')
 print(len(cues), 'субтитров')
