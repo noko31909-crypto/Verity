@@ -2,7 +2,7 @@
   "name": "algoquest-mobile",
   "private": true,
   "version": "1.0.0",
-  "description": "Android-приложение Noxel (Capacitor-обёртка над веб-версией)",
+  "description": "Android-приложение Ноксель (Capacitor-обёртка над веб-версией)",
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/app": "^6.0.0",
