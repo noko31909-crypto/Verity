@@ -88,7 +88,14 @@ for (const o of P.oled.items) windowAt(o.cx + P.oled.aaOff[0], o.cy + P.oled.aaO
 // кнопки
 const Bt = P.buttons, cap = Bt.cap;
 const holeD = Bt.mode === 'caps' ? cap.d + 2 * cap.clear : Bt.body - 2;
-for (const b of Bt.items) {
+const D = Bt.dpad;
+const dcx = Bt.items.reduce((a, b) => a + b.cx, 0) / Bt.items.length, dcy = Bt.items.reduce((a, b) => a + b.cy, 0) / Bt.items.length;
+// крест: два скруглённых бруска; grow — увеличение контура со всех сторон
+const cross = (g, z0, z1) => prism(rrect(dcx, dcy, 2 * D.arm + 2 * g, D.width + 2 * g, 2 + g, 6), z0, z1)
+  .union(prism(rrect(dcx, dcy, D.width + 2 * g, 2 * D.arm + 2 * g, 2 + g, 6), z0, z1));
+let crossIdx = -1;
+if (Bt.mode === 'dpad') { crossIdx = windows.length; windows.push(cross(D.clear, zPi - 1, zPo + 1)); }
+else for (const b of Bt.items) {
   windows.push(cyl(b.cx, b.cy, holeD / 2, zPi - 1, zPo + 1, 48, true).union(cone(b.cx, b.cy, holeD / 2, holeD / 2 + 0.6, zPo - 0.6, zPo + 0.01, 48)));
 }
 // джойстик
@@ -98,6 +105,10 @@ windows.push(cyl(jx, jy, J.hole / 2, zPi - 1, zPo + 1, 64, true).union(cone(jx, 
 const flangeRoom = zPi - Bt.top;
 const capPocket = Bt.mode === 'caps' ? Math.min(S.panel - 0.8, Math.max(0, cap.flangeT + 0.25 - flangeRoom)) : 0;
 if (capPocket > 0) for (const b of Bt.items) windows.push(cyl(b.cx, b.cy, cap.flange / 2 + 0.4, zPi - 1, zPi + capPocket, 48, true));
+// под крестовину: карман под фланец с запасом на наклон
+const dpadPocket = Bt.mode === 'dpad' ? Math.min(S.panel - 0.8, Math.max(0, D.flangeT + 0.8 - flangeRoom)) : 0;
+let dpadCut = null;
+if (Bt.mode === 'dpad') { dpadCut = windows[crossIdx].union(cross(D.clear + D.flange + 0.4, zPi - 1, zPi + dpadPocket)); windows[crossIdx] = dpadCut; }
 // тонкая канавка вокруг экранов (1 мм × 0,6 мм): печатается лицом вниз без поддержек
 {
   const xs = [T.cx - T.pcb[0] / 2, ...P.oled.items.map(o => o.cx + P.oled.pcb[0] / 2)];
@@ -211,6 +222,25 @@ const capSolid = cyl(0, 0, cap.flange / 2, 0, cap.flangeT, 48)
 const caps = group(Bt.items.map((b, i) => capSolid.translate(b.cx, b.cy, Bt.top)));
 const capsPrint = group([0, 1, 2, 3].map(i => capSolid.translate((i % 2) * 18 - 9, Math.floor(i / 2) * 18 - 9, 0)));
 
+// крестовина: фланец под панелью, центральная опора упирается в плату — наклон нажимает одну кнопку
+let dpad = cross(D.flange, Bt.top, Bt.top + D.flangeT).union(cross(0, Bt.top, zPo + D.rise))
+  .union(cyl(dcx, dcy, 2.2, 0.2, Bt.top + 0.01, 32));
+{
+  // стрелки-гравировка 0,6 мм на концах
+  const zt = zPo + D.rise, arrows = [];
+  for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const tip = D.arm - 3.2, base = tip - 4.5, half = 3;
+    const pt = (a, c) => [dcx + ux * a - uy * c, dcy + uy * a + ux * c];
+    let tri = [pt(tip, 0), pt(base, half), pt(base, -half)];
+    // обход против часовой
+    const cr = (tri[1][0] - tri[0][0]) * (tri[2][1] - tri[0][1]) - (tri[1][1] - tri[0][1]) * (tri[2][0] - tri[0][0]);
+    if (cr < 0) tri = [tri[0], tri[2], tri[1]];
+    arrows.push(prism(tri, zt - 0.6, zt + 1));
+  }
+  dpad = dpad.subtract(group(arrows));
+}
+const dpadPrint = dpad.translate(-dcx, -dcy, -Bt.top).mirrorZ(0).translate(0, 0, zPo + D.rise - Bt.top);
+
 // пробная пластина: лицевая панель толщиной как в корпусе — проверить окна и отверстия до печати всего корпуса
 const fitPlate = top.intersect(box(-1000, -1000, zPi - 0.01 - (capPocket > 0 ? 0 : 0), 1000, 1000, 1000));
 
@@ -241,7 +271,7 @@ mock.power = box(tpAt[0] - tp[1] / 2, yBottomWall, zF.inner, tpAt[0] + tp[1] / 2
 const parts = [
   ['top', top, 'Верх корпуса', [0.98, 0.56, 0.18], [0, 0, 22]],
   ['bottom', bottom, 'Низ корпуса', [0.42, 0.30, 0.86], [0, 0, -22]],
-  ['caps', caps, 'Колпачки', [1.0, 0.86, 0.55], [0, 0, 34]],
+  Bt.mode === 'dpad' ? ['dpad', dpad, 'Крестовина', [1.0, 0.86, 0.55], [0, 0, 34]] : ['caps', caps, 'Колпачки', [1.0, 0.86, 0.55], [0, 0, 34]],
 ];
 const mocks = [
   ['m_board', mock.board, 'Перфоплата', [0.12, 0.45, 0.25]],
@@ -264,7 +294,8 @@ for (const [name, solid, label, color, explode] of parts) {
   fs.writeFileSync(path.join(OUT, name + '.stl'), toSTL(solid, name));
   manifest.parts.push({ name, label, file: 'out/' + name + '.stl', color, explode });
 }
-fs.writeFileSync(path.join(OUT, 'caps-print.stl'), toSTL(capsPrint, 'caps-print'));
+if (Bt.mode === 'dpad') fs.writeFileSync(path.join(OUT, 'dpad-print.stl'), toSTL(dpadPrint, 'dpad-print'));
+else fs.writeFileSync(path.join(OUT, 'caps-print.stl'), toSTL(capsPrint, 'caps-print'));
 fs.writeFileSync(path.join(OUT, 'fit-plate.stl'), toSTL(fitPlate, 'fit-plate'));
 for (const [name, solid, label, color] of mocks) {
   fs.writeFileSync(path.join(OUT, name + '.stl'), toSTL(solid, name));
@@ -277,7 +308,7 @@ const info = {
   outer: [+(bb.hi.x - bb.lo.x).toFixed(1), +(bb.hi.y - bb.lo.y).toFixed(1), +(bb.hi.z - bb.lo.z).toFixed(1)],
   zFront: +zPo.toFixed(2), zBottom: +zF.outer.toFixed(2), zSplit: +zSplit.toFixed(2),
   bosses: bosses.map(([x, y]) => [+x.toFixed(1), +y.toFixed(1)]),
-  capHeight: +capH.toFixed(2), capPocket: +capPocket.toFixed(2),
+  capHeight: +capH.toFixed(2), capPocket: +capPocket.toFixed(2), dpadPocket: +dpadPocket.toFixed(2),
   volumeTop: +(top.volume() / 1000).toFixed(1), volumeBottom: +(bottom.volume() / 1000).toFixed(1),
 };
 fs.writeFileSync(path.join(OUT, 'info.json'), JSON.stringify(info, null, 1));
