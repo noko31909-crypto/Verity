@@ -76,8 +76,8 @@
       const x = 15;
       return [
         { line: 0, vars: { x }, mode: 0, say: 'x = 15' },
-        { line: 1, vars: { x, 'x >= 15': String(x >= 15) }, mode: 1, say: '15 >= 15 → True: равенство входит' },
-        { line: 1, vars: { x, 'x > 15': String(x > 15) }, mode: 2, out: `${x >= 15 ? 'True' : 'False'} ${x > 15 ? 'True' : 'False'}`, say: '15 > 15 → False: нужно строго больше' }
+        { line: 1, vars: { x, 'x >= 15': (x >= 15 ? 'True' : 'False') }, mode: 1, say: '15 >= 15 → True: равенство входит' },
+        { line: 1, vars: { x, 'x > 15': (x > 15 ? 'True' : 'False') }, mode: 2, out: `${x >= 15 ? 'True' : 'False'} ${x > 15 ? 'True' : 'False'}`, say: '15 > 15 → False: нужно строго больше' }
       ];
     },
     viz(s, u) {
@@ -118,7 +118,7 @@
       const score = 90;
       return [
         { line: 0, vars: { score }, stage: 0, say: 'score = 90' },
-        { line: 1, vars: { score, 'score > 50': String(score > 50) }, stage: 1, say: '90 > 50 — верно!' },
+        { line: 1, vars: { score, 'score > 50': (score > 50 ? 'True' : 'False') }, stage: 1, say: '90 > 50 — верно!' },
         { line: 2, vars: { score }, stage: 2, out: 'C', say: 'Выполняем эту ветку: C' },
         { line: 3, skip: true, vars: { score }, stage: 3, say: 'elif и else уже не проверяются' }
       ];
