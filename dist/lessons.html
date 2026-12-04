@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="js/perf.js"></script>
   <title>Уроки AlgoQuest</title>
   <meta name="description" content="18 уроков по 30 секунд: от порядка действий до бинарного поиска. Вопрос, частая ошибка, разбор по шагам и правило.">
   <meta name="theme-color" content="#2c1860">
@@ -96,12 +97,14 @@
         seek.value = t.toFixed(1);
         time.textContent = '0:' + String(Math.floor(t)).padStart(2, '0');
       }
+      // 30 кадров в секунду: урок плавный, а телефон не греется
       function loop(now) {
         if (!playing) return;
-        t += (now - last) / 1000; last = now;
-        if (t >= Lessons.DURATION) { t = Lessons.DURATION; playing = false; setPlay(); }
+        raf = requestAnimationFrame(loop);
+        if (now - last < 33) return;
+        t += Math.min(now - last, 100) / 1000; last = now;
+        if (t >= Lessons.DURATION) { t = Lessons.DURATION; playing = false; setPlay(); cancelAnimationFrame(raf); }
         draw();
-        if (playing) raf = requestAnimationFrame(loop);
       }
       function setPlay() { playBtn.textContent = playing ? 'Пауза' : (t >= Lessons.DURATION ? 'Ещё раз' : 'Играть'); playBtn.setAttribute('aria-label', playBtn.textContent); }
       function play() { cancelAnimationFrame(raf); if (t >= Lessons.DURATION) t = 0; playing = true; last = performance.now(); setPlay(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
@@ -112,12 +115,9 @@
         if (player.hidden) opener = document.activeElement;
         cur = lesson; t = 0;
         title.textContent = `Урок ${cur.id} · ${cur.title}`;
-        const native = document.documentElement.classList.contains('native');
-        practice.hidden = native && !cur.practice;
-        if (!native) {
-          practice.href = 'learn/' + cur.slug + '/';
-          practice.textContent = 'Решить задание';
-        }
+        practice.hidden = false;
+        practice.href = 'learn/' + cur.slug + '/index.html';
+        practice.textContent = 'Решить задание';
         document.getElementById('prev').disabled = cur === L[0];
         document.getElementById('next').disabled = cur === L[L.length - 1];
         document.getElementById('mp4').href = 'videos/lesson-' + String(cur.id).padStart(2, '0') + '.mp4';

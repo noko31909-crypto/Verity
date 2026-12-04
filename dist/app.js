@@ -393,7 +393,7 @@ function renderView(key, content) {
         "Codeforces Voice Arena",
         "Discuss your solution aloud",
       ) +
-      '<a class="row trainer-link" href="trainer/">' +
+      '<a class="row trainer-link" href="trainer/index.html">' +
       iconWrap("book") +
       "<span><strong>Тренажёр с Ноксом</strong><small>3 карточки · диагностика и повтор ошибок</small></span></a></div>";
   } else if (key === "quests") {
@@ -631,7 +631,9 @@ function showLesson(l, content) {
       )
       .join("") +
     '</div><div id="feedback" aria-live="polite"></div><div class="action-row"><button class="primary" id="check-answer" disabled>Проверить ответ</button></div>' +
-    (course
+    (course && window.Capacitor?.isNativePlatform?.()
+      ? '<p><a href="lessons.html?lesson='+l.number+'">Посмотреть разбор · 30 секунд</a></p>'
+      : course
       ? '<details class="lesson-video"><summary>Посмотреть видеоразбор · 30 секунд</summary><video controls playsinline preload="none" aria-label="Видеоразбор урока ' +
         l.number +
         '" src="videos/lesson-' +

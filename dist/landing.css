@@ -259,3 +259,13 @@ footer { border-top: 1px solid var(--edge); padding-block: 48px 24px; background
 .btn.sm { min-height: 42px; }
 .brand { min-height: 44px; }
 .demo-cap { padding: 10px 4px; border-bottom: 0; text-decoration: underline; text-decoration-color: rgba(255,196,102,.5); text-underline-offset: 4px; }
+
+/* производительность */
+.off, .off *, .off *::before, .off *::after { animation-play-state: paused !important; }
+.clouds span, .tape, .castle, .nox-hero, .float, .token { will-change: transform; }
+.lite .nav::before { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(26,15,46,.96); }
+.lite .brand svg { animation: none; }
+.lite .comet { display: none; }
+.lite .word { animation: none; }
+.lite .castle { animation: none; transform: translateX(-50%); }
+.lite .clouds span { animation-duration: 80s; }
