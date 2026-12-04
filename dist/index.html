@@ -72,6 +72,7 @@
           ><button
             class="nav-toggle"
             data-menu
+            aria-controls="main-navigation"
             aria-label="Open navigation"
             aria-expanded="false"
           >
@@ -79,7 +80,7 @@
           </button>
         </div>
       </header>
-      <aside class="sidebar" aria-label="Main navigation">
+      <aside id="main-navigation" class="sidebar" aria-label="Main navigation">
         <nav>
           <button class="nav-item selected" data-open="home">
             <i data-icon="home"></i>Home</button
@@ -100,6 +101,16 @@
           </button>
         </nav>
       </aside>
+      <button
+        type="button"
+        class="edge-toggle nav-edge"
+        aria-controls="main-navigation"
+        aria-expanded="true"
+        aria-label="Collapse navigation"
+        title="Collapse navigation"
+      >
+        <i data-icon="edge"></i>
+      </button>
       <main class="map" aria-label="Your learning map">
         <div class="welcome">
           <div class="chapter">
@@ -164,7 +175,21 @@
           </button>
         </div>
       </div>
-      <aside class="stats" aria-label="Your adventure stats">
+      <button
+        type="button"
+        class="edge-toggle stats-edge"
+        aria-controls="adventure-stats"
+        aria-expanded="true"
+        aria-label="Collapse adventure stats"
+        title="Collapse adventure stats"
+      >
+        <i data-icon="edge"></i><span>Adventure stats</span>
+      </button>
+      <aside
+        id="adventure-stats"
+        class="stats"
+        aria-label="Your adventure stats"
+      >
         <section class="card streak">
           <div class="card-heading">
             <i class="amber" data-icon="flame"></i>

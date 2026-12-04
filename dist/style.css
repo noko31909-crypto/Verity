@@ -71,6 +71,7 @@ button:hover:not(:disabled) {
 }
 .world {
   --rail: clamp(170px, 15vw, 226px);
+  --column-width: clamp(230px, 20.2vw, 355px);
   --pad: clamp(16px, 1.8vw, 32px);
   --header: clamp(68px, 9vh, 88px);
   position: relative;
@@ -524,7 +525,6 @@ button:hover:not(:disabled) {
 }
 @media (min-width: 901px) {
   .stats {
-    --column-width: clamp(230px, 20.2vw, 355px);
     --top-inset: calc(var(--header) + clamp(15px, 2.5vh, 29px));
     /* Allow room for keyboard focus rings and the raised card edges. */
     --bleed: 8px;
@@ -1066,7 +1066,7 @@ body:has(dialog[open]) {
   width: 100%;
 }
 @media (min-width: 1650px) {
-  .stats {
+  .world {
     --column-width: min(20vw, 375px);
   }
   .card {
@@ -1121,7 +1121,7 @@ body:has(dialog[open]) {
     font-size: 20px;
     gap: 4px;
   }
-  .stats {
+  .world {
     --column-width: 215px;
   }
   .nav-item {

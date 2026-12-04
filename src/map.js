@@ -308,6 +308,12 @@ function createMap(mount) {
     needsDraw = true;
     wake();
   }
+  let familiarLabelHeight = noxLabel.offsetHeight;
+  new ResizeObserver(() => {
+    familiarLabelHeight = noxLabel.offsetHeight;
+    needsDraw = true;
+    wake();
+  }).observe(noxLabel);
   function placeButton(el, p, rise, xOffset = 0, yOffset = 0) {
     const v = p.group.position.clone();
     v.y += rise * p.scale;
@@ -316,7 +322,11 @@ function createMap(mount) {
       (el === popup && width <= 580
         ? Math.min(width - popupWidth - 6, x + xOffset)
         : x + xOffset) + "px";
-    el.style.top = y + yOffset + "px";
+    const top = y + yOffset;
+    el.style.top =
+      (el === noxLabel
+        ? clamp(top, 12, height - familiarLabelHeight - 14)
+        : top) + "px";
     el.style.bottom = "auto";
     el.style.right = "auto";
   }

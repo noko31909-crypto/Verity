@@ -733,3 +733,133 @@ dialog#panel {
   pointer-events: none;
   z-index: 1;
 }
+
+.player,
+.player-body,
+.profile-head > div {
+  min-width: 0;
+}
+.player-body {
+  max-width: min(42vw, 24rem);
+}
+.player-body > strong {
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#panel .profile-head h2 {
+  overflow-wrap: anywhere;
+}
+.player > .avatar,
+.resources {
+  flex-shrink: 0;
+}
+
+.edge-toggle {
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 38px;
+  border: 1px solid #a58aaf;
+  border-radius: 10px;
+  color: #ffdfa6;
+  background: #37283f;
+  box-shadow:
+    inset 0 1px 0 #ffe2bf24,
+    0 3px 8px #21142d47;
+}
+.edge-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+.stats-edge span {
+  display: none;
+}
+.nav-edge[aria-expanded="false"] i,
+.stats-edge[aria-expanded="true"] i {
+  transform: scaleX(-1);
+}
+.stats[hidden] {
+  display: none;
+}
+.stats {
+  border: 1px solid #b99cbd80;
+  border-radius: 21px;
+  background: linear-gradient(135deg, #322339f2, #3a2948e8);
+  box-shadow: 0 4px 17px #27193238;
+}
+
+@media (min-width: 901px) {
+  .sidebar {
+    bottom: 0;
+    padding-bottom: 18px;
+    overflow-y: auto;
+    border-radius: 0;
+    border-right: 1px solid #bd9bb775;
+    background: linear-gradient(165deg, #33233ff7, #352542f0);
+    box-shadow: 4px 0 15px #281b382b;
+  }
+  .nav-edge {
+    position: absolute;
+    left: calc(var(--rail) - 9px);
+    top: calc(var(--header) + 8px);
+    width: 30px;
+  }
+  .world.nav-folded .sidebar {
+    display: none;
+  }
+  .world.nav-folded .nav-edge {
+    left: 8px;
+  }
+  .world.nav-folded .welcome {
+    left: clamp(54px, 5vw, 90px);
+  }
+  .stats-edge {
+    position: absolute;
+    right: calc(var(--pad) + var(--column-width) + 12px);
+    top: calc(var(--header) + clamp(15px, 2.5vh, 29px));
+    width: 30px;
+  }
+  .stats-edge[aria-expanded="false"] {
+    right: var(--pad);
+  }
+}
+@media (max-width: 900px) {
+  .nav-edge {
+    display: none;
+  }
+  .stats-edge {
+    position: relative;
+    width: calc(100% - 32px);
+    margin: calc(var(--stage) - var(--header)) 16px 0;
+    height: auto;
+    min-height: 40px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    border-radius: 12px;
+  }
+  .stats-edge span {
+    display: block;
+    order: -1;
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+  .stats {
+    margin-top: 6px;
+    padding: 8px;
+  }
+}
+@media (max-width: 580px) {
+  .stats-edge {
+    width: calc(100% - 20px);
+    margin-inline: 10px;
+  }
+  .stats {
+    padding: 5px;
+  }
+}

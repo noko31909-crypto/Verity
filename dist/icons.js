@@ -1,4 +1,5 @@
 const strokes = {
+  edge: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M8 4v16m8-11-3 3 3 3"/>',
   home: '<path d="m3 10 9-7 9 7v10H15v-7H9v7H3z"/>',
   book: '<path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/>',
   code: '<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',

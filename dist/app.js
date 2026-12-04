@@ -234,9 +234,24 @@ const row = (dest, ic, title, sub, tail = "") =>
 const iconWrap = (key) => '<i data-icon="' + key + '">' + icon(key) + "</i>";
 const btn = (dest, label) =>
   '<button class="primary" data-open="' + dest + '">' + label + "</button>";
+function setExpanded(button, expanded, target) {
+  const label = (expanded ? "Collapse " : "Expand ") + target;
+  button.setAttribute("aria-expanded", String(expanded));
+  button.setAttribute("aria-label", label);
+  button.title = label;
+}
+$(".nav-edge").addEventListener("click", (event) => {
+  const folded = $("#world").classList.toggle("nav-folded");
+  setExpanded(event.currentTarget, !folded, "navigation");
+});
+$(".stats-edge").addEventListener("click", (event) => {
+  const stats = $("#adventure-stats");
+  stats.hidden = !stats.hidden;
+  setExpanded(event.currentTarget, !stats.hidden, "adventure stats");
+});
 function closeMenu() {
   $(".sidebar").classList.remove("open");
-  $("[data-menu]").setAttribute("aria-expanded", "false");
+  setExpanded($("[data-menu]"), false, "navigation");
 }
 const themes = {
   learn: "book",
@@ -551,7 +566,7 @@ document.addEventListener("click", (e) => {
   }
   if (e.target.closest("[data-menu]")) {
     const opened = $(".sidebar").classList.toggle("open");
-    $("[data-menu]").setAttribute("aria-expanded", opened);
+    setExpanded($("[data-menu]"), opened, "navigation");
   } else if (!e.target.closest(".sidebar")) closeMenu();
 });
 $("#close-panel").onclick = () => panel.close();
