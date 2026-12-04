@@ -2,6 +2,7 @@ const cfProblems = [
   {
     id: "4/A",
     title: "Watermelon",
+    solution: ["Both pieces must weigh at least 2. A split exists exactly when w is even and at least 4. At 2 kg the answer is NO: 1 + 1 gives two odd pieces. At 8 kg the answer is YES: 2 + 6 and 4 + 4 both work.", "При 2 кг ответ НЕТ: 1 + 1 даёт нечётные части, а для двух положительных чётных нужно минимум 2 + 2 = 4 кг. При 8 кг ответ ДА: подходят 2 + 6 или 4 + 4. Общее условие: вес чётный и не меньше 4."],
     en: "Can a watermelon of weight w be split into two positive, even-weight pieces?",
     ru: "Можно ли разделить арбуз весом w на две части положительного чётного веса?",
     check: [
@@ -17,6 +18,7 @@ const cfProblems = [
   {
     id: "71/A",
     title: "Way Too Long Words",
+    solution: ["A word with at most 10 letters stays unchanged. For a longer word of length n, keep the first letter, write n − 2, then the last letter. For localization the result is l10n.", "Слово длиной до 10 букв включительно остаётся целым. Для слова длины n > 10 результат состоит из первой буквы, числа n − 2 и последней буквы. Например, localization → l10n."],
     en: "Shorten each word longer than ten letters by keeping the first and last letters and counting the letters between them.",
     ru: "Сократи каждое слово длиннее десяти букв: оставь первую и последнюю буквы, а между ними укажи число пропущенных букв.",
     check: [
@@ -32,6 +34,7 @@ const cfProblems = [
   {
     id: "231/A",
     title: "Team",
+    solution: ["Count a problem once if its three votes sum to at least 2. Both 1 1 0 and 1 1 1 add one. A row with only one or zero YES votes adds nothing.", "Задача добавляет ровно единицу к ответу, если сумма трёх голосов не меньше двух. И 1 1 0, и 1 1 1 дают по одной задаче. При нуле или одном голосе задача не засчитывается."],
     en: "Three friends give a 0 or 1 for each problem. Count how many problems at least two friends will solve confidently.",
     ru: "Для каждой задачи три друга указывают 0 или 1. Посчитай задачи, в решении которых уверены как минимум двое.",
     check: [
@@ -102,7 +105,7 @@ function runVoice() {
   const examples = p.cases.map(([given,expected]) => given + " → " + expected).join("\n");
   const topic = {domain:"codeforces",problem:p.title + "\n" + p[v.lang] + "\n" +
     t("Verified test cases (input → output):", "Проверенные примеры (ввод → вывод):") + "\n" + examples +
-    "\n" + t("Reasoning notes: ", "Разбор для наставника: ") + p.check[ru ? 1 : 0]};
+    "\n" + t("Reasoning notes: ", "Разбор для наставника: ") + p.solution[ru ? 1 : 0]};
   const edit = document.querySelector("#page-content");
   edit.innerHTML =
     '<div class="voice-selects"><div><label for="problem">' +

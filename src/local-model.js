@@ -27,7 +27,7 @@ export async function generate(system, problem, messages) {
       const prompt = await engine.formatChat([context,...turns],true);
       if ((await engine.tokenize(prompt)).length <= 3900) {
         const reply = await engine.createCompletion(prompt,{
-          nPredict:160, sampling:{temp:0.55,top_k:30},abortSignal:AbortSignal.timeout(180000)
+          nPredict:160, sampling:{temp:0.2,top_k:30},abortSignal:AbortSignal.timeout(180000)
         });
         if (!reply.trim()) throw new Error("empty");
         return reply.trim();
