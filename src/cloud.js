@@ -1,3 +1,4 @@
+import {hasDeviceModel,discussOnDevice,downloadedModelReady,offerLocalModel,discussWithQwen} from "./discussion-model.js";
 import {startVoiceCapture} from "./voice-recorder.js";
 import {createClient} from "@supabase/supabase-js";
 import {getCaptchaToken,hasCaptcha} from "./captcha.js";
@@ -98,6 +99,17 @@ async function recordedVoiceAvailable() {
     return result.ok && (await result.json()).recordedVoice === true;
   } catch { return false; }
 }
+async function discussionModel(lang) {
+  if (await recordedVoiceAvailable()) return "openai";
+  if (downloadedModelReady()) return "qwen";
+  return await hasDeviceModel(lang) ? "device" : null;
+}
+function discussWithModel(model,topic,messages,lang) {
+  if (model === "openai") return discuss(topic,messages,lang);
+  if (model === "qwen") return discussWithQwen(topic,messages,lang);
+  if (model === "device") return discussOnDevice(topic,messages,lang);
+  throw new Error("model_unavailable");
+}
 async function voiceTurn(topic,messages,lang,draft,speak,clip,signal) {
   const {access_token}=await session(true);
   const form=new FormData();
@@ -118,7 +130,7 @@ async function voiceTurn(topic,messages,lang,draft,speak,clip,signal) {
   if (!result.transcript || !result.reply) throw new Error("voice_unavailable");
   return result;
 }
-window.NoxelCloud={configured:Boolean(client),captchaEnabled:hasCaptcha(config),challenge:() => hasCaptcha(config) ? getCaptchaToken(config) : undefined,sync,discuss,recordedVoiceAvailable,voiceTurn,startVoiceCapture,requireLearner:()=>session(true),get status(){return status;}};
+window.NoxelCloud={configured:Boolean(client),captchaEnabled:hasCaptcha(config),challenge:() => hasCaptcha(config) ? getCaptchaToken(config) : undefined,sync,discuss,discussionModel,discussWithModel,offerLocalModel,recordedVoiceAvailable,voiceTurn,startVoiceCapture,requireLearner:()=>session(true),get status(){return status;}};
 window.addEventListener("noxel-attempt",sync);
 window.addEventListener("online",sync);
 window.addEventListener("pageshow",()=>{if(client && typeof Learning !== "undefined" && (Learning.entries().length || document.body.dataset.page==="profile"))sync();});
