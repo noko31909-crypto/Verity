@@ -78,20 +78,39 @@
   function account() {
     const s = session();
     if (s && s.user && s.user.email && !s.user.is_anonymous) return { email: s.user.email, id: s.user.id, meta: s.user.user_metadata || {} };
-    const p = get(PENDING);
-    return p && p.email ? { email: p.email, pending: true } : null;
+    const p = pendingEmail();
+    return p && p.email && p.type !== 'recovery' ? { email: p.email, pending: true } : null;
   }
   const signedIn = () => { const a = account(); return Boolean(a && !a.pending); };
   const here = () => location.origin === 'https://noko31909-crypto.github.io' && location.pathname.startsWith('/Verity/')
     ? location.origin + location.pathname : 'https://algoquest-with-nox.higgsfield-i-1075.chatgpt.site/profile/';
+  function pendingEmail() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(PENDING));
+      if (saved?.email) return saved;
+    } catch {}
+    const old = get(PENDING);
+    return old?.email ? { email: old.email, type: session()?.user?.is_anonymous ? 'email_change' : 'signup' } : null;
+  }
+  function showCode(email, type) {
+    const challenge = {email, type};
+    try { sessionStorage.setItem(PENDING, JSON.stringify(challenge)); } catch {}
+    st.email = email;
+    go('check', challenge);
+    changed();
+  }
+  function clearPending() {
+    try { sessionStorage.removeItem(PENDING); } catch {}
+    del(PENDING);
+  }
   async function authResult(request) {
     const result = await request;
     if (result.error) throw result.error;
     return result.data;
   }
   function accept(user) {
+    clearPending();
     NoxelStorage.activate(user.id);
-    del(PENDING);
     changed();
   }
 
@@ -238,7 +257,11 @@
     const first = !raw(DONE) && !(extra && extra.manual);
     if (!st) st = { tab: 'in', email: '', self: null, name: playerName(), grade: null, i: 0, answers: [], order: null, first };
     if (!ui) build(first);
-    go(step || (signedIn() || !authOn() ? 'about' : 'auth'), extra);
+    const pending = pendingEmail();
+    if (pending && !signedIn() && authOn() && (!step || step === 'auth') && !extra?.message) {
+      st.email = pending.email;
+      go('check', pending);
+    } else go(step || (signedIn() || !authOn() ? 'about' : 'auth'), extra);
   }
   function build(first) {
     const steps = h('div', { class: 'ob-steps', role: 'img' }, STEPS.map(() => h('i')));
@@ -312,6 +335,16 @@
     return h('div', { class: 'ob-hero' }, nox(img, 96), h('div', { class: 'ob-bubble' }, h('b', null, title), text ? h('span', null, text) : null));
   }
 
+  function enterExistingCode(email, type, msg) {
+    return h('button', { type: 'button', class: 'ob-link', onclick: () => {
+      const address = email.value.trim();
+      if (!address || !email.checkValidity()) {
+        say(msg, 'Проверь адрес почты.', 'bad'); email.focus(); return;
+      }
+      showCode(address, type);
+    } }, 'У меня уже есть код');
+  }
+
   // ---------- шаги ----------
   const VIEWS = {
     auth(extra) {
@@ -330,52 +363,42 @@
         eye.replaceChildren(eyeIcon(show));
       } }, eyeIcon(false));
       const submit = h('button', { type: 'submit', class: 'ob-btn wide' }, up ? 'Создать аккаунт' : 'Войти');
-      const resend = h('button', { type: 'button', class: 'ob-link', hidden: true, onclick: async () => {
-        busy(resend, true, 'Отправляем…');
-        try {
-          const token = await captchaToken();
-          await authResult(NoxelAuth.resend({type:'signup',email:email.value.trim(),options:{captchaToken:token,emailRedirectTo:here()}}));
-          say(msg, 'Письмо отправлено.', 'ok');
-        } catch (e) { say(msg, errorText(e), 'bad'); }
-        finally { busy(resend, false); }
-      } }, 'Отправить письмо ещё раз');
       const form = h('form', { class: 'ob-form', novalidate: true, onsubmit: async e => {
         e.preventDefault();
         if (submit.disabled) return;
-        st.email = email.value.trim();
-        if (!email.checkValidity() || !st.email) { say(msg, 'Проверь адрес почты.', 'bad'); email.focus(); return; }
+        const address = email.value.trim();
+        st.email = address;
+        if (!email.checkValidity() || !address) { say(msg, 'Проверь адрес почты.', 'bad'); email.focus(); return; }
         if (!linking && pass.value.length < (up ? 6 : 1)) { say(msg, up ? 'Пароль — не меньше 6 символов.' : 'Введи пароль.', 'bad'); pass.focus(); return; }
         say(msg, '');
-        resend.hidden = true;
         busy(submit, true, up ? 'Создаём аккаунт…' : 'Входим…');
         try {
           const token = await captchaToken();
+          if (!st || !form.isConnected) return;
           if (up) {
             if (linking) {
-              await authResult(NoxelAuth.updateUser({email:st.email, data:{noxel_needs_password:true}}, {emailRedirectTo:here()}));
-              put(PENDING,{email:st.email,at:Date.now()});
-              changed();
-              go('check');
+              await authResult(NoxelAuth.updateUser({email:address, data:{noxel_needs_password:true}}, {emailRedirectTo:here()}));
+              if (st && form.isConnected) showCode(address, 'email_change');
               return;
             }
-            const j = await authResult(NoxelAuth.signUp({email:st.email,password:pass.value,
+            const j = await authResult(NoxelAuth.signUp({email:address,password:pass.value,
               options:{emailRedirectTo:here(),captchaToken:token,data:{name:playerName() || undefined, noxel_avatar:get(PLAYER)?.avatar, noxel_bio:get(PLAYER)?.bio}}}));
+            if (!st || !form.isConnected) return;
             if (j.session) { accept(j.user); afterLogin(j.user, true); return; }
             const user = j.user || {};
             if (Array.isArray(user.identities) && user.identities.length === 0) {
               st.tab = 'in'; go('auth', { message: 'Такой email уже зарегистрирован. Войди в аккаунт.' }); return;
             }
-            put(PENDING, { email: st.email, at: Date.now() });
-            changed();
-            go('check');
+            showCode(address, 'signup');
           } else {
-            const j = await authResult(NoxelAuth.signInWithPassword({email:st.email,password:pass.value,options:{captchaToken:token}}));
+            const j = await authResult(NoxelAuth.signInWithPassword({email:address,password:pass.value,options:{captchaToken:token}}));
             accept(j.user);
-            afterLogin(j.user, false);
+            if (st && form.isConnected) afterLogin(j.user, false);
           }
         } catch (err) {
+          if (!st || !form.isConnected) return;
           say(msg, errorText(err), 'bad');
-          if (err.code === 'email_not_confirmed') resend.hidden = false;
+          if (err.code === 'email_not_confirmed') showCode(address, 'signup');
           if (/user_already_exists|email_exists/.test(err.code || '')) { st.tab = 'in'; go('auth', { message: errorText(err) }); }
         } finally {
           if (submit.isConnected) busy(submit, false);
@@ -383,7 +406,7 @@
       } },
         h('label', { class: 'ob-field', for: 'ob-email' }, h('span', null, 'Почта'), h('span', { class: 'ob-input' }, email)),
         linking ? h('p', {class:'ob-lead'}, 'Подтверди почту, затем задай пароль. Прогресс останется в этом аккаунте.') : h('label', { class: 'ob-field', for: 'ob-pass' }, h('span', null, 'Пароль'), h('span', { class: 'ob-input' }, pass, eye)),
-        msg, resend, submit);
+        msg, submit);
       if (extra.message) say(msg, extra.message, extra.kind || 'bad');
       const tab = (id, label) => h('button', { type: 'button', role: 'tab', id: 'ob-tab-' + id, 'aria-selected': String(st.tab === id),
         tabindex: st.tab === id ? '0' : '-1', onclick: () => { if (st.tab !== id) { st.tab = id; st.email = email.value.trim(); go('auth'); } },
@@ -393,6 +416,7 @@
         h('div', { class: 'ob-tabs', role: 'tablist', 'aria-label': 'Аккаунт' }, tab('in', 'Вход'), tab('up', 'Регистрация')),
         form,
         h('div', { class: 'ob-under' },
+          enterExistingCode(email, linking ? 'email_change' : 'signup', msg),
           up ? null : h('button', { type: 'button', class: 'ob-link', onclick: () => { st.email = email.value.trim(); go('forgot'); } }, 'Забыл пароль?'),
           window.NoxelCloud?.captchaEnabled && cfg().captchaProvider === "hcaptcha" ? h('small', { class: 'ob-legal' }, 'Вход защищает hCaptcha', ' · ',
             h('a', { href: 'https://www.hcaptcha.com/privacy', target: '_blank', rel: 'noopener' }, 'Конфиденциальность'), ' · ',
@@ -402,39 +426,85 @@
           : h('button', { type: 'button', class: 'ob-btn ghost wide', onclick: () => go('about') }, 'Продолжить без аккаунта'));
     },
 
-    check() {
-      const a = account() || {};
+    check({email, type}) {
+      const msg = h('p', { class: 'ob-msg', id: 'ob-code-status', role: 'status', 'aria-live': 'polite' });
+      const code = h('input', { id: 'ob-code', name: 'code', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code',
+        required: true, 'aria-describedby': 'ob-code-status', 'data-focus': '' });
+      const confirm = h('button', { type: 'submit', class: 'ob-btn wide' }, 'Подтвердить код');
+      const resend = h('button', { type: 'button', class: 'ob-link', onclick: async () => {
+        if (resend.disabled) return;
+        busy(resend, true, 'Отправляем…');
+        confirm.disabled = true;
+        try {
+          const captcha = await captchaToken();
+          if (type === 'recovery') {
+            await authResult(NoxelAuth.resetPasswordForEmail(email, {redirectTo:here(), captchaToken:captcha}));
+          } else {
+            await authResult(NoxelAuth.resend({type, email, options:{emailRedirectTo:here(), captchaToken:captcha}}));
+          }
+          code.value = '';
+          say(msg, 'Письмо отправлено.', 'ok');
+          if (code.isConnected) code.focus();
+        } catch (err) { say(msg, errorText(err), 'bad'); }
+        finally { busy(resend, false); confirm.disabled = false; }
+      } }, 'Отправить письмо ещё раз');
+      const form = h('form', { class: 'ob-form', novalidate: true, onsubmit: async e => {
+        e.preventDefault();
+        if (confirm.disabled) return;
+        const token = code.value.replace(/\s/g, '');
+        if (!/^\d{6,10}$/.test(token)) {
+          say(msg, 'Введи все цифры кода из письма.', 'bad'); code.focus(); return;
+        }
+        busy(confirm, true, 'Проверяем…');
+        resend.disabled = true;
+        try {
+          const captcha = await captchaToken();
+          const data = await authResult(NoxelAuth.verifyOtp({email, token, type, options:{captchaToken:captcha}}));
+          if (!data?.session || !data.user) throw new Error('missing_session');
+          accept(data.user);
+          if (!ui || !form.isConnected) return;
+          if (type === 'recovery' || data.user.user_metadata?.noxel_needs_password) go('newpass');
+          else afterLogin(data.user, type === 'signup');
+        } catch (err) {
+          say(msg, ['otp_expired','invalid_otp','access_denied'].includes(err.code)
+            ? 'Код неверный или устарел. Проверь цифры или запроси новое письмо.' : errorText(err), 'bad');
+          if (code.isConnected) code.select();
+        } finally { busy(confirm, false); resend.disabled = false; }
+      } }, h('label', {class:'ob-field', for:'ob-code'}, h('span', null, 'Код из письма'), h('span', {class:'ob-input'}, code)),
+        msg, confirm);
       return h('div', { class: 'ob-view' },
-        hero('nox-excited', 'Проверь почту', 'Мы отправили письмо на ' + (a.email || st.email) + '. Открой ссылку из него — и вход завершится.'),
-        h('p', { class: 'ob-lead' }, 'А пока пройди мини-тест — результат сохранится.'),
-        h('div', { class: 'ob-actions' },
-          h('button', { type: 'button', class: 'ob-btn ghost', onclick: () => { st.tab = 'in'; go('auth'); } }, 'Назад'),
-          get(PLACE) ? h('button', { type: 'button', class: 'ob-btn', 'data-focus': '', onclick: () => close(false) }, 'Готово')
-            : h('button', { type: 'button', class: 'ob-btn', 'data-focus': '', onclick: () => go('about') }, 'К мини-тесту')));
+        hero('nox-excited', 'Проверь почту', 'Введи код из письма для ' + email + '. Если в письме есть ссылка, можно открыть её.'),
+        form, h('div', {class:'ob-actions'}, resend,
+          h('button', { type:'button', class:'ob-link', onclick:() => {
+            clearPending(); st.tab = 'in'; st.email = email; go('auth'); changed();
+          } }, 'Назад')));
     },
 
     forgot() {
       const msg = h('p', { class: 'ob-msg', role: 'alert' });
       const email = h('input', { id: 'ob-email', type: 'email', autocomplete: 'email', inputmode: 'email', required: true,
         placeholder: 'you@mail.kz', value: st.email || '', 'data-focus': '' });
-      const submit = h('button', { type: 'submit', class: 'ob-btn wide' }, 'Прислать ссылку');
+      const submit = h('button', { type: 'submit', class: 'ob-btn wide' }, 'Прислать письмо');
       return h('div', { class: 'ob-view' },
-        hero('nox-thinking', 'Восстановить пароль', 'Пришлём ссылку, по которой можно задать новый пароль.'),
+        hero('nox-thinking', 'Восстановить пароль', 'Пришлём письмо для смены пароля.'),
         h('form', { class: 'ob-form', novalidate: true, onsubmit: async e => {
           e.preventDefault();
-          st.email = email.value.trim();
-          if (!email.checkValidity() || !st.email) { say(msg, 'Проверь адрес почты.', 'bad'); return; }
+          if (submit.disabled) return;
+          const address = email.value.trim();
+          st.email = address;
+          if (!email.checkValidity() || !address) { say(msg, 'Проверь адрес почты.', 'bad'); return; }
           busy(submit, true, 'Отправляем…');
           try {
             const token = await captchaToken();
-            await authResult(NoxelAuth.resetPasswordForEmail(st.email,{redirectTo:here(),captchaToken:token}));
-            say(msg, 'Ссылка отправлена на ' + st.email + '.', 'ok');
+            await authResult(NoxelAuth.resetPasswordForEmail(address,{redirectTo:here(),captchaToken:token}));
+            if (submit.isConnected && st) showCode(address, 'recovery');
           } catch (err) { say(msg, errorText(err), 'bad'); }
           finally { busy(submit, false); }
         } },
           h('label', { class: 'ob-field', for: 'ob-email' }, h('span', null, 'Почта'), h('span', { class: 'ob-input' }, email)),
           msg, submit),
-        h('div', { class: 'ob-under' }, h('button', { type: 'button', class: 'ob-link', onclick: () => go('auth') }, 'Назад')));
+        h('div', { class: 'ob-under' }, enterExistingCode(email, 'recovery', msg),
+          h('button', { type: 'button', class: 'ob-link', onclick: () => go('auth') }, 'Назад')));
     },
 
     newpass() {
@@ -637,7 +707,7 @@
   async function signOut() {
     const {error} = await NoxelAuth.signOut({scope:'local'});
     if (error) { toast(errorText(error)); return; }
-    del(PENDING);
+    clearPending();
     NoxelStorage.activate('');
     changed();
     close(false);
