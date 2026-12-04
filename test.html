@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тесты AlgoQuest</title>
+  <style>
+    @font-face { font-family: "Nunito"; src: url("assets/fonts/Nunito.woff") format("woff"); font-weight: 200 1000; }
+    @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono.woff") format("woff"); font-weight: 100 800; }
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #1d1046; color: #fff; font: 600 16px/1.5 "Nunito", system-ui, sans-serif; }
+    main { max-width: 860px; margin: 0 auto; padding: 32px max(5vw, 16px); }
+    h1 { margin: 0 0 6px; font-size: 36px; letter-spacing: -0.02em; }
+    p { margin: 0 0 20px; color: #cbbdf5; }
+    #sum { display: inline-block; margin-bottom: 18px; padding: 8px 16px; border-radius: 999px; font-weight: 900; background: #2c1860; }
+    #sum.ok { background: rgba(95,227,161,.2); color: #5fe3a1; }
+    #sum.bad { background: rgba(255,107,129,.2); color: #ff6b81; }
+    pre { margin: 0; padding: 20px; border-radius: 18px; background: #0c0820; overflow-x: auto; font: 14px/1.6 "JetBrains Mono", ui-monospace, monospace; }
+    .pass { color: #5fe3a1; }
+    .fail { color: #ff6b81; }
+    .head { color: #FFC466; font-weight: 700; }
+    a { color: #FFC466; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Тесты AlgoQuest</h1>
+  <p>Те же проверки, что <code>node tests/run.js</code>, но в браузере: T1–T7 из задания, диагностика, BKT, генератор, ML.analyze, визуализатор и уроки. <a href="app.html">Открыть тренажёр</a></p>
+  <div id="sum">Запуск…</div>
+  <pre id="out"></pre>
+</main>
+<script src="js/quiz.js"></script>
+<script src="js/diagnosis.js"></script>
+<script src="js/bkt.js"></script>
+<script src="js/generator.js"></script>
+<script src="js/trace.js"></script>
+<script src="js/ml.js"></script>
+<script src="js/lessons.js"></script>
+<script>
+  const out = document.getElementById('out');
+  const mods = { quiz: 'Quiz', diagnosis: 'Diagnosis', bkt: 'BKT', generator: 'Generator', trace: 'Trace', ml: 'ML', lessons: 'Lessons' };
+  window.require = p => window[mods[p.replace(/^.*\//, '').replace(/\.js$/, '')]];
+  window.process = { exit() {} };
+  const log = console.log;
+  console.log = (...a) => {
+    log(...a);
+    const s = a.join(' ');
+    const span = document.createElement('span');
+    span.className = /^\s*✓/.test(s) ? 'pass' : /^\s*✗/.test(s) ? 'fail' : /пройдено/.test(s) ? '' : 'head';
+    span.textContent = s.replace(/^\n/, '') + '\n';
+    if (/^\n/.test(s)) out.append('\n');
+    out.append(span);
+    const m = s.match(/(\d+) пройдено, (\d+) провалено/);
+    if (m) {
+      const sum = document.getElementById('sum');
+      sum.textContent = m[0];
+      sum.className = +m[2] ? 'bad' : 'ok';
+    }
+  };
+</script>
+<script src="tests/run.js"></script>
+</body>
+</html>
