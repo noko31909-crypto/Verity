@@ -33,9 +33,10 @@ js/quiz.js        ядро по заданию (чистые функции)
 js/diagnosis.js   карта заблуждений
 js/bkt.js         Bayesian Knowledge Tracing
 js/generator.js   генератор задач (seed-ГПСЧ)
+js/ml.js          ML.analyze(answers): причина ошибки, знания, следующая задача
 js/trace.js       шаги для визуализатора
 js/ui.js          интерфейс
-tests/run.js      20 автотестов: T1–T7 из задания + ядро, диагностика, BKT, генератор, визуализатор
+tests/run.js      29 автотестов: T1–T7 из задания + ядро, диагностика, BKT, генератор, визуализатор
 ```
 
 ## BKT
@@ -44,6 +45,8 @@ tests/run.js      20 автотестов: T1–T7 из задания + ядр�
 - Верный ответ: P(L|верно) = P(L)(1−S) / [P(L)(1−S) + (1−P(L))G]
 - Неверный ответ: P(L|неверно) = P(L)S / [P(L)S + (1−P(L))(1−G)]
 - Затем: P(L) ← P(L|ответ) + (1 − P(L|ответ))·T
+
+Повтор карточки, ответ на которую уже показан: с вероятностью R = 0.8 ученик отвечает по памяти, поэтому G′ = R + (1−R)G, S′ = (1−R)S.
 
 Источник: Corbett, A. T., & Anderson, J. R. (1994). Knowledge tracing: Modeling the acquisition of procedural knowledge.
 
