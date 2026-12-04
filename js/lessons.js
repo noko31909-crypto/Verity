@@ -312,7 +312,7 @@
 
   function render(stage, lesson, t, opts) {
     const o = opts || {};
-    const img = m => (o.assets || 'assets/') + 'nox-' + m + '.png';
+    const img = m => (o.assets || 'assets/') + 'nox-' + m + '.webp';
     t = clamp(t, 0, DURATION);
     const ph = phaseOf(t);
 

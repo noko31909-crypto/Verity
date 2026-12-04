@@ -3,7 +3,7 @@
 
   const SKILL_KEYS = ['assign', 'loop', 'compare'];
   const PRACTICE_SIZE = 3;
-  const NOX = mood => 'assets/nox-' + mood + '.png';
+  const NOX = mood => 'assets/nox-' + mood + '.webp';
 
   const app = {
     game: Quiz.newGame(),
