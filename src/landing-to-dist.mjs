@@ -15,7 +15,7 @@ async function page(src, dst, replacements) {
 }
 
 // лендинг: «Начать» ведёт в 3D-мир
-await page("index.html", "index.html", []);
+await page("index.html", "index.html", [['data-world="dist/map.html"', 'data-world="map.html"']]);
 
 // уроки: тренажёр в dist лежит в trainer/
 await page("lessons.html", "lessons.html", [['href="app.html"', 'href="trainer/index.html"'], ["'dist/learn/'", "'learn/'"]]);
@@ -31,7 +31,7 @@ await cp(at(root, "tasks.css"), at(dist, "tasks.css"));
 for (const f of ["landing.css", "lessons.css", "lesson-stage.css"]) await cp(at(root, f), at(dist, f));
 
 await mkdir(at(dist, "js/"), { recursive: true });
-for (const f of ["js/i18n-dict.js", "js/i18n.js", "js/lessons.js", "js/native.js", "js/perf.js", "js/bkt.js", "js/bank.js", "js/tasks-data.js", "js/tasks-ui.js", "js/fx.js"]) await cp(at(root, f), at(dist, f));
+for (const f of ["js/i18n-dict.js", "js/i18n.js", "js/onboarding.js", "js/onboarding.css", "js/lessons.js", "js/native.js", "js/perf.js", "js/bkt.js", "js/bank.js", "js/tasks-data.js", "js/tasks-ui.js", "js/fx.js"]) await cp(at(root, f), at(dist, f));
 
 await mkdir(at(dist, "assets/fonts/"), { recursive: true });
 for (const f of [
