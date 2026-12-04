@@ -1,10 +1,13 @@
 import {readBounded,readVoice,transcribe,spokenReply} from "./voice.js";
 const headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info",
-  "Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"};
+  "Access-Control-Allow-Methods":"GET, POST, OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"};
 const json=(status,body)=>new Response(JSON.stringify(body),{status,headers});
 export function makeHandler(env,request=fetch) {
   return async req=>{
     if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
+    if(req.method==="GET" && new URL(req.url).pathname.endsWith("/voice-status")) {
+      return json(200,{recordedVoice:Boolean(env.OPENAI_API_KEY && env.SUPABASE_URL && env.SUPABASE_ANON_KEY)});
+    }
     if(req.method!=="POST")return json(405,{error:"method"});
     const token=req.headers.get("authorization");
     if(!/^Bearer [^\s]+$/i.test(token||""))return json(401,{error:"auth"});

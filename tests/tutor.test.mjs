@@ -38,6 +38,15 @@ test("Invalid input and missing access cannot call the provider", async () => {
   assert.equal((await call(handler)).status,401);
   assert.equal(calls,1);
 });
+test("Voice availability can be checked before recording without calling the provider", async () => {
+  for (const enabled of [true, false]) {
+    const handler = makeHandler({...env,OPENAI_API_KEY:enabled ? "configured" : ""}, () => assert.fail("unexpected request"));
+    const res = await handler(new Request("https://example.test/functions/v1/noxel-tutor/voice-status"));
+    assert.equal(res.status,200);
+    assert.deepEqual(await res.json(),{recordedVoice:enabled});
+    assert.equal((await handler(new Request("https://example.test/tutor"))).status,405);
+  }
+});
 test("A denied quota or provider outage returns a recoverable error", async () => {
   for(const [quota,status] of [[false,429],[true,502]]) {
     let calls=0;

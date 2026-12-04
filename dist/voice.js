@@ -198,9 +198,7 @@ function runVoice() {
         (testIndex + 1) +
         '/3</h3><pre class="judge-input"></pre>'
       : "") +
-    (v.mode === "idea" ? '<p class="voice-explainer">' + t(
-      "Speak for up to 30 seconds, then send your idea. OpenAI transcribes your recording. Nox’s spoken reply is AI-generated.",
-      "Говори до 30 секунд, затем отправь идею. OpenAI расшифрует запись. Голосовой ответ Нокса озвучивает ИИ.") + '</p>' : "") +
+    (v.mode === "idea" ? '<p class="voice-explainer" aria-live="polite"></p>' : "") +
     '<div class="transcript" id="thread" aria-live="polite"></div><form id="voice-form"><label for="idea">' +
     (v.mode === "idea"
       ? t("Tell Nox your approach", "Объясни Ноксу свою идею")
@@ -223,6 +221,35 @@ function runVoice() {
   const $ = (s) => edit.querySelector(s),
     status = $("#voice-status"),
     input = $("#idea");
+  const micButton = $("#dictate");
+  const Engine = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode && window.AudioContext);
+  let cloudVoice = false;
+  let useRecorder = false;
+  const explainer = $(".voice-explainer");
+  function selectVoiceMode(available) {
+    cloudVoice = available;
+    useRecorder = available && canRecord;
+    if (useRecorder) {
+      explainer.textContent = t("Speak for up to 30 seconds, then send your idea. OpenAI transcribes it and generates Nox’s spoken reply.",
+        "Говори до 30 секунд, затем отправь запись. OpenAI распознает речь и озвучит ответ Нокса.");
+    } else if (Engine) {
+      explainer.textContent = available
+        ? t("Your browser takes dictation. Nox discusses the transcript using OpenAI.", "Браузер запишет идею под диктовку. Нокс обсудит её с помощью OpenAI.")
+        : t("Your browser takes dictation. Nox uses this problem’s built-in hints.", "Нажми «Говорить» и продиктуй идею. Браузер распознает речь, а Нокс подберёт подсказку из этой задачи.");
+    } else {
+      explainer.textContent = t("Voice input is unavailable here. Type your idea below or open Voice Arena in a browser with dictation.",
+        "Здесь голосовой ввод недоступен. Введи идею ниже или открой арену в браузере с поддержкой диктовки.");
+    }
+    micButton.disabled = !useRecorder && !Engine;
+  }
+  if (explainer) {
+    micButton.disabled = true;
+    explainer.textContent = t("Checking voice input…", "Проверяем голосовой ввод…");
+    Promise.resolve(window.NoxelCloud?.recordedVoiceAvailable?.()).then(available => {
+      if (input.isConnected) selectVoiceMode(available === true);
+    });
+  }
   if (v.mode === "test") $(".judge-input").textContent = p.cases[testIndex][0];
   function drawHistory() {
     const thread = $("#thread");
@@ -287,7 +314,7 @@ function runVoice() {
         .join(" ");
       reply = makeFeedback(p, context, v.lang);
       source = t("Local hint", "Локальная подсказка");
-      if (window.NoxelCloud?.configured) {
+      if (cloudVoice) {
         const messages = history.filter(x => x.mode === "idea")
           .map(x => ({role:x.role === "user" ? "user" : "assistant", content:x.text}));
         messages.push({role:"user", content:idea});
@@ -305,7 +332,7 @@ function runVoice() {
         } finally {
           send.disabled = false;
           input.readOnly = false;
-          if (input.isConnected) $("#dictate").disabled = false;
+          if (input.isConnected) micButton.disabled = !useRecorder && !Engine;
         }
         if (!input.isConnected) return;
       }
@@ -356,7 +383,6 @@ function runVoice() {
     e.preventDefault();
     submitIdea();
   };
-  const micButton=$("#dictate");
   let finishRecording;
   async function cloudRecording() {
     if (finishRecording) { finishRecording(); finishRecording=null; return; }
@@ -407,26 +433,36 @@ function runVoice() {
         else if(error.name==="NotAllowedError") status.textContent=t("Allow microphone access, or type your idea.","Разреши доступ к микрофону или введи идею текстом.");
         else if(["too_short","no_speech"].includes(error.message)) status.textContent=t("No speech heard. Try recording again.","Речь не распознана. Попробуй записать ещё раз.");
         else if(error.message==="quota") status.textContent=t("Daily AI limit reached.","Дневной лимит ИИ исчерпан.");
-        else status.textContent=t("Voice unavailable. Try again or type your idea.","Голосовая связь недоступна. Попробуй ещё раз или введи идею текстом.");
+        else if (error.message === "microphone_timeout")
+          status.textContent=t("The microphone did not start. Check its permission and try again.", "Микрофон не включился. Проверь разрешение и попробуй ещё раз.");
+        else if (error.name === "NotFoundError" || error.name === "NotReadableError")
+          status.textContent=t("Check that your microphone is connected and available.", "Проверь, подключён ли микрофон и свободен ли он.");
+        else if (error.message === "invalid_recording")
+          status.textContent=t("The recording could not be read. Please record it again.", "Не удалось прочитать запись. Запиши идею ещё раз.");
+        else {
+          selectVoiceMode(false);
+          status.textContent=Engine
+            ? t("Recording could not be sent. Press Speak to dictate again using your browser.", "Запись не отправлена. Нажми «Говорить», чтобы повторить идею через диктовку браузера.")
+            : t("Recording could not be sent. You can type your idea below.", "Запись не отправлена. Идею можно ввести текстом.");
+        }
       }
     } finally {
       clearTimeout(timeout);
       if(voiceCapture===controller) voiceCapture=null;
       finishRecording=null;
       if(input.isConnected && !voiceCapture) {
-        micButton.disabled=send.disabled=input.readOnly=false;
+        send.disabled=input.readOnly=false;
+        micButton.disabled=!useRecorder && !Engine;
         micButton.innerHTML=icon("mic")+t("Speak","Говорить");
       }
     }
   }
   $("#dictate").onclick = () => {
-    if (v.mode === "idea" && window.NoxelCloud?.configured && navigator.mediaDevices?.getUserMedia &&
-        window.AudioWorkletNode && window.AudioContext) { cloudRecording(); return; }
+    if (v.mode === "idea" && useRecorder) { cloudRecording(); return; }
     if (recognition) {
       recognition.stop();
       return;
     }
-    const Engine = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Engine) {
       status.textContent = t(
         "Speech input is unavailable in this browser. Type your idea above.",
