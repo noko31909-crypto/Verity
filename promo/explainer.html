@@ -383,7 +383,7 @@ html, body { margin: 0; background: #000; overflow: hidden; }
       const cam = scene(45, 52.5, '#FBF5EA');
       deco(cam, true);
       eyebrow(cam, '3D-МИР И ПРАКТИКА', true);
-      title(cam, '18 островов-уроков и 200 задач', 45.25, true);
+      title(cam, '18 островов-уроков и 225 задач', 45.25, true);
       const g = A(cam, '', 'left:220px;top:280px;width:1120px;height:750px');
       const bez = A(g, img('../promo/shots/map.jpg'), 'width:1120px;height:700px;border-radius:30px;background:#1A0F2E;padding:18px;box-shadow:0 40px 90px rgba(26,15,46,.3)');
       bez.firstChild.style.borderRadius = '14px';
@@ -394,11 +394,11 @@ html, body { margin: 0; background: #000; overflow: hidden; }
         c.classList.add('chip');
         K(c, [[46.3 + i * .3, { s: 0, r: -12 }], [46.7 + i * .3, { s: 1, r: 0 }, 'back'], [48.1, { o: 1, x: 0 }], [48.4, { o: 0, x: 240 }, 'i3']]);
       });
-      words(cam, '200 задач на Python', 'left:1000px;top:300px;width:900px;font-size:72px;font-weight:1000;letter-spacing:-2px;color:#1A0F2E', 48.6, .07);
+      words(cam, '225 задач на Python', 'left:1000px;top:300px;width:900px;font-size:72px;font-weight:1000;letter-spacing:-2px;color:#1A0F2E', 48.6, .07);
       const cnt = A(cam, '0', 'left:1000px;top:372px;font-size:150px;font-weight:1000;color:#FF8A1F;letter-spacing:-4px');
-      U.push(t => { cnt.textContent = Math.round(200 * E.o3(clamp((t - 48.7) / 1.4))); cnt.style.opacity = t < 48.6 ? 0 : 1; });
+      U.push(t => { cnt.textContent = Math.round(225 * E.o3(clamp((t - 48.7) / 1.4))); cnt.style.opacity = t < 48.6 ? 0 : 1; });
       const tiles = [];
-      for (let r = 0; r < 10; r++) for (let c = 0; c < 20; c++) tiles.push({ el: A(cam, null, `left:${1000 + c * 37}px;top:${560 + r * 37}px;width:30px;height:30px;border-radius:8px;background:#E9DDF7`), tf: 48.9 + (c + r) * .045 });
+      for (let r = 0; r < 9; r++) for (let c = 0; c < 25; c++) tiles.push({ el: A(cam, null, `left:${1000 + c * 32}px;top:${570 + r * 32}px;width:26px;height:26px;border-radius:7px;background:#E9DDF7`), tf: 48.9 + (c + r) * .04 });
       U.push(t => {
         for (const q of tiles) {
           const k = t - q.tf;
@@ -407,7 +407,7 @@ html, body { margin: 0; background: #000; overflow: hidden; }
           q.el.style.transform = `scale(${(1 + (k >= 0 && k < .3 ? Math.sin(k / .3 * Math.PI) * .45 : 0)).toFixed(3)})`;
         }
       });
-      words(cam, '2 уровня × 4 ступени · каждая проверена в Python', 'left:1000px;top:952px;width:900px;font-size:32px;font-weight:900;color:#4A4060', 50.3, .05);
+      words(cam, '3 уровня × 4 ступени · каждая проверена в Python', 'left:1000px;top:952px;width:900px;font-size:32px;font-weight:900;color:#4A4060', 50.3, .05);
       K(cam, [[45, { s: 1.12 }], [45.5, { s: 1 }, 'o5'], [52.12, { s: 1.03 }, 'lin'], [52.5, { s: 1.3 }, 'i3']]);
       burst(52.5, '#FF8A1F');
     }
@@ -418,7 +418,7 @@ html, body { margin: 0; background: #000; overflow: hidden; }
       const lines = A(cam, null, 'left:-240px;width:2400px;height:1080px;background:repeating-linear-gradient(100deg,rgba(255,255,255,.06) 0 3px,transparent 3px 80px)');
       U.push(t => { lines.style.transform = `translateX(${(-(t * 1100) % 240).toFixed(1)}px)`; });
       deco(cam, false);
-      const slams = [[at(113), '33/33', 'автотеста проходят', '#FF8A1F'], [at(116), '200/200', 'задач проверены в Python', '#7b5cff'], [at(119), '18/18', 'программ уроков совпали с Python', '#2de0c0'], [at(122), '10 000', 'задач генератора без ошибки', '#FFC466']];
+      const slams = [[at(113), '33/33', 'автотеста проходят', '#FF8A1F'], [at(116), '225/225', 'задач проверены в Python', '#7b5cff'], [at(119), '18/18', 'программ уроков совпали с Python', '#2de0c0'], [at(122), '10 000', 'задач генератора без ошибки', '#FFC466']];
       slams.forEach(([ts, big, sub, col], i) => {
         const end = i < 3 ? slams[i + 1][0] : 58.15;
         const b = A(cam, big, `left:0;top:300px;width:1920px;text-align:center;font-size:270px;font-weight:1000;letter-spacing:-8px;color:#FFEFD6;text-shadow:0 14px 0 ${col},0 30px 80px rgba(0,0,0,.5)`);

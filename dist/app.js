@@ -383,7 +383,7 @@ function renderView(key, content) {
   } else if (key === "practice") {
     view =
       '<h2>Choose a challenge</h2><div class="stack practice-grid">' +
-      row("code", "code", "Код на Python", "200 задач: два уровня, по четыре ступени") +
+      row("code", "code", "Код на Python", "225 задач: три уровня, по четыре ступени") +
       row("logic", "logic", "Logic", "Evaluate a condition") +
       row(
         "math",

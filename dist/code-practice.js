@@ -1,6 +1,7 @@
 const codeLevels = [
   { id: "easy", title: "Лёгкие" },
   { id: "medium", title: "Средние" },
+  { id: "hard", title: "Трудные" },
 ];
 const codeSteps = ["Ступень 1", "Ступень 2", "Ступень 3", "Ступень 4"];
 
@@ -70,7 +71,7 @@ function renderCodePractice(content) {
       codeSteps.map((s, i) => [i, s]),
       step,
     ) +
-    '</div></div><p class="topic-progress" id="code-count"></p>' +
+    '</div></div><p class="topic-progress" id="code-count"></p><p class="code-smart"><a href="tasks.html">Умный подбор: задачи сами меняют сложность под ученика →</a></p>' +
     (code ? '<pre class="lesson-code">' + asText(code) + "</pre>" : "") +
     "<h2>" +
     asText(question) +
