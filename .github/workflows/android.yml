@@ -51,18 +51,21 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon || (echo "Повтор после сетевой ошибки" && sleep 45 && ./gradlew assembleDebug --no-daemon)
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/AlgoQuest.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Noxel.apk"
+          cp "$GITHUB_WORKSPACE/Noxel.apk" "$GITHUB_WORKSPACE/AlgoQuest.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AlgoQuest-apk
-          path: AlgoQuest.apk
+          name: Noxel-apk
+          path: Noxel.apk
 
       - name: Опубликовать релиз
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: AlgoQuest ${{ github.run_number }}
-          body: APK для Android. Скачайте AlgoQuest.apk на телефон и откройте его; разрешите установку из этого источника.
-          files: AlgoQuest.apk
+          name: Noxel ${{ github.run_number }}
+          body: APK для Android. Скачайте Noxel.apk на телефон и откройте его; разрешите установку из этого источника.
+          files: |
+            Noxel.apk
+            AlgoQuest.apk
           make_latest: true

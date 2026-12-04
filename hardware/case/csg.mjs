@@ -290,7 +290,7 @@ export function group(...solids) { return new Solid(solids.flat().filter(Boolean
 export function toSTL(solid, name = 'part') {
   const tris = solid.triangles();
   const buf = Buffer.alloc(84 + tris.length * 50);
-  buf.write(('AlgoQuest ' + name).slice(0, 79), 0, 'ascii');
+  buf.write(('Noxel ' + name).slice(0, 79), 0, 'ascii');
   buf.writeUInt32LE(tris.length, 80);
   let o = 84;
   for (const [a, b, c] of tris) {

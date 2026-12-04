@@ -117,7 +117,7 @@ fs.mkdirSync(DIR, { recursive: true });
   const opt = txt => p.locator('button.opt', { hasText: new RegExp('^\\d' + txt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$') });
 
   // 1. лендинг
-  await go('index.html', 'AlgoQuest — тренажёр по алгоритмам', 'Находит причину ошибки и тренирует именно её');
+  await go('index.html', 'Noxel — тренажёр по алгоритмам', 'Находит причину ошибки и тренирует именно её');
   await wait(3200);
 
   // 2. сценарий кейса в тренажёре
@@ -225,7 +225,7 @@ fs.mkdirSync(DIR, { recursive: true });
   // 7. проверки и финал
   await go('test.html', 'Проверки: 33 автотеста в браузере', 'Плюс 225 задач, запущенных в Python, и 29 тестов 3D-тренажёра');
   await wait(3400);
-  await go('index.html', 'AlgoQuest · github.com/noko31909-crypto/Verity', 'Сайт, тренажёр, задачи, уроки, отчёт и APK для Android');
+  await go('index.html', 'Noxel · github.com/noko31909-crypto/Verity', 'Сайт, тренажёр, задачи, уроки, отчёт и APK для Android');
   await wait(3300);
   mark('end');
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <script src="js/perf.js"></script>
-  <title>Отчёт для учителя · AlgoQuest</title>
+  <title>Отчёт для учителя · Noxel</title>
   <meta name="description" content="Отчёт об ученике: пройденные уроки, решённые задачи, знания по 18 темам и ошибки, которые стоит разобрать.">
   <meta name="theme-color" content="#2c1860">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -69,7 +69,7 @@
 </head>
 <body>
 <header class="in top">
-  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FF8A1F" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>AlgoQuest</a>
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FF8A1F" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>Noxel</a>
   <nav aria-label="Разделы">
     <a class="pill" href="lessons.html">Уроки</a>
     <a class="pill" href="tasks.html">Задачи</a>
@@ -215,7 +215,7 @@
     $('next').hidden = !parts.length;
     $('next-text').textContent = parts.length ? parts.join(', затем ') + '.' : '';
     render.text = [
-      'Отчёт AlgoQuest' + (d.name ? ' — ' + d.name : ''),
+      'Отчёт Noxel' + (d.name ? ' — ' + d.name : ''),
       'Курс: ' + $('s-course').textContent + ' уроков, видео: ' + $('s-video').textContent,
       'Задачи: ' + right + ' верно из ' + all.length + (all.length ? ' (' + $('s-acc').textContent + ')' : ''),
       weak.length ? 'Слабые темы: ' + weak.slice(0, 3).map(w => w.name + ' ' + w.percent + '%').join(', ') : '',

@@ -1,4 +1,4 @@
-// Корпус AlgoQuest-пульта: node hardware/case/build.mjs → out/*.stl и out/manifest.json для просмотрщика.
+// Корпус Noxel-пульта: node hardware/case/build.mjs → out/*.stl и out/manifest.json для просмотрщика.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -196,7 +196,7 @@ const sw = W.sw;
   botParts.push(cradle);
   cut.push(box(swAt[0] - (sw.lever[0] + sw.travel) / 2 - 0.3, outer.y0 - 1, zc - sw.lever[2] / 2 - 0.4, swAt[0] + (sw.lever[0] + sw.travel) / 2 + 0.3, yBottomWall + 0.5, zc + sw.lever[2] / 2 + 0.4));
 }
-// логотип на дне: звезда AlgoQuest
+// логотип на дне: звезда Noxel
 {
   const s = 9, pts = [];
   for (let i = 0; i < 8; i++) { const a = Math.PI / 2 + i * Math.PI / 4, r = i % 2 ? s * 0.32 : s; pts.push([OCX + r * Math.cos(a), OCY + r * Math.sin(a)]); }
