@@ -6,7 +6,7 @@ function mountTutor(container, domain, problem, hint) {
   container.append(details);
   const form=details.querySelector("form"),field=form.querySelector("textarea"),button=form.querySelector("button"),log=details.querySelector(".transcript");
   const online=window.NoxelCloud?.configured;
-  details.querySelector(".tutor-mode").textContent=online?"Разбор с Grok. Ноксу передаются условие и сообщения этого обсуждения.":"Доступна локальная подсказка. Для диалога с Grok требуется подключение.";
+  details.querySelector(".tutor-mode").textContent=online?"Разбор с OpenAI. Ноксу передаются условие и сообщения этого обсуждения.":"Доступна локальная подсказка. Для диалога с OpenAI требуется подключение.";
   if(!online) {
     form.remove();
     const p=document.createElement("p");p.textContent=hint;log.append(p);
@@ -25,7 +25,7 @@ function mountTutor(container, domain, problem, hint) {
       const reply=await NoxelCloud.discuss({domain,problem},[...messages,prompt],"ru",AbortSignal.timeout(48000));
       if(!form.isConnected)return;
       messages.push(prompt,{role:"assistant",content:reply});
-      say("Ты",idea);say("Нокс · Grok",reply);field.value="";
+      say("Ты",idea);say("Нокс · OpenAI",reply);field.value="";
     }catch(err){
       if(form.isConnected)say(err.message==="quota"?"Дневной лимит ИИ исчерпан":"ИИ недоступен","Локальная подсказка: "+hint);
     }finally{button.disabled=false;}

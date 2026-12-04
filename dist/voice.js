@@ -281,7 +281,7 @@ function runVoice() {
         try {
           reply = await NoxelCloud.discuss({domain:"codeforces",problem:p.title+" · "+p[v.lang]},
             messages, v.lang, AbortSignal.timeout(55000));
-          source = "Nox · Grok";
+          source = "Nox · OpenAI";
         } catch (error) {
           source = error.message === "quota" ? t("Daily AI limit · Local hint","Дневной лимит ИИ · Локальная подсказка")
             : t("AI unavailable · Local hint","ИИ недоступен · Локальная подсказка");
