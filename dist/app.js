@@ -583,6 +583,7 @@ function renderView(key, content) {
       content.append(login);
     }
   }
+  if(key==="profile"){const card=document.createElement("div");card.setAttribute("data-onboarding-card","");content.append(card);if(window.NoxelOnboarding)NoxelOnboarding.card(card);}
   if (!view) {
     panel.close();
     return;
