@@ -1,4 +1,4 @@
-// 30-секундные уроки Нокселя на Python. render(stage, lesson, t) рисует кадр урока в момент t (секунды).
+// 30-секундные уроки Noxel на Python. render(stage, lesson, t) рисует кадр урока в момент t (секунды).
 // Шаги выполнения кода не написаны руками: run() каждого урока симулирует программу, поэтому
 // подсветка строк, значения переменных и вывод всегда совпадают с настоящим Python.
 (function (root) {
@@ -517,7 +517,7 @@
     stage.innerHTML = `
       <div class="sky"><i class="aur a1" style="transform:translateX(${(Math.sin(t * .35) * 40).toFixed(1)}px)"></i><i class="aur a2" style="transform:translateX(${(Math.cos(t * .27) * 50).toFixed(1)}px)"></i></div>
       ${title}${chipRow}${viz}${end}${noxRow}${optRow}${codePanel}
-      <div class="foot"><span class="star"></span>Ноксель</div>
+      <div class="foot"><span class="star"></span>Noxel</div>
       ${confetti(t)}
       ${intro}`;
 

@@ -1,4 +1,4 @@
-# Ноксель — тренажёр по алгоритмам
+# Noxel — тренажёр по алгоритмам
 
 Co-Pilot School Final 2026, школьная лига, направление EdTech.
 
@@ -28,7 +28,7 @@ Co-Pilot School Final 2026, школьная лига, направление Ed
 
 ## Структура
 ```
-index.html, style.css   интерфейс Нокселя
+index.html, style.css   интерфейс Noxel
 assets/nox-*.png        эмоции маскота Нокса
 js/quiz.js        ядро по заданию (чистые функции)
 js/diagnosis.js   карта заблуждений
