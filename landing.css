@@ -1,4 +1,4 @@
-@font-face { font-family: "Nunito"; src: url("assets/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("assets/fonts/Nunito.woff") format("woff"); font-weight: 200 1000; font-display: swap; }
 /* VOICE everyday learning, playful but tidy
    IDEA a quest over floating islands: learning is a voyage from the first mistake to mastery
    PICTURE castle of AlgoQuest above drifting clouds; a scroll-driven voyage where Nox flies island to island
@@ -254,3 +254,8 @@ footer { border-top: 1px solid var(--edge); padding-block: 48px 24px; background
 .demo-cap { color: var(--cream); font-weight: 800; text-decoration: none; border-bottom: 2px solid rgba(255,196,102,.5); }
 .demo-cap:hover { border-color: var(--amber); }
 .native .web-only { display: none !important; }
+/* зоны нажатия не меньше 40–44px на телефоне */
+.cols a { padding-block: 8px; margin: 0; }
+.btn.sm { min-height: 42px; }
+.brand { min-height: 44px; }
+.demo-cap { padding: 10px 4px; border-bottom: 0; text-decoration: underline; text-decoration-color: rgba(255,196,102,.5); text-underline-offset: 4px; }
