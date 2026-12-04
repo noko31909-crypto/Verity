@@ -19,10 +19,15 @@ await page("index.html", "index.html", [['href="dist/map.html"', 'href="map.html
 // уроки: тренажёр в dist лежит в trainer/
 await page("lessons.html", "lessons.html", [['href="app.html"', 'href="trainer/index.html"'], ["'dist/learn/'", "'learn/'"]]);
 
+// задачи: общий стиль тренажёра кладём под своим именем, в dist/style.css лежит стиль 3D-мира
+await page("tasks.html", "tasks.html", [['href="style.css"', 'href="tasks-base.css"'], ['href="app.html"', 'href="trainer/index.html"']]);
+await cp(at(root, "style.css"), at(dist, "tasks-base.css"));
+await cp(at(root, "tasks.css"), at(dist, "tasks.css"));
+
 for (const f of ["landing.css", "lessons.css", "lesson-stage.css"]) await cp(at(root, f), at(dist, f));
 
 await mkdir(at(dist, "js/"), { recursive: true });
-for (const f of ["js/lessons.js", "js/native.js", "js/perf.js"]) await cp(at(root, f), at(dist, f));
+for (const f of ["js/lessons.js", "js/native.js", "js/perf.js", "js/bkt.js", "js/bank.js", "js/tasks-data.js", "js/tasks-ui.js"]) await cp(at(root, f), at(dist, f));
 
 await mkdir(at(dist, "assets/fonts/"), { recursive: true });
 for (const f of [

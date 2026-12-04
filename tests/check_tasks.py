@@ -8,7 +8,7 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FILES = ["tasks.json", "tasks-medium.json"]
+FILES = ["tasks.json", "tasks-medium.json", "tasks-hard.json"]
 
 
 def run(code):

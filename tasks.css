@@ -1,0 +1,15 @@
+/* Страница «Задачи»: дополняет style.css */
+.levels { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+.level { font: 800 16px var(--font); color: var(--cream); background: var(--panel-2); border: 2px solid var(--edge); border-radius: 999px; min-height: 44px; padding: 8px 18px; cursor: pointer; }
+.level:hover { border-color: rgba(255,196,102,.7); }
+.level[aria-pressed="true"] { border-color: var(--orange); background: rgba(255,138,31,.16); }
+.level:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+.program { font: 15px/1.6 var(--mono); white-space: pre; tab-size: 4; background: var(--night); color: var(--cream); border-radius: 14px; padding: 14px 16px; margin: 0 0 18px; overflow-x: auto; }
+.program:focus-visible { outline: 3px solid var(--amber); }
+.opt .val { font-family: var(--mono); font-size: 16px; overflow-wrap: anywhere; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.steps li { display: flex; justify-content: space-between; border-radius: 12px; padding: 8px 12px; color: var(--muted); }
+.steps li[aria-current] { background: rgba(255,138,31,.16); color: var(--cream); }
+.panel .btn.ghost { font-size: 15px; padding: 9px 18px; min-height: 44px; }
+/* .link из style.css рассчитан на линию между шагами и обрезает кнопки в шапке */
+.chip.link { flex: none; height: auto; max-width: none; margin: 0; border-radius: 999px; background: var(--panel); }
