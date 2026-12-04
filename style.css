@@ -186,3 +186,4 @@ tr.last td { color: var(--amber); }
 .native .web-only { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .chip.link { min-height: 44px; }
+.lite .panel { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(44,24,96,.94); }

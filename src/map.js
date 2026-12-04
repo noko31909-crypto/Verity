@@ -4,18 +4,20 @@ import { buildPiece, pieceKey, mapLayout, tilt, zones } from "./world-model.js";
 import { bridge } from "./terrain.js";
 import { createRelic } from "./relics.js";
 import { createNox } from "./nox.js";
+// js/perf.js включает облегчённый режим на телефонах и в APK
+const LITE = typeof window !== "undefined" && window.__AQ_LITE === true;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 function lights(scene, renderer) {
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = LITE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   const hemi = new THREE.HemisphereLight(0xffe8e1, 0xa190c3, 1.64);
   const key = new THREE.DirectionalLight(0xffe0ab, 2.7);
   key.position.set(-5, 9, 7);
   key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.mapSize.set(LITE ? 512 : 1024, LITE ? 512 : 1024);
   Object.assign(key.shadow.camera, {
     left: -10,
     right: 10,
@@ -45,12 +47,12 @@ function lights(scene, renderer) {
 }
 function makeRenderer(mount) {
   const renderer = new THREE.WebGLRenderer({
-    antialias: true,
+    antialias: !LITE,
     alpha: true,
     powerPreference: "low-power",
   });
   renderer.setClearColor(0, 0);
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LITE ? 1.25 : 1.6));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.98;

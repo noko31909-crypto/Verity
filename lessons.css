@@ -41,3 +41,4 @@ h1 { font-size: clamp(34px,5vw,56px); line-height: 1.05; letter-spacing: -0.03em
 .ctrl .t { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 52px; text-align: center; }
 .ctrl a.pillbtn { height: 48px; display: inline-flex; align-items: center; }
 .native .web-only { display: none !important; }
+.lite .player { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(14,8,30,.97); }

@@ -22,7 +22,7 @@ await page("lessons.html", "lessons.html", [['href="app.html"', 'href="trainer/i
 for (const f of ["landing.css", "lessons.css", "lesson-stage.css"]) await cp(at(root, f), at(dist, f));
 
 await mkdir(at(dist, "js/"), { recursive: true });
-for (const f of ["js/lessons.js", "js/native.js"]) await cp(at(root, f), at(dist, f));
+for (const f of ["js/lessons.js", "js/native.js", "js/perf.js"]) await cp(at(root, f), at(dist, f));
 
 await mkdir(at(dist, "assets/fonts/"), { recursive: true });
 for (const f of [
