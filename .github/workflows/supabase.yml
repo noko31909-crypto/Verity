@@ -60,7 +60,7 @@ jobs:
       - name: Include verification codes in account emails
         run: |
           python3 - <<'PYTHON'
-          import json, os, re, urllib.request
+          import json, os, re, urllib.error, urllib.request
           endpoint = f"https://api.supabase.com/v1/projects/{os.environ['PROJECT_REF']}/config/auth"
           headers = {"Authorization": "Bearer " + os.environ["SUPABASE_ACCESS_TOKEN"], "Content-Type": "application/json"}
           with urllib.request.urlopen(urllib.request.Request(endpoint, headers=headers), timeout=20) as response:
@@ -76,8 +76,16 @@ jobs:
                   updates[field] = template[:pos] + code + template[pos:]
           if updates:
               update = urllib.request.Request(endpoint, data=json.dumps(updates).encode(), headers=headers, method="PATCH")
-              with urllib.request.urlopen(update, timeout=20) as response:
-                  response.read()
+              try:
+                  with urllib.request.urlopen(update, timeout=20) as response:
+                      response.read()
+              except urllib.error.HTTPError as error:
+                  detail = json.loads(error.read()).get("message", "Template update rejected.")
+                  print("Supabase email configuration:", str(detail)[:500])
+                  if "smtp" in str(detail).lower():
+                      print("::warning::Supabase requires custom SMTP before it can add codes to link-only emails.")
+                      raise SystemExit(0)
+                  raise
           with urllib.request.urlopen(urllib.request.Request(endpoint, headers=headers), timeout=20) as response:
               saved = json.load(response)
           for kind in ("confirmation", "recovery", "email_change"):
