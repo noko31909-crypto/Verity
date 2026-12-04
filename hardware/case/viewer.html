@@ -93,7 +93,7 @@
   const radius = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2;
 
   function draw() {
-    const dpr = render ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    const dpr = render ? (+q.get('dpr') || 1) : Math.min(2, window.devicePixelRatio || 1);
     const W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     gl.viewport(0, 0, W, H);
@@ -149,6 +149,12 @@
     }
     addEventListener('resize', draw);
   }
+  // управление видом снаружи (для съёмки роликов): parts, yaw, pitch, explode, zoom
+  window.setView = o => {
+    if (o.parts) parts.forEach(p => { p.visible = o.parts.includes(p.name); });
+    for (const k of ['yaw', 'pitch', 'explode', 'zoom', 'fov', 'dist']) if (k in o) st[k] = o[k];
+    draw();
+  };
   draw();
   window.renderReady = true;
 })();
