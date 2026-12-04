@@ -99,6 +99,10 @@ function runVoice() {
     t = (en, rus) => (ru ? rus : en);
   const history = (v.threads[p.id] ??= []),
     testIndex = v.cases[p.id] ?? 0;
+  const examples = p.cases.map(([given,expected]) => given + " → " + expected).join("\n");
+  const topic = {domain:"codeforces",problem:p.title + "\n" + p[v.lang] + "\n" +
+    t("Verified test cases (input → output):", "Проверенные примеры (ввод → вывод):") + "\n" + examples +
+    "\n" + t("Reasoning notes: ", "Разбор для наставника: ") + p.check[ru ? 1 : 0]};
   const edit = document.querySelector("#page-content");
   edit.innerHTML =
     '<div class="voice-selects"><div><label for="problem">' +
@@ -273,7 +277,7 @@ function runVoice() {
         const messages = history.filter(x => x.mode === "idea").slice(-6)
           .map(x => ({role:x.role === "user" ? "user" : "assistant", content:x.text}));
         messages.push({role:"user", content:idea});
-        reply = await NoxelCloud.discussWithModel(selected, {domain:"codeforces",problem:p.title+" · "+p[v.lang]}, messages, v.lang);
+        reply = await NoxelCloud.discussWithModel(selected, topic, messages, v.lang);
         source = selected === "openai" ? "Nox · OpenAI" : selected === "qwen" ? "Nox · Qwen" : t("Nox · On-device AI","Нокс · ИИ на устройстве");
       } catch (error) {
         if (error.message !== "login_required" && error.message !== "quota") model = null;
@@ -363,7 +367,7 @@ function runVoice() {
       timeout=setTimeout(()=>controller.abort("timeout"),85000);
       const messages=history.filter(m=>m.mode==="idea").slice(-7)
         .map(m=>({role:m.role==="user"?"user":"assistant",content:m.text}));
-      const result=await NoxelCloud.voiceTurn({domain:"codeforces",problem:p.title+" · "+p[v.lang]},
+      const result=await NoxelCloud.voiceTurn(topic,
         messages,v.lang,draft,v.audio,clip,controller.signal);
       if (!active()) return;
       // Keep only the most recent audio response; the conversation retains its text.

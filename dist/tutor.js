@@ -37,7 +37,7 @@ function mountTutor(container, domain, problem, hint) {
       const model = await window.NoxelCloud?.discussionModel?.("ru");
       if (!form.isConnected) return;
       if (!model) throw new Error("model_unavailable");
-      const reply = await NoxelCloud.discussWithModel(model,{domain,problem},[...messages.slice(-6),prompt],"ru");
+      const reply = await NoxelCloud.discussWithModel(model,{domain,problem:[problem,hint && "Пояснение к задаче: "+hint].filter(Boolean).join("\n").slice(0,3500)},[...messages.slice(-6),prompt],"ru");
       if(!form.isConnected)return;
       messages.push(prompt,{role:"assistant",content:reply});
       say("Ты",idea);say(model==="openai"?"Нокс · OpenAI":model==="qwen"?"Нокс · Qwen":"Нокс · ИИ на устройстве",reply);field.value="";status.textContent="";

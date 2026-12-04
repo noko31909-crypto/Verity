@@ -10,10 +10,11 @@ export async function hasDeviceModel(lang) {
 }
 
 function instructions(lang) {
-  const language = lang === "ru" ? "Russian" : "English";
-  return "You are Nox, a tutor. Reply in " + language + ". Answer the learner’s latest question about the exercise. " +
-    "Use earlier turns to resolve follow-up questions. Address their particular reasoning with an example or correction. " +
-    "Do not repeat an earlier hint or claim to have run code. Keep your answer concise.";
+  if (lang === "ru") return "Ты Нокс, репетитор. Отвечай по-русски на последний вопрос ученика. " +
+    "Учитывай предыдущие реплики, условие и проверенные примеры. Ответ должен согласоваться с примерами. " +
+    "Объясни причину в двух-трёх предложениях. Не повторяй уже данную подсказку.";
+  return "You are Nox, a tutor. Answer the learner’s latest question in English. Use the exercise, verified examples and earlier turns. " +
+    "Check that your answer agrees with the examples. Explain why in two or three sentences, without repeating an earlier hint.";
 }
 
 export async function discussOnDevice(topic, messages, lang) {
