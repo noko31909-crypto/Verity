@@ -269,3 +269,5 @@ footer { border-top: 1px solid var(--edge); padding-block: 48px 24px; background
 .lite .word { animation: none; }
 .lite .castle { animation: none; transform: translateX(-50%); }
 .lite .clouds span { animation-duration: 80s; }
+
+.device { width: 100%; height: auto; aspect-ratio: 940 / 600; object-fit: cover; max-width: 560px; justify-self: center; border-radius: 28px; box-shadow: 0 30px 60px rgba(10,4,30,.45); }
