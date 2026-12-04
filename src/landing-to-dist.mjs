@@ -14,10 +14,10 @@ async function page(src, dst, replacements) {
 }
 
 // лендинг: «Начать» ведёт в 3D-мир
-await page("index.html", "index.html", [['href="app.html"', 'href="map.html"']]);
+await page("index.html", "index.html", [['href="dist/map.html"', 'href="map.html"'], ['href="dist/mathematics/"','href="mathematics/"']]);
 
 // уроки: тренажёр в dist лежит в trainer/
-await page("lessons.html", "lessons.html", [['href="app.html"', 'href="trainer/index.html"']]);
+await page("lessons.html", "lessons.html", [['href="app.html"', 'href="trainer/index.html"'], ["'dist/learn/'", "'learn/'"]]);
 
 for (const f of ["landing.css", "lessons.css", "lesson-stage.css"]) await cp(at(root, f), at(dist, f));
 

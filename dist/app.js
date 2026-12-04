@@ -8,20 +8,44 @@ const currentPage = document.body.dataset.page;
 const defaultPlayer = {
   name: "Zhantore",
   baseDate: dayKey(),
-  streak: 17,
-  lastDay: dayKey(),
+  streak: 0,
+  progressVersion: 2,
+  lastDay: "",
   date: dayKey(),
-  daily: 2,
+  daily: 0,
   wins: {},
   claimed: [],
   read: false,
 };
 function readPlayer(previous = defaultPlayer) {
   try {
-    return {
-      ...defaultPlayer,
-      ...JSON.parse(localStorage.getItem("algoquest-player-v1") || "{}"),
-    };
+    const old = JSON.parse(localStorage.getItem("algoquest-player-v1") || "{}");
+    const state = { ...defaultPlayer, ...old };
+    if (old.progressVersion !== 2) {
+      const dates = [
+        ...new Set(
+          Object.values(state.wins)
+            .map((w) => w.date)
+            .filter(Boolean),
+        ),
+      ]
+        .sort()
+        .reverse();
+      state.lastDay = dates[0] || "";
+      state.streak = dates.length ? 1 : 0;
+      for (
+        let i = 1;
+        i < dates.length && dayDiff(dates[i - 1], dates[i]) === 1;
+        i++
+      )
+        state.streak++;
+      state.date = dayKey();
+      state.daily = courseLessons.filter(
+        (l) => state.wins[l.id]?.date === state.date,
+      ).length;
+      state.progressVersion = 2;
+    }
+    return state;
   } catch {
     return previous;
   }
@@ -57,29 +81,7 @@ const asText = (v) =>
         c
       ],
   );
-const lessons = [
-  {
-    id: "arrays",
-    title: "Arrays",
-    concept:
-      "An array stores values in order. With zero-based indexing, the first element is at index 0.",
-    code: "gems = [4, 9, 2, 7]\ngems[2]",
-    q: "Which value is at index 2?",
-    answers: ["9", "2", "7"],
-    right: 1,
-    why: "Counting from zero gives indices 0, 1, 2, 3. Index 2 holds the third value, 2.",
-  },
-  {
-    id: "search",
-    title: "Binary Search",
-    concept:
-      "In a sorted array, compare the target with the middle value to discard half of the remaining values.",
-    code: "runes = [2, 4, 6, 8, 10]\ntarget = 8",
-    q: "The middle value is 6. Where do you search next?",
-    answers: ["To the left", "To the right", "Start over"],
-    right: 1,
-    why: "The sequence is sorted and 8 is greater than 6. Only the values to the right can contain 8.",
-  },
+const challenges = [
   {
     id: "sorting",
     title: "Sorting",
@@ -113,58 +115,39 @@ const lessons = [
     right: 1,
     why: "Nox has a key, but 2 is below the required 3 gems. The second condition is false.",
   },
-  {
-    id: "math",
-    title: "Math Practice",
-    concept:
-      "The remainder tells you how many items are left after forming equal groups.",
-    code: "crystals = 17\nper_group = 5",
-    q: "How many crystals are left over?",
-    answers: ["2", "3", "5"],
-    right: 0,
-    why: "Three groups use 15 crystals, leaving 17 − 15 = 2.",
-  },
-  {
-    id: "past-1",
-    title: "Variables",
-    concept: "A variable holds a value that you can update.",
-    code: "stars = 3\nstars = stars + 2",
-    q: "What is the new value of stars?",
-    answers: ["3", "5", "6"],
-    right: 1,
-    why: "Adding 2 to the previous value of 3 gives 5.",
-  },
-  {
-    id: "past-2",
-    title: "Loops",
-    concept: "A loop repeats its body the specified number of times.",
-    code: "repeat 4 times:\n    ring_bell()",
-    q: "How many times does the bell ring?",
-    answers: ["3", "4", "5"],
-    right: 1,
-    why: "Each of the four repetitions rings the bell once.",
-  },
 ];
-const mainLessons = lessons.slice(0, 3),
-  totalLessons = () =>
-    12 + lessons.slice(0, 6).filter((x) => hasWin(x.id)).length;
+const lessons = [...courseLessons, ...challenges];
+const totalLessons = () => courseLessons.filter((l) => hasWin(l.id)).length;
+const courseComplete = () => totalLessons() === courseLessons.length;
+function isUnlocked(l) {
+  return (
+    hasWin(l.id) ||
+    courseLessons.slice(0, l.number - 1).every((x) => hasWin(x.id))
+  );
+}
 function hasWin(id) {
   return Object.hasOwn(player.wins, id);
 }
 const nextLesson = () =>
-  mainLessons.find((x) => !hasWin(x.id)) || mainLessons[2];
+  courseLessons.find((x) => !hasWin(x.id)) || courseLessons[0];
 function totalXp() {
-  return 4250 + Object.values(player.wins).reduce((sum, x) => sum + x.xp, 0);
+  return Object.values(player.wins).reduce((sum, x) => sum + x.xp, 0);
 }
 function gemBalance() {
-  return 260 + Object.keys(player.wins).length * 5 + player.claimed.length * 15;
+  return Object.keys(player.wins).length * 5 + player.claimed.length * 15;
 }
 function recordWin(id, xp) {
   player = readPlayer(player);
   refreshDay();
-  if (hasWin(id)) return false;
-  player.wins[id] = { xp, date: dayKey() };
-  player.daily++;
+  const first = !hasWin(id),
+    isLesson = courseLessons.some((l) => l.id === id);
+  const lastPractice = player.wins[id]?.practised || player.wins[id]?.date;
+  if (!first && (!isLesson || lastPractice === dayKey())) return false;
+  if (first) player.wins[id] = { xp, date: dayKey() };
+  if (isLesson) {
+    player.daily++;
+    player.wins[id].practised = dayKey();
+  }
   if (player.lastDay !== dayKey()) {
     player.streak =
       dayDiff(dayKey(), player.lastDay) === 1 ? player.streak + 1 : 1;
@@ -172,7 +155,7 @@ function recordWin(id, xp) {
   }
   save();
   updateHome();
-  return true;
+  return first;
 }
 function updateHome() {
   refreshDay();
@@ -180,7 +163,7 @@ function updateHome() {
     .querySelectorAll("[data-name]")
     .forEach((el) => (el.textContent = player.name));
   const xp = totalXp();
-  $("#level").textContent = "Level " + (12 + Math.floor(xp / 5000));
+  $("#level").textContent = "Level " + (1 + Math.floor(xp / 5000));
   $("#xp").textContent = (xp % 5000).toLocaleString("en-US") + " / 5,000 XP";
   $("#xp-bar").style.width = (xp % 5000) / 50 + "%";
   $("#gem-top").textContent = gemBalance();
@@ -194,21 +177,17 @@ function updateHome() {
   $("#daily-count").textContent = Math.min(3, player.daily) + " / 3";
   $("#daily-fill").style.width = (Math.min(3, player.daily) / 3) * 100 + "%";
   const n = totalLessons(),
-    pct = Math.round((n / 18) * 100);
+    pct = Math.round((n / courseLessons.length) * 100);
   $("#completed").textContent = n + " / 18 lessons";
   $("#pct").textContent = pct + "%";
   $(".ring").style.setProperty("--percent", pct + "%");
-  const lesson = nextLesson();
-  $("#map-title").textContent = lesson.title;
-  $("#map-sub").textContent =
-    "Lesson " + (4 + mainLessons.indexOf(lesson)) + " of 6";
   const day = (new Date().getDay() + 6) % 7;
   $("#week").innerHTML = ["M", "T", "W", "T", "F", "S", "S"]
     .map((x, i) => {
       const active =
         player.streak > 0 &&
         (i < day || (i === day && player.lastDay === dayKey())) &&
-        i >= day - player.streak;
+        i >= day - player.streak + (player.lastDay === dayKey() ? 1 : 0);
       return (
         '<div class="day ' +
         (!active ? "off " : "") +
@@ -224,17 +203,20 @@ function updateHome() {
   $("#unread").hidden = player.read;
 }
 function pageHref(key) {
-  return pageRoutes[key === "lesson" ? nextLesson().id : key];
+  return pageRoutes[
+    key === "lesson" ? (courseComplete() ? "learn" : nextLesson().id) : key
+  ];
 }
 function updatePageProgress() {
   const host = $("#hero-progress");
   if (currentPage === "learn") {
     host.innerHTML =
       '<a class="primary" href="' +
-      pageHref("lesson") +
+      pageHref(courseComplete() ? courseLessons[0].id : "lesson") +
       '">' +
       icon("play") +
-      ' Continue learning</a><span class="hero-count">' +
+      (courseComplete() ? " Повторить курс" : " Продолжить") +
+      '</a><span class="hero-count">' +
       totalLessons() +
       " / 18 lessons</span>";
   } else if (currentPage === "quests") {
@@ -322,7 +304,8 @@ function openPage(key) {
   closeMenu();
   stopVoice();
   if (key === "home") {
-    if (currentPage) location.assign(new URL("map.html", document.baseURI).href);
+    if (currentPage)
+      location.assign(new URL("map.html", document.baseURI).href);
     else if (panel.open) panel.close();
     return;
   }
@@ -353,40 +336,57 @@ function renderView(key, content) {
   }
   const xp = totalXp();
   let view = "";
-  if (key === "learn") {
-    const path = [lessons[6], lessons[7], ...mainLessons];
+  if (key === "math") {
+    renderMathPractice(content);
+    return;
+  }
+  if (key === "learn" || key === "mathematics") {
+    const catalog =
+      key === "mathematics"
+        ? courseLessons.filter((l) => l.section === "Математика")
+        : courseLessons;
     view =
-      '<section class="lesson-path"><h2>Lesson path</h2><ol>' +
-      path
-        .map((l, i) => {
-          const completed = i < 2 || hasWin(l.id),
-            current = !completed && l === nextLesson();
+      '<section class="lesson-path"><h2>Маршрут уроков</h2><ol>' +
+      catalog
+        .map((l) => {
+          const done = hasWin(l.id),
+            available = isUnlocked(l);
           return (
             '<li><a href="' +
             pageHref(l.id) +
             '" class="path-stop ' +
-            (completed ? "done" : current ? "current" : "") +
+            (done ? "done" : available ? "current" : "locked") +
             '"><span class="path-medal">' +
-            (completed ? icon("check") : icon("book")) +
-            '</span><span class="stop-title"><small>' +
-            (i < 2
-              ? "FOUNDATIONS"
-              : "LESSON " + String(i + 2).padStart(2, "0")) +
+            icon(done ? "check" : available ? "book" : "lock") +
+            '</span><span class="stop-title"><small>УРОК ' +
+            l.number +
+            " · " +
+            l.section +
             "</small><strong>" +
             l.title +
             '</strong></span><span class="stop-status">' +
-            (completed ? "Review" : current ? "Continue" : "Start lesson") +
+            (done ? "Повторить" : available ? "Начать" : "Закрыт") +
             "</span></a></li>"
           );
         })
         .join("") +
       "</ol></section>";
+    if (key === "mathematics")
+      view +=
+        '<section class="math-topics"><h2>Практика по темам</h2>' +
+        mathTopicLinks() +
+        "</section>";
   } else if (key === "practice") {
     view =
       '<h2>Choose a challenge</h2><div class="stack practice-grid">' +
       row("code", "code", "Code", "Trace values and assignments") +
       row("logic", "logic", "Logic", "Evaluate a condition") +
-      row("math", "sigma", "Math", "Work with integers and remainders") +
+      row(
+        "math",
+        "sigma",
+        "Математика",
+        "Дроби, проценты, уравнения и другие темы",
+      ) +
       row(
         "voice",
         "mic",
@@ -407,6 +407,18 @@ function renderView(key, content) {
         icon: "book",
         page: "lesson",
         action: "Open lesson",
+      },
+      {
+        id: "first-math",
+        title: "Математик",
+        desc: "Реши три примера по одной математической теме.",
+        count: Object.keys(player.wins).some((id) => id.startsWith("math-"))
+          ? 1
+          : 0,
+        goal: 1,
+        icon: "sigma",
+        page: "math",
+        action: "Открыть тренажёр",
       },
       {
         id: "first-voice",
@@ -475,6 +487,7 @@ function renderView(key, content) {
                 "</span><strong>" +
                 asText(
                   lessons.find((x) => x.id === id)?.title ||
+                    mathTopics.find((x) => "math-" + x.id === id)?.title ||
                     cfProblems.find((x) => "cf-" + x.id === id)?.title ||
                     "Nox challenge",
                 ) +
@@ -527,17 +540,19 @@ function renderView(key, content) {
       row(
         "lesson",
         "book",
-        "Your next lesson is ready",
-        nextLesson().title + " · Algorithms Fundamentals",
+        courseComplete() ? "Курс пройден" : "Твой следующий урок",
+        courseComplete()
+          ? "Все 18 уроков пройдены"
+          : "Урок " + nextLesson().number + " · " + nextLesson().title,
       ) +
       "</div>";
   } else if (key === "nox") {
     const mood = $("#world").dataset.mood;
     const greetings = {
       joy: [
-        "“I’m Nox. Bring me a tricky idea and we’ll trace it together. Shall we try a Codeforces problem?”",
-        "voice",
-        "Talk with Nox",
+        "«Я Нокс. Начнём с порядка действий или попробуем примеры на дроби?»",
+        "mathematics",
+        "К математике",
       ],
       thoughtful: [
         "“I’m counting the stars again. A loop would make the job easier! Want to trace one with me?”",
@@ -579,16 +594,32 @@ function renderView(key, content) {
 function showLesson(l, content) {
   let selected = -1,
     checked = false;
-  const review = l.id.startsWith("past-") || hasWin(l.id);
+  const course = Boolean(l.number);
+  if (course && !isUnlocked(l)) {
+    const next = nextLesson();
+    content.innerHTML =
+      '<div class="course-gate">' +
+      iconWrap("lock") +
+      "<h2>Этот остров ещё закрыт</h2><p>Пройди предыдущие уроки по порядку. Сейчас доступен урок " +
+      next.number +
+      " — «" +
+      next.title +
+      "».</p>" +
+      btn(next.id, "Перейти к уроку " + next.number) +
+      "</div>";
+    return;
+  }
   content.innerHTML =
-    '<p class="lesson-intro">' +
-    l.concept +
-    "</p>" +
-    '<pre class="lesson-code">' +
-    asText(l.code) +
-    "</pre><h3>" +
-    l.q +
-    '</h3><div class="stack" id="answers">' +
+    (course
+      ? ""
+      : '<p class="lesson-intro">' +
+        l.concept +
+        '</p><pre class="lesson-code">' +
+        asText(l.code) +
+        "</pre>") +
+    "<h2>" +
+    asText(l.q) +
+    '</h2><div class="stack" id="answers">' +
     l.answers
       .map(
         (a, i) =>
@@ -599,7 +630,14 @@ function showLesson(l, content) {
           "</button>",
       )
       .join("") +
-    '</div><div id="feedback" aria-live="polite"></div><div class="action-row"><button class="primary" id="check-answer" disabled>Check answer</button></div>';
+    '</div><div id="feedback" aria-live="polite"></div><div class="action-row"><button class="primary" id="check-answer" disabled>Проверить ответ</button></div>' +
+    (course
+      ? '<details class="lesson-video"><summary>Посмотреть видеоразбор · 30 секунд</summary><video controls playsinline preload="none" aria-label="Видеоразбор урока ' +
+        l.number +
+        '" src="videos/lesson-' +
+        String(l.number).padStart(2, "0") +
+        '.mp4"></video></details>'
+      : "");
   const check = $("#check-answer"),
     answers = Array.from(content.querySelectorAll("[data-answer]"));
   answers.forEach(
@@ -617,9 +655,7 @@ function showLesson(l, content) {
   check.onclick = () => {
     if (checked) {
       if (selected === l.right) {
-        openPage(
-          ["code", "logic", "math"].includes(l.id) ? "practice" : "learn",
-        );
+        openPage(course ? courseLessons[l.number]?.id || "learn" : "practice");
       } else {
         showLesson(l, content);
       }
@@ -627,20 +663,27 @@ function showLesson(l, content) {
     }
     checked = true;
     const good = selected === l.right,
-      won = good && !review && recordWin(l.id, 50);
+      won = good && recordWin(l.id, 50);
     answers.forEach((b) => (b.disabled = true));
     $("#feedback").innerHTML =
       '<p class="note"><strong>' +
-      (good ? "Correct!" : "Let’s trace it.") +
+      (good ? "Верно!" : "Разберём решение.") +
       "</strong> " +
-      l.why +
+      asText(l.why) +
       (won ? " <b>+50 XP · +5 gems</b>" : "") +
-      "</p>";
+      "</p>" +
+      (l.steps
+        ? '<ol class="worked-steps">' +
+          l.steps.map((x) => "<li>" + asText(x) + "</li>").join("") +
+          "</ol>"
+        : "");
     check.textContent = good
-      ? ["code", "logic", "math"].includes(l.id)
-        ? "Back to practice"
-        : "Back to lessons"
-      : "Try again";
+      ? course
+        ? l.number === courseLessons.length
+          ? "К итогам курса"
+          : "Дальше: " + courseLessons[l.number].title
+        : "К практике"
+      : "Попробовать ещё раз";
   };
 }
 document.addEventListener("click", (e) => {
@@ -687,12 +730,10 @@ window.addEventListener("pageshow", (event) => {
       recordWin("trainer", 75);
   } catch {}
   updateHome();
-  if (
-    event.persisted &&
-    ["learn", "quests", "leaderboard", "profile"].includes(currentPage)
-  )
+  if (event.persisted && currentPage && currentPage !== "voice")
     renderView(currentPage, pageContent);
 });
+refreshDay();
 if (currentPage) renderView(currentPage, pageContent);
 paintIcons();
 updateHome();

@@ -1,11 +1,43 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 
+import lessonSource from "../js/lessons.js";
+
 const dist = new URL("../dist/", import.meta.url);
+const savedIds = {
+  variables: "past-1",
+  loops: "past-2",
+  "binary-search": "search",
+};
+const curriculum = lessonSource.LESSONS.map((l) => {
+  const slug = l.slug,
+    right = l.options.indexOf(l.answer);
+  if (!slug || right < 0) throw new Error("Incomplete course entry: " + l.id);
+  return {
+    number: l.id,
+    id: savedIds[slug] || slug,
+    slug,
+    section: l.section,
+    title: l.title,
+    q: l.q,
+    answers: l.options,
+    right,
+    why: l.rule,
+    steps: l.steps.map((step) => step.say),
+  };
+});
 const sections = {
+  mathematics: {
+    name: "Математика",
+    title: "Математика",
+    subtitle: "Три урока основ и шесть тем для самостоятельной практики.",
+    realm: "The Arcane Isles",
+    relic: "compass",
+    biome: "warm",
+  },
   learn: {
     name: "Learn",
-    title: "Algorithms Fundamentals",
-    subtitle: "Follow the path from variables to sorting.",
+    title: "Математика и алгоритмы",
+    subtitle: "18 уроков по порядку: от порядка действий до бинарного поиска.",
     realm: "The Arcane Isles",
     relic: "book",
     biome: "warm",
@@ -52,14 +84,13 @@ const sections = {
   },
 };
 const subjects = {
-  arrays: ["Arrays", "learn", "arrays"],
-  search: ["Binary Search", "learn", "binary-search"],
+  ...Object.fromEntries(
+    curriculum.map((l) => [l.id, [l.title, "learn", l.slug]]),
+  ),
   sorting: ["Sorting", "learn", "sorting"],
-  "past-1": ["Variables", "learn", "variables"],
-  "past-2": ["Loops", "learn", "loops"],
   code: ["Code Practice", "practice", "code"],
   logic: ["Logic Practice", "practice", "logic"],
-  math: ["Math Practice", "practice", "math"],
+  math: ["Математическая практика", "practice", "math"],
 };
 const pages = Object.fromEntries(
   Object.keys(sections).map((id) => [
@@ -71,7 +102,9 @@ for (const [id, [title, parent, slug]] of Object.entries(subjects))
   pages[id] = { parent, title, path: parent + "/" + slug + "/" };
 await writeFile(
   new URL("routes.js", dist),
-  "const pageRoutes = " +
+  "const courseLessons = " +
+    JSON.stringify(curriculum, null, 2) +
+    ";\nconst pageRoutes = " +
     JSON.stringify(
       Object.fromEntries(Object.entries(pages).map(([id, p]) => [id, p.path])),
       null,
@@ -79,7 +112,6 @@ await writeFile(
     ) +
     ";\n",
 );
-// 3D-главная живёт в map.html, index.html занят лендингом (src/landing-to-dist.mjs)
 const home = await readFile(new URL("map.html", dist), "utf8");
 const head = home.slice(0, home.indexOf("</head>"));
 const nav = home.slice(
@@ -92,7 +124,19 @@ const utilities = home.slice(
 );
 
 for (const [id, { parent, title, path }] of Object.entries(pages)) {
-  const section = sections[parent],
+  const lesson = curriculum.find((l) => l.id === id);
+  const section = lesson
+      ? {
+          ...sections[parent],
+          realm:
+            "Урок " +
+            lesson.number +
+            " из " +
+            curriculum.length +
+            " · " +
+            lesson.section,
+        }
+      : sections[parent],
     detail = id !== parent;
   const navHtml = nav.replace(/(<a\s+class="nav-item[^"]*"[^>]*>)/g, (tag) => {
     const clean = tag.replace(/ selected| aria-current="page"/g, "");

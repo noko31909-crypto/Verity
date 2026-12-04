@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+<base href="../../">
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#25153e" />
+    <meta
+      name="description"
+      content="Изучай математику и алгоритмы на островах Нокса, решай примеры и обсуждай задачи Codeforces."
+    />
+    <title>Сортировка пузырьком · AlgoQuest</title>
+    <link rel="icon" href="assets/star.svg" />
+
+    <link rel="preload" href="assets/nunito.ttf" as="font" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="adventure.css" />
+    <script src="icons.js" defer></script>
+    <script src="voice.js" defer></script>
+    <script src="routes.js" defer></script>
+    <script src="math-practice.js" defer></script>
+    <script src="app.js" defer></script>
+    <script src="world.js" defer></script>
+  <link rel="stylesheet" href="sections.css"></head><body class="section-page" data-page="bubble-sort"><div class="world section-world" id="world" data-biome="warm" data-mood="joy"><header class="top">
+        <button class="brand" data-open="home" aria-label="AlgoQuest home">
+          <img src="assets/star.svg" alt="" />AlgoQuest
+        </button>
+        <button
+          class="player"
+          data-open="profile"
+          aria-label="View your profile"
+        >
+          <span class="avatar"
+            ><img src="trainer/assets/nox-happy.png" alt="" /></span
+          ><span class="player-body"
+            ><strong data-name>Zhantore</strong
+            ><span class="level-row"
+              ><b id="level">Level 1</b
+              ><span class="meter xp"><i id="xp-bar"></i></span
+              ><small id="xp"></small></span
+          ></span>
+        </button>
+        <div class="resources">
+          <button class="resource" data-open="streak" aria-label="Your streak">
+            <span class="flame" data-art="fire"></span
+            ><b id="streak-top">0</b></button
+          ><button class="resource" data-open="gems" aria-label="Your gems">
+            <span data-art="gem"></span><b id="gem-top">0</b></button
+          ><button
+            class="bell"
+            data-open="notifications"
+            aria-label="Notifications"
+          >
+            <i data-icon="bell"></i><span id="unread"></span></button
+          ><button
+            class="nav-toggle"
+            data-menu
+            aria-controls="main-navigation"
+            aria-label="Open navigation"
+            aria-expanded="false"
+          >
+            <i data-icon="menu"></i>
+          </button>
+        </div>
+      </header>
+      <aside id="main-navigation" class="sidebar" aria-label="Main navigation">
+        <nav>
+          <a class="nav-item" href="map.html">
+            <i data-icon="home"></i>Home</a
+          ><a aria-current="page" class="selected nav-item" href="learn/"> <i data-icon="book"></i>Learn</a
+          ><a class="nav-item" href="mathematics/"
+            ><i data-icon="sigma"></i>Математика</a
+          >
+          <a class="nav-item" href="practice/">
+            <i data-icon="code"></i>Practice</a
+          ><a class="nav-item" href="quests/"> <i data-icon="flag"></i>Quests</a
+          ><a class="nav-item" href="leaderboard/">
+            <i data-icon="trophy"></i>Leaderboard</a
+          ><a class="nav-item" href="profile/">
+            <i data-icon="user"></i>Profile
+          </a>
+          <div class="nav-line"></div>
+          <a class="nav-item arena-nav" href="voice/">
+            <i data-icon="mic"></i>Voice Arena
+          </a>
+        </nav>
+      </aside>
+      <button
+        type="button"
+        class="edge-toggle nav-edge"
+        aria-controls="main-navigation"
+        aria-expanded="true"
+        aria-label="Collapse navigation"
+        title="Collapse navigation"
+      >
+        <i data-icon="edge"></i>
+      </button>
+      <main class="section-main" id="main-content"><nav class="section-crumbs" aria-label="Breadcrumb"><a href="map.html">World map</a><span>/</span><a href="learn/">Learn</a><span>/</span><span aria-current="page">Сортировка пузырьком</span></nav><header class="section-hero" data-relic="book"><div class="hero-copy"><div class="realm-name"><span aria-hidden="true">✦</span> Урок 16 из 18 · Сложные алгоритмы</div><h1>Сортировка пузырьком</h1><div id="hero-progress"></div></div><div class="station-figure hero-figure" data-relic="book" data-mood="joy" aria-hidden="true"><img class="relic-poster" alt="" src="assets/relics/book.webp"><div class="station-canvas"></div></div></header><div id="page-content" class="section-content"></div></main></div><dialog id="panel">
+      <div class="dialog-shell">
+        <div class="station-figure" data-relic="book" aria-hidden="true">
+          <span class="station-orbit"></span
+          ><img class="relic-poster" src="assets/relics/book.webp" alt="" />
+          <div class="station-canvas"></div>
+          <span class="relic-sigil">✦</span>
+        </div>
+        <button id="close-panel" aria-label="Close dialog">
+          <i data-icon="close"></i>
+        </button>
+        <div id="panel-content"></div>
+      </div>
+    </dialog>
+  </body></html>

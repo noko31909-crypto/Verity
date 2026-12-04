@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#25153e" />
     <meta
       name="description"
-      content="Explore the Arcane Isles with Nox, learn algorithms, and talk through Codeforces problems."
+      content="Изучай математику и алгоритмы на островах Нокса, решай примеры и обсуждай задачи Codeforces."
     />
     <title>AlgoQuest · The Arcane Isles</title>
     <link rel="icon" href="assets/star.svg" />
@@ -20,6 +20,7 @@
     <script src="icons.js" defer></script>
     <script src="voice.js" defer></script>
     <script src="routes.js" defer></script>
+    <script src="math-practice.js" defer></script>
     <script src="app.js" defer></script>
     <script src="world.js" defer></script>
   </head>
@@ -56,7 +57,7 @@
           ><span class="player-body"
             ><strong data-name>Zhantore</strong
             ><span class="level-row"
-              ><b id="level">Level 12</b
+              ><b id="level">Level 1</b
               ><span class="meter xp"><i id="xp-bar"></i></span
               ><small id="xp"></small></span
           ></span>
@@ -64,9 +65,9 @@
         <div class="resources">
           <button class="resource" data-open="streak" aria-label="Your streak">
             <span class="flame" data-art="fire"></span
-            ><b id="streak-top">17</b></button
+            ><b id="streak-top">0</b></button
           ><button class="resource" data-open="gems" aria-label="Your gems">
-            <span data-art="gem"></span><b id="gem-top">260</b></button
+            <span data-art="gem"></span><b id="gem-top">0</b></button
           ><button
             class="bell"
             data-open="notifications"
@@ -89,7 +90,10 @@
           <a class="nav-item selected" href="map.html" aria-current="page">
             <i data-icon="home"></i>Home</a
           ><a class="nav-item" href="learn/"> <i data-icon="book"></i>Learn</a
-          ><a class="nav-item" href="practice/">
+          ><a class="nav-item" href="mathematics/"
+            ><i data-icon="sigma"></i>Математика</a
+          >
+          <a class="nav-item" href="practice/">
             <i data-icon="code"></i>Practice</a
           ><a class="nav-item" href="quests/"> <i data-icon="flag"></i>Quests</a
           ><a class="nav-item" href="leaderboard/">
@@ -119,35 +123,37 @@
             <span>✦</span> CHAPTER 01 <b>·</b> THE ARCANE ISLES
           </div>
           <h1>Welcome back!</h1>
-          <p>Continue your quest and<br />master algorithms.</p>
+          <p>Изучай математику и алгоритмы<br />вместе с Ноксом.</p>
           <button class="primary hero-button" data-open="lesson">
             <i data-icon="play"></i>Continue Learning
           </button>
         </div>
         <button
-          class="map-mark past-mark first-mark"
-          data-open="past-1"
-          aria-label="Review variables"
+          class="map-mark current-mark"
+          data-open="order-of-operations"
+          aria-label="Урок 1 · Порядок действий"
         >
-          <i data-icon="check"></i></button
-        ><button
-          class="map-mark past-mark second-mark"
-          data-open="past-2"
-          aria-label="Review loops"
-        >
-          <i data-icon="check"></i>
+          1
         </button>
         <button
-          class="map-mark current-mark"
-          data-open="lesson"
-          aria-label="Open current lesson"
+          class="map-mark past-mark second-mark"
+          data-open="division-remainder"
+          aria-label="Урок 2 · Деление с остатком"
         >
-          <i data-icon="code"></i>
+          2
+        </button>
+        <button
+          class="map-mark past-mark first-mark"
+          data-open="comparisons"
+          aria-label="Урок 3 · Сравнения"
+        >
+          3
         </button>
         <button class="lesson-bubble" data-open="lesson">
           <span
-            ><small>CURRENT LESSON</small><strong id="map-title">Arrays</strong
-            ><em id="map-sub">Lesson 4 of 6</em></span
+            ><small>CURRENT LESSON</small
+            ><strong id="map-title">Порядок действий</strong
+            ><em id="map-sub">Урок 1 из 18</em></span
           ><b><i data-icon="play"></i></b>
         </button>
         <button class="nox-label" data-open="nox">
@@ -168,11 +174,11 @@
           ><strong class="route-place">The Arcane Isles</strong></span
         >
         <div class="route-steps">
-          <button data-step="-1" aria-label="Previous map region" disabled>
+          <button data-step="-1" aria-label="Предыдущие три урока" disabled>
             <svg viewBox="0 0 20 20" fill="none">
               <path d="m12 5-5 5 5 5" />
             </svg></button
-          ><button data-step="1" aria-label="Next map region">
+          ><button data-step="1" aria-label="Следующие три урока">
             <svg viewBox="0 0 20 20" fill="none"><path d="m8 5 5 5-5 5" /></svg>
           </button>
         </div>
@@ -198,7 +204,7 @@
             <h2>Daily Streak</h2>
           </div>
           <div class="streak-value">
-            <strong id="streak-big">17</strong> days
+            <strong id="streak-big">0</strong> days
           </div>
           <span class="big-flame" data-art="fire"></span>
           <div class="week" id="week"></div>
@@ -209,7 +215,7 @@
             <h2>Daily Goal</h2>
           </div>
           <div class="goal-line">
-            <span>Lessons completed</span><b id="daily-count">2 / 3</b>
+            <span>Lessons completed</span><b id="daily-count">0 / 3</b>
           </div>
           <div class="meter"><i id="daily-fill"></i></div>
         </section>
@@ -219,10 +225,10 @@
             <h2>Your Progress</h2>
           </div>
           <div class="progress-row">
-            <div class="ring"><b id="pct">67%</b></div>
+            <div class="ring"><b id="pct">0%</b></div>
             <div>
-              <strong>Algorithms<br />Fundamentals</strong
-              ><small id="completed">12 / 18 lessons</small>
+              <strong>Математика и<br />алгоритмы</strong
+              ><small id="completed">0 / 18 lessons</small>
             </div>
           </div>
         </section>

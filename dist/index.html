@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="claude:viewport-fit-sides" content="cover">
   <title>AlgoQuest</title>
-  <meta name="description" content="Тренажёр по алгоритмам: три карточки перед уроком, разбор причины каждой ошибки, 18 уроков по 30 секунд и задачи под слабое место.">
+  <meta name="description" content="Тренажёр по математике и алгоритмам: три карточки перед уроком, разбор причины каждой ошибки, 18 уроков по 30 секунд и задачи под слабое место.">
   <meta name="theme-color" content="#2c1860">
   <meta property="og:type" content="website">
   <meta property="og:title" content="AlgoQuest — тренажёр по алгоритмам">
-  <meta property="og:description" content="Тренажёр по алгоритмам: три карточки перед уроком, разбор причины каждой ошибки, 18 уроков по 30 секунд и задачи под слабое место.">
+  <meta property="og:description" content="Тренажёр по математике и алгоритмам: три карточки перед уроком, разбор причины каждой ошибки, 18 уроков по 30 секунд и задачи под слабое место.">
   <meta property="og:image" content="https://noko31909-crypto.github.io/Verity/assets/og.png">
   <meta property="og:url" content="https://noko31909-crypto.github.io/Verity/">
   <meta name="twitter:card" content="summary_large_image">
@@ -36,6 +36,7 @@
     <nav class="links" aria-label="Разделы">
       <a href="#voyage">Путь ученика</a>
       <a href="#lessons">Уроки</a>
+      <a class="web-only" href="mathematics/">Математика</a>
       <a href="#how">Как это работает</a>
       <a class="web-only" href="https://github.com/noko31909-crypto/Verity/releases/latest/download/AlgoQuest.apk">APK</a>
     </nav>
@@ -49,8 +50,8 @@
     <div class="comet" style="top:18%;--t:15s;--w:-3s"></div>
     <div class="comet" style="top:34%;--t:21s;--w:-12s;width:80px"></div>
     <div class="in">
-      <span class="kicker"><i></i>Информатика · алгоритмы</span>
-      <h1>Тренажёр по алгоритмам, который объясняет <span class="ul">каждую ошибку</span></h1>
+      <span class="kicker"><i></i>Математика · алгоритмы</span>
+      <h1>Тренажёр по математике и алгоритмам, который объясняет <span class="ul">каждую ошибку</span></h1>
       <p class="lead">Три карточки за три минуты. Нокс находит причину ошибки, даёт повторить только неверные карточки и подбирает новую задачу под слабое место.</p>
       <div class="ctas">
         <a class="btn" href="map.html" data-wave>Начать тренировку <svg class="arr" width="20" height="20" aria-hidden="true"><use href="#arr"/></svg></a>
@@ -275,8 +276,8 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
 <footer>
   <div class="in">
     <div class="cols">
-      <div><a class="brand" href="#top" style="margin-bottom:10px">AlgoQuest</a><p>Тренажёр по алгоритмам с разбором причин ошибок.</p></div>
-      <div><h4>Тренажёр</h4><a href="map.html" data-wave>Начать</a><a href="lessons.html">Уроки за 30 секунд</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></div>
+      <div><a class="brand" href="#top" style="margin-bottom:10px">AlgoQuest</a><p>Тренажёр по математике и алгоритмам с разбором причин ошибок.</p></div>
+      <div><h4>Тренажёр</h4><a href="map.html" data-wave>Начать</a><a href="lessons.html">Уроки за 30 секунд</a><a class="web-only" href="mathematics/">Математика</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></div>
       <div><h4>Проект</h4><p>Co-Pilot School Final 2026</p><p>Школьная лига · EdTech</p></div>
       <div><h4>Код</h4><a href="https://github.com/noko31909-crypto/Verity">GitHub</a><a class="web-only" href="https://github.com/noko31909-crypto/Verity/releases/latest/download/AlgoQuest.apk">Скачать APK</a><a href="map.html" data-wave>Демо</a></div>
     </div>
@@ -387,7 +388,7 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
       a.append(n, document.createTextNode(x.title));
       topics.append(a);
     });
-    const order = [8, 1, 16, 5, 18, 6];
+    const order = LS.LESSONS.map(lesson => lesson.id);
     const fit = document.getElementById('demo-fit'), stage = document.getElementById('demo-stage'), capEl = document.getElementById('demo-cap');
     const fitScale = () => { stage.style.transform = `scale(${fit.clientWidth / 720})`; };
     new ResizeObserver(fitScale).observe(fit);
@@ -413,6 +414,9 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
 
   // переход-волна на тренажёр
   const wave = document.getElementById('wave');
+  if (document.documentElement.classList.contains('native')) {
+    document.querySelectorAll('[data-wave]').forEach(a => a.href = 'app.html');
+  }
   document.querySelectorAll('[data-wave]').forEach(a => a.addEventListener('click', e => {
     if (reduce || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
