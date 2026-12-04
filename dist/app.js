@@ -575,7 +575,14 @@ function renderView(key, content) {
     view = h("YOUR FAMILIAR", "Meet Nox", greeting) + btn(page, action);
   }
   content.innerHTML = view;
-  if(key==="profile" && window.NoxelCloud){const status=document.createElement("p");status.id="cloud-status";status.setAttribute("role","status");status.textContent=NoxelCloud.status;content.append(status);}
+  if(key==="profile" && window.NoxelCloud){const status=document.createElement("p");status.id="cloud-status";status.setAttribute("role","status");status.textContent=NoxelCloud.status;content.append(status);
+    if (NoxelCloud.captchaEnabled) {
+      const login=document.createElement("button");
+      login.className="soft"; login.textContent="Войти в облако";
+      login.onclick=async()=>{login.disabled=true;try{await NoxelCloud.connect();}finally{login.disabled=false;}};
+      content.append(login);
+    }
+  }
   if (!view) {
     panel.close();
     return;
