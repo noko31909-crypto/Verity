@@ -1,7 +1,7 @@
-// Готовит mobile/www для Android-приложения из dist/ — тот же сайт, что в браузере.
+// Готовит mobile/www для Android-приложения из dist/. Вход в приложение — учебная карта.
 // Видео не кладём (в приложении уроки играют вживую), ссылки на разделы делаем явными: learn/ → learn/index.html,
 // потому что встроенный сервер Capacitor на адрес папки отдаёт главную страницу.
-import { cp, readdir, readFile, writeFile, rm, stat } from "node:fs/promises";
+import { cp, copyFile, readdir, readFile, writeFile, rm, stat } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,7 +14,7 @@ await cp(dist, www, {
   recursive: true,
   filter: (src) => {
     const rel = relative(dist, src).split(sep).join("/");
-    return rel === "" || !skip.some((re) => re.test(rel));
+    return rel !== "index.html" && !skip.some((re) => re.test(rel));
   },
 });
 
@@ -38,4 +38,6 @@ for await (const file of walk(www)) {
     await writeFile(file, js.replace(/"((?:[a-z-]+\/)+)"/g, '"$1index.html"'));
   }
 }
-console.log(`mobile/www готов: ${pages} страниц`);
+// Стартовый документ Capacitor — та же карта с уже подготовленными ссылками.
+await copyFile(join(www, "map.html"), join(www, "index.html"));
+console.log(`mobile/www готов: ${pages + 1} страниц`);
