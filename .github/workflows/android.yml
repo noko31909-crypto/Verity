@@ -27,6 +27,7 @@ jobs:
         run: |
           node tests/run.js
           node dist/trainer/tests/run.js
+          python3 tests/check_tasks.py
 
       - name: Веб-часть из dist (тот же сайт, что в браузере)
         run: node mobile/prepare-www.mjs

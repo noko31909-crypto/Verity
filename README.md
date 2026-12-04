@@ -10,7 +10,7 @@
 - **Онлайн:** https://noko31909-crypto.github.io/Verity/
 - **Локально:** открыть `index.html` (лендинг) или сразу `app.html` (тренажёр) в браузере. Сервер и установка не нужны.
 - **Android:** вкладка Releases → последний релиз → `AlgoQuest.apk`.
-- **Тесты:** `node tests/run.js` (Node.js 18+).
+- **Тесты:** `node tests/run.js` (Node.js 18+) или `test.html` в браузере — 33 проверки: T1–T7 из задания, диагностика, BKT, генератор, ML.analyze, визуализатор, уроки. `python3 tests/check_tasks.py` запускает все 200 задач банка в Python и сверяет вывод с ответом.
 
 ## Как пользоваться
 1. Ответь на три карточки: выбери вариант и подтверди.
@@ -60,7 +60,11 @@ js/trace.js                   шаги для визуализатора
 js/lessons.js                 движок уроков
 js/ui.js                      интерфейс тренажёра
 js/native.js                  кнопка «Назад» в Android-приложении
-tests/run.js                  29 автотестов
+tasks.json, tasks-medium.json банк задач: 100 лёгких и 100 средних, 12 навыков, 4 ступени
+tests/run.js                  33 автотеста (Node.js)
+test.html                     те же автотесты в браузере
+tests/check_tasks.py          проверка банка задач в Python
+dist/                         3D-мир, курс из 18 уроков, лендинг и уроки для сайта и APK
 ```
 
 ## BKT
