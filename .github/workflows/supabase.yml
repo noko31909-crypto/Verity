@@ -57,6 +57,33 @@ jobs:
             --header 'Content-Type: application/json' \
             --data '{"external_anonymous_users_enabled":false,"external_email_enabled":true,"site_url":"https://noko31909-crypto.github.io/Verity/","uri_allow_list":"https://noko31909-crypto.github.io/Verity/**,https://algoquest-with-nox.higgsfield-i-1075.chatgpt.site/profile/"}' \
             "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth"
+      - name: Include verification codes in account emails
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, re, urllib.request
+          endpoint = f"https://api.supabase.com/v1/projects/{os.environ['PROJECT_REF']}/config/auth"
+          headers = {"Authorization": "Bearer " + os.environ["SUPABASE_ACCESS_TOKEN"], "Content-Type": "application/json"}
+          with urllib.request.urlopen(urllib.request.Request(endpoint, headers=headers), timeout=20) as response:
+              config = json.load(response)
+          updates = {}
+          for kind in ("confirmation", "recovery", "email_change"):
+              field = "mailer_templates_" + kind + "_content"
+              template = config.get(field) or '<p><a href="{{ .ConfirmationURL }}">Продолжить в Noxel</a></p>'
+              if not re.search(r"{{\s*\.Token\s*}}", template):
+                  code = '<p>Код для ввода в Noxel: <strong>{{ .Token }}</strong></p>'
+                  end = re.search(r"</body\s*>", template, re.I)
+                  pos = end.start() if end else len(template)
+                  updates[field] = template[:pos] + code + template[pos:]
+          if updates:
+              update = urllib.request.Request(endpoint, data=json.dumps(updates).encode(), headers=headers, method="PATCH")
+              with urllib.request.urlopen(update, timeout=20) as response:
+                  response.read()
+          with urllib.request.urlopen(urllib.request.Request(endpoint, headers=headers), timeout=20) as response:
+              saved = json.load(response)
+          for kind in ("confirmation", "recovery", "email_change"):
+              assert re.search(r"{{\s*\.Token\s*}}", saved.get("mailer_templates_" + kind + "_content") or ""), kind
+          print("Confirmed code delivery templates for signup, recovery and email change.")
+          PYTHON
       - name: Check tutor provider configuration
         run: |
           supabase secrets list --project-ref "$PROJECT_REF" --output json | python3 -c 'import json,sys; rows=json.load(sys.stdin); print("OPENAI_API_KEY is configured" if any(row.get("name")=="OPENAI_API_KEY" for row in rows) else "::warning::Set OPENAI_API_KEY in Supabase Edge Function secrets to enable live voice replies.")'
