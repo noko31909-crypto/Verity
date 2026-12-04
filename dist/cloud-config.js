@@ -1,1 +1,1 @@
-window.NoxelConfig = {"supabaseUrl":"https://jwmaapbmsxzekbdnfbxf.supabase.co","publishableKey":"sb_publishable_ki09cydS8EUcKhlGIJv-OA_nzZWUzaY"};
+window.NoxelConfig = {"supabaseUrl":"https://jwmaapbmsxzekbdnfbxf.supabase.co","publishableKey":"sb_publishable_ki09cydS8EUcKhlGIJv-OA_nzZWUzaY","captchaProvider":"hcaptcha","captchaSiteKey":"b1d893b0-d238-4e10-b154-e52aafd6f534"};
