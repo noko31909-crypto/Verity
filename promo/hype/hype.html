@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Noxel 60</title>
+<style>
+@font-face { font-family: N; src: url(../hw/scene/Nunito.woff) format("woff"); font-weight: 200 1000; }
+:root { color-scheme: dark; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: N, sans-serif; }
+#stage { position: absolute; inset: 0; overflow: hidden; background: #12082b; }
+#bg { position: absolute; inset: -40px; background: radial-gradient(ellipse at 50% 45%, #3a1f78 0%, #1a0d3d 45%, #0b0520 100%); }
+#streaks { position: absolute; inset: 0; }
+#media { position: absolute; inset: 0; overflow: hidden; }
+#m { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#phones { position: absolute; inset: 0; display: none; }
+.phone { position: absolute; width: 380px; height: 676px; border-radius: 46px; background: #0c0618; padding: 14px; box-shadow: 0 40px 90px rgba(0,0,0,.55), 0 0 0 3px rgba(255,196,102,.35); }
+.phone img { width: 380px; height: 676px; border-radius: 34px; display: block; object-fit: cover; }
+#v3d { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; visibility: hidden; background: transparent; }
+#cards { position: absolute; inset: 0; }
+.card { position: absolute; inset: 0; display: none; }
+#hookcard { background: radial-gradient(ellipse at 50% 50%, #5a0c2a 0%, #24061a 50%, #0a0210 100%); }
+#hookcard svg { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; }
+#target svg { position: absolute; left: 50%; top: 50%; width: 1000px; height: 1000px; margin: -500px 0 0 -500px; }
+#gap { background: #000; }
+#gapline { position: absolute; left: 50%; top: 540px; height: 6px; margin-top: -3px; background: linear-gradient(90deg, transparent, #FFC466, #fff, #FFC466, transparent); box-shadow: 0 0 40px #FF8A1F, 0 0 120px #FF8A1F; }
+#botgrad { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: linear-gradient(0deg, rgba(10,4,26,.88) 0%, rgba(10,4,26,.55) 45%, rgba(10,4,26,0) 100%); opacity: 0; }
+#topgrad { position: absolute; left: 0; right: 0; top: 0; height: 420px; background: linear-gradient(180deg, rgba(10,4,26,.85) 0%, rgba(10,4,26,0) 100%); opacity: 0; }
+#txt { position: absolute; inset: 0; }
+.slam { position: absolute; left: 0; right: 0; text-align: center; font-weight: 1000; color: #FFEFD6; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; will-change: transform; }
+.lab { position: absolute; left: 110px; }
+.lab .bar { display: inline-block; background: #FF8A1F; color: #1A0F2E; font-weight: 1000; font-size: 92px; line-height: 1; padding: 16px 36px 20px; transform: skewX(-10deg); box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+.lab .bar span { display: inline-block; transform: skewX(10deg); }
+.lab .sub { margin-top: 18px; margin-left: 14px; font-size: 42px; font-weight: 800; color: #FFEFD6; text-shadow: 0 3px 14px rgba(0,0,0,.85); }
+.chip { position: absolute; display: inline-flex; align-items: center; gap: 16px; padding: 18px 34px; border-radius: 999px; background: rgba(20,9,46,.9); border: 3px solid #FFC466; color: #FFEFD6; font-size: 46px; font-weight: 900; box-shadow: 0 16px 34px rgba(0,0,0,.45); white-space: nowrap; transform-origin: 0 50%; }
+.chip i { width: 20px; height: 20px; border-radius: 50%; background: #FF8A1F; box-shadow: 0 0 16px #FF8A1F; }
+.stat { position: absolute; left: 0; right: 0; top: 250px; text-align: center; color: #FFEFD6; }
+.stat b { display: block; font-size: 300px; line-height: 1; font-weight: 1000; letter-spacing: -0.03em; text-shadow: 0 12px 0 #FF8A1F, 0 24px 0 #b4540a, 0 50px 90px rgba(0,0,0,.5); }
+.stat span { display: block; margin-top: 70px; font-size: 64px; font-weight: 900; color: #e6dcff; }
+#logo { position: absolute; left: 120px; top: 50%; transform: translateY(-50%); color: #FFEFD6; }
+#logo h1 { margin: 0; font-size: 250px; line-height: .95; font-weight: 1000; letter-spacing: -6px; text-shadow: 0 11px 0 #FF8A1F, 0 22px 0 #b4540a, 0 50px 90px rgba(0,0,0,.45); }
+#logo .s { margin-top: 56px; font-size: 70px; font-weight: 1000; }
+#logo .m { margin-top: 14px; font-size: 42px; font-weight: 800; color: #e6dcff; }
+#logo .u { display: inline-block; margin-top: 36px; padding: 14px 30px; border-radius: 999px; background: rgba(20,9,46,.88); border: 2px solid #FFC466; font-size: 34px; font-weight: 800; }
+#logograd { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(28,12,62,.85) 0%, rgba(28,12,62,.6) 30%, rgba(28,12,62,0) 58%); opacity: 0; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; mix-blend-mode: screen; }
+#vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.45) 100%); pointer-events: none; }
+#grain { position: absolute; inset: -64px; opacity: .07; mix-blend-mode: overlay; background-size: 256px 256px; }
+#black { position: absolute; inset: 0; background: #000; opacity: 0; }
+</style></head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <canvas id="streaks" width="1920" height="1080"></canvas>
+  <div id="media"><img id="m" alt=""></div>
+  <div id="phones">
+    <div class="phone" id="ph0"><img alt=""></div>
+    <div class="phone" id="ph1"><img alt=""></div>
+    <div class="phone" id="ph2"><img alt=""></div>
+  </div>
+  <iframe id="v3d" src="../hw/v2/viewer.html#render=1&dpr=2&bg=0&parts=top,bottom,dpad,m_joy,m_screen,m_tft,m_oled&yaw=-40&pitch=18" allowtransparency="true"></iframe>
+  <div id="cards">
+    <div class="card" id="hookcard"><svg viewBox="-50 -50 100 100"><g id="hx"><path d="M-30 -30 L30 30 M30 -30 L-30 30" stroke="#ff2d55" stroke-width="13" stroke-linecap="round" fill="none" opacity=".9"/><path d="M-30 -30 L30 30 M30 -30 L-30 30" stroke="#ff8fa6" stroke-width="4" stroke-linecap="round" fill="none"/></g></svg></div>
+    <div class="card" id="target"><svg viewBox="-50 -50 100 100"><g id="tg" fill="none" stroke="#FF8A1F" stroke-width="1.6"><circle r="40" opacity=".55"/><circle r="26"/><circle r="9" stroke-width="2.4"/><path d="M0 -48 V-16 M0 16 V48 M-48 0 H-16 M16 0 H48" stroke-width="2.2"/><circle r="2.2" fill="#FFEFD6" stroke="none"/></g></svg></div>
+    <div class="card" id="gap"><div id="gapline"></div></div>
+  </div>
+  <div id="botgrad"></div>
+  <div id="topgrad"></div>
+  <div id="logograd"></div>
+  <div id="txt"></div>
+  <div id="flash"></div>
+  <div id="vig"></div>
+  <div id="grain"></div>
+  <div id="black"></div>
+</div>
+<script>
+const FPS = 30;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const span = (t, a, b) => clamp((t - a) / (b - a));
+const oC = x => 1 - Math.pow(1 - clamp(x), 3);
+const oE = x => { x = clamp(x); return x === 1 ? 1 : 1 - Math.pow(2, -10 * x); };
+const ioC = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const ioS = x => -(Math.cos(Math.PI * clamp(x)) - 1) / 2;
+const oB = x => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const rnd = s => { const x = Math.sin(s * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+const pad = n => String(n).padStart(4, '0');
+const $ = id => document.getElementById(id);
+
+const FLASH = [[0.0, 1.0], [1.95, .7], [3.55, .45], [8.0, .5], [10.0, .25], [12.0, .25], [16.0, 1.0], [17.0, .3], [19.0, .3], [21.0, .3], [23.0, .3], [25.0, .45], [32.0, 1.0], [34.0, .75], [38.0, .35], [40.0, .3], [42.0, .3], [44.0, .35], [46.0, .3], [48.0, .8], [50.0, .4], [51.0, .35], [52.0, .35], [55.0, 1.0]];
+const SHAKE = [[0.0, 24], [1.95, 20], [8.0, 10], [16.0, 28], [25.0, 10], [32.0, 28], [34.0, 20], [48.0, 16], [50.0, 8], [51.0, 8], [55.0, 28]];
+const PULSE = [[8, 14], [16, 31.5], [48, 54.9]];
+
+const TXT = [
+  { t0: 0.06, t1: 0.98, k: 'slam', text: 'ОШИБСЯ?', size: 250, y: 400 },
+  { t0: 2.0, t1: 3.5, k: 'slam', text: 'ОТЛИЧНО!', size: 250, y: 400 },
+  { t0: 4.02, t1: 5.95, k: 'lab', text: 'ОБЫЧНЫЙ ТЕСТ', sub: 'говорит только «неверно»' },
+  { t0: 8.05, t1: 9.95, k: 'lab', text: 'НАХОДИТ ПРИЧИНУ', sub: 'ошибка на единицу — и как её исправить' },
+  { t0: 10.05, t1: 11.95, k: 'lab', text: 'ОБЪЯСНЯЕТ ПО ШАГАМ' },
+  { t0: 12.05, t1: 13.95, k: 'lab', text: 'ЗНАЕТ, ЧТО ТЫ ПОНЯЛ', sub: 'модель знаний BKT' },
+  { t0: 14.5, t1: 15.22, k: 'slam', text: 'И БЬЁТ ТОЧНО', size: 170, y: 150 },
+  { t0: 15.22, t1: 16.0, k: 'slam', text: 'В СЛАБОЕ МЕСТО', size: 170, y: 780 },
+  { t0: 16.0, t1: 16.96, k: 'slam', text: 'ВЕРНО!', size: 280, y: 380 },
+  { t0: 17.05, t1: 18.95, k: 'lab', text: '225 ЗАДАЧ', sub: 'своя подсказка к каждой ошибке' },
+  { t0: 19.05, t1: 20.95, k: 'lab', text: '18 УРОКОВ', sub: 'по 30 секунд, на Python', top: true },
+  { t0: 21.05, t1: 22.95, k: 'lab', text: '3D-МИР', sub: 'курс, практика, рейтинг' },
+  { t0: 23.05, t1: 24.95, k: 'lab', text: 'ОТЧЁТ ДЛЯ УЧИТЕЛЯ', sub: 'знания по 18 темам' },
+  { t0: 25.2, t1: 26.4, k: 'slam', text: 'А ТЕПЕРЬ —', size: 210, y: 400 },
+  { t0: 26.4, t1: 27.96, k: 'slam', text: 'В КАРМАНЕ', size: 230, y: 400 },
+  { t0: 29.55, t1: 31.45, k: 'type', text: 'NEXOLED', size: 230, y: 760 },
+  { t0: 32.12, t1: 33.95, k: 'title', text: 'NexoLED', sub: 'карманный тренажёр Noxel' },
+  { t0: 34.35, t1: 37.4, k: 'chip', text: 'ESP32', x: 110, y: 250 },
+  { t0: 34.75, t1: 37.4, k: 'chip', text: 'TFT 1,8″ + 2 × OLED', x: 110, y: 370 },
+  { t0: 35.15, t1: 37.4, k: 'chip', text: 'Джойстик и крестовина', x: 110, y: 490 },
+  { t0: 35.55, t1: 37.4, k: 'chip', text: 'Аккумулятор 18650', x: 110, y: 610 },
+  { t0: 38.05, t1: 39.95, k: 'lab', text: 'НАСТОЯЩИЙ ПРОТОТИП' },
+  { t0: 40.05, t1: 41.95, k: 'lab', text: 'ОТ ПАЙКИ ДО КОРПУСА' },
+  { t0: 42.05, t1: 43.95, k: 'lab', text: 'БЕЗ ИНТЕРНЕТА' },
+  { t0: 44.08, t1: 45.95, k: 'slam', text: 'ҚАЗ · РУС · ENG', size: 150, y: 110 },
+  { t0: 46.05, t1: 47.95, k: 'lab', text: 'СВОЙ КОРПУС', sub: 'спроектировали и напечатали сами' },
+  { t0: 48.0, t1: 49.96, k: 'stat', num: 225, fmt: n => n + '/225', sub: 'задач проверены в Python' },
+  { t0: 50.0, t1: 50.97, k: 'stat', num: 33, fmt: n => String(n), sub: 'автотеста' },
+  { t0: 51.0, t1: 51.97, k: 'stat', num: 10000, fmt: n => n >= 1000 ? Math.floor(n / 1000) + ' ' + String(n % 1000).padStart(3, '0') : String(n), sub: 'задач генератора без ошибки' },
+  { t0: 52.05, t1: 53.95, k: 'lab', text: 'БРАУЗЕР · ANDROID · NEXOLED' },
+];
+
+let PLAN, COUNTS, still = {};
+const txtEls = [];
+function buildText() {
+  const root = $('txt');
+  for (const e of TXT) {
+    const el = document.createElement('div');
+    if (e.k === 'slam' || e.k === 'type') {
+      el.className = 'slam';
+      el.style.fontSize = e.size + 'px';
+      el.style.top = e.y + 'px';
+      if (e.k === 'type') { for (const ch of e.text) { const s = document.createElement('span'); s.textContent = ch; s.style.display = 'inline-block'; el.append(s); } }
+      else el.textContent = e.text;
+    } else if (e.k === 'lab') {
+      el.className = 'lab';
+      el.style[e.top ? 'top' : 'bottom'] = e.top ? '90px' : '120px';
+      const b = document.createElement('div'); b.className = 'bar';
+      const s = document.createElement('span'); s.textContent = e.text; b.append(s); el.append(b);
+      if (e.sub) { const d = document.createElement('div'); d.className = 'sub'; d.textContent = e.sub; el.append(d); }
+    } else if (e.k === 'chip') {
+      el.className = 'chip';
+      el.style.left = e.x + 'px'; el.style.top = e.y + 'px';
+      const i = document.createElement('i'); el.append(i, document.createTextNode(e.text));
+    } else if (e.k === 'title') {
+      el.className = 'slam';
+      el.style.textAlign = 'left'; el.style.left = '110px'; el.style.top = '110px';
+      const h = document.createElement('div'); h.textContent = e.text; h.style.fontSize = '190px';
+      h.style.textShadow = '0 10px 0 #FF8A1F, 0 20px 0 #b4540a, 0 44px 80px rgba(0,0,0,.5)';
+      const s = document.createElement('div'); s.textContent = e.sub; s.style.cssText = 'font-size:52px;font-weight:900;margin-top:48px;color:#e6dcff;letter-spacing:0';
+      el.append(h, s);
+    } else if (e.k === 'stat') {
+      el.className = 'stat';
+      const b = document.createElement('b'); const s = document.createElement('span'); s.textContent = e.sub;
+      el.append(b, s);
+    }
+    el.style.opacity = 0;
+    root.append(el);
+    txtEls.push(el);
+  }
+  const logo = document.createElement('div');
+  logo.id = 'logo';
+  logo.innerHTML = '<h1>Noxel</h1><div class="s">Учимся на ошибках</div><div class="m">NexoLED — карманный тренажёр</div><div class="u">github.com/noko31909-crypto/Verity</div>';
+  logo.style.opacity = 0;
+  root.append(logo);
+}
+const EXTRUDE = '0 10px 0 #FF8A1F, 0 20px 0 #b4540a, 0 44px 80px rgba(0,0,0,.55)';
+
+function drawText(t) {
+  TXT.forEach((e, i) => {
+    const el = txtEls[i];
+    if (t < e.t0 - 0.01 || t > e.t1 + 0.01) { el.style.opacity = 0; return; }
+    const a = t - e.t0, d = e.t1 - e.t0, out = span(t, e.t1 - 0.1, e.t1);
+    if (e.k === 'slam') {
+      const kin = oE(a / 0.16);
+      const sc = lerp(2.1, 1, kin) * (1 + 0.05 * (a / d)) * (1 + 0.12 * out);
+      const bl = 16 * (1 - kin);
+      const rg = 14 * (1 - oC(a / 0.2));
+      el.style.opacity = clamp(a / 0.05) * (1 - out);
+      el.style.transform = `scale(${sc})`;
+      el.style.filter = bl > .3 ? `blur(${bl}px)` : 'none';
+      el.style.textShadow = (rg > .5 ? `${rg}px 0 0 rgba(255,40,90,.85), ${-rg}px 0 0 rgba(40,220,255,.85), ` : '') + EXTRUDE;
+    } else if (e.k === 'type') {
+      const spans = el.children;
+      for (let j = 0; j < spans.length; j++) {
+        const tj = a - j * 0.17;
+        const k = oE(tj / 0.12);
+        spans[j].style.opacity = tj > 0 ? 1 : 0;
+        spans[j].style.transform = `translateY(${(1 - k) * -60}px) scale(${lerp(1.8, 1, k)})`;
+        spans[j].style.textShadow = EXTRUDE;
+      }
+      const flick = t > e.t1 - 0.3 ? (rnd(Math.floor(t * 30)) > .5 ? 1 : .35) : 1;
+      el.style.opacity = flick * (1 - out);
+      el.style.transform = `scale(${1 + 0.04 * (a / d)})`;
+    } else if (e.k === 'lab') {
+      const kin = oE(a / 0.2);
+      el.style.opacity = 1 - out;
+      const bar = el.firstChild;
+      bar.style.transform = `skewX(-10deg) scaleX(${kin})`;
+      bar.style.transformOrigin = '0 50%';
+      bar.firstChild.style.opacity = clamp((a - 0.06) / 0.1);
+      el.style.transform = `translateX(${-60 * out}px)`;
+      if (el.children[1]) { el.children[1].style.opacity = clamp((a - 0.14) / 0.15); el.children[1].style.transform = `translateY(${(1 - oC((a - 0.14) / 0.2)) * 20}px)`; }
+    } else if (e.k === 'chip') {
+      const k = oB(a / 0.22);
+      el.style.opacity = clamp(a / 0.06) * (1 - out);
+      el.style.transform = `scale(${Math.max(0, k)}) translateX(${-50 * out}px)`;
+    } else if (e.k === 'title') {
+      const kin = oE(a / 0.2);
+      el.style.opacity = clamp(a / 0.05) * (1 - out);
+      el.style.transform = `translateX(${(1 - kin) * -120}px) scale(${lerp(1.3, 1, kin)})`;
+      el.style.transformOrigin = '0 50%';
+      el.children[1].style.opacity = clamp((a - 0.25) / 0.2);
+    } else if (e.k === 'stat') {
+      const kin = oE(a / 0.18);
+      const p = e.num > 100 ? oC(a / 0.75) : oC(a / 0.45);
+      el.firstChild.textContent = e.fmt(Math.round(e.num * p));
+      el.style.opacity = clamp(a / 0.05) * (1 - out);
+      el.firstChild.style.transform = `scale(${lerp(1.7, 1, kin) * (1 + 0.04 * a / d)})`;
+      el.children[1].style.opacity = clamp((a - 0.2) / 0.15);
+    }
+  });
+  // логотип
+  const lg = $('logo'), a = t - 55.0;
+  if (a < 0) { lg.style.opacity = 0; $('logograd').style.opacity = 0; }
+  else {
+    const kin = oE(a / 0.2);
+    lg.style.opacity = clamp(a / 0.05);
+    lg.style.transform = `translateY(-50%) scale(${lerp(1.6, 1, kin)})`;
+    lg.style.transformOrigin = '0 50%';
+    const h = lg.children[0];
+    const rg = 14 * (1 - oC(a / 0.25));
+    h.style.textShadow = (rg > .5 ? `${rg}px 0 0 rgba(255,40,90,.85), ${-rg}px 0 0 rgba(40,220,255,.85), ` : '') + '0 11px 0 #FF8A1F, 0 22px 0 #b4540a, 0 50px 90px rgba(0,0,0,.45)';
+    [[1, 1.0], [2, 1.5], [3, 2.0]].forEach(([i, at]) => {
+      const c = lg.children[i];
+      const k = oE((a - at) / 0.2);
+      c.style.opacity = clamp((a - at) / 0.1);
+      c.style.transform = `translateY(${(1 - k) * 30}px)`;
+    });
+    $('logograd').style.opacity = clamp(a / 0.3);
+  }
+  // подложки под подписи
+  const labOn = (top) => TXT.some(e => e.k === 'lab' && !!e.top === top && t >= e.t0 - 0.05 && t <= e.t1 + 0.05);
+  $('botgrad').style.opacity = labOn(false) ? 1 : 0;
+  $('topgrad').style.opacity = labOn(true) ? 1 : 0;
+}
+
+function beatPulse(t) {
+  if (!PULSE.some(([a, b]) => t >= a && t < b)) return 1;
+  const bt = (t + 0.03) % 0.5;
+  return 1 + 0.018 * Math.exp(-bt / 0.07);
+}
+
+function shakeAt(t) {
+  let x = 0, y = 0, r = 0;
+  for (const [t0, amp] of SHAKE) {
+    if (t < t0 || t > t0 + 0.6) continue;
+    const k = amp * Math.exp(-(t - t0) / 0.11);
+    const f = Math.floor(t * 30);
+    x += (rnd(f * 3.1 + t0) - .5) * 2 * k; y += (rnd(f * 7.7 + t0) - .5) * 2 * k; r += (rnd(f * 1.3 + t0) - .5) * k * 0.05;
+  }
+  return [x, y, r];
+}
+
+function flashAt(t) {
+  let v = 0;
+  for (const [t0, s] of FLASH) if (t >= t0 && t < t0 + 0.6) v = Math.max(v, s * Math.exp(-(t - t0) / 0.085));
+  return v;
+}
+
+// фоновые световые полосы
+const sctx = $('streaks').getContext('2d');
+function drawStreaks(t, on, hue) {
+  sctx.clearRect(0, 0, 1920, 1080);
+  if (!on) return;
+  sctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 9; i++) {
+    const sp = 900 + rnd(i) * 1400;
+    const y0 = rnd(i * 5.3) * 1300 - 110;
+    const len = 500 + rnd(i * 2.1) * 900;
+    const x = ((t * sp + rnd(i * 9.1) * 4000) % 4200) - 1100;
+    const g = sctx.createLinearGradient(x, 0, x + len, 0);
+    const c = i % 3 === 0 ? '255,138,31' : (i % 3 === 1 ? '160,110,255' : '255,196,102');
+    g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(0.7, `rgba(${c},${0.18 + 0.2 * rnd(i * 4.4)})`); g.addColorStop(1, `rgba(${c},0)`);
+    sctx.save(); sctx.translate(0, y0); sctx.rotate(-0.2);
+    sctx.fillStyle = g; sctx.fillRect(x, 0, len, 3 + rnd(i * 6.6) * 7);
+    sctx.restore();
+  }
+  sctx.globalCompositeOperation = 'source-over';
+}
+
+function grainInit() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'); const d = x.createImageData(256, 256);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  x.putImageData(d, 0, 0);
+  $('grain').style.backgroundImage = `url(${c.toDataURL()})`;
+}
+
+const imgCache = new Map();
+async function setImg(img, url) {
+  if (img.dataset.u === url) return;
+  img.src = url;
+  img.dataset.u = url;
+  try { await img.decode(); } catch (e) { }
+  img.style.width = img.naturalWidth + 'px'; img.style.height = img.naturalHeight + 'px';
+}
+
+function rectAt(s, t) {
+  const p = ioS(span(t, s.t0, s.t1));
+  let [x, y, w, h] = s.r0.map((v, i) => lerp(v, s.r1[i], p));
+  const k = (1 + 0.075 * (1 - oC((t - s.t0) / 0.3))) * beatPulse(t);
+  const cx = x + w / 2, cy = y + h / 2;
+  w /= k; h /= k;
+  return [cx - w / 2, cy - h / 2, w, h];
+}
+
+function viewerSet(o) { try { $('v3d').contentWindow.setView(o); } catch (e) { } }
+const ASM = ['top', 'bottom', 'dpad', 'm_joy', 'm_screen', 'm_tft', 'm_oled'];
+const EXP = ['top', 'bottom', 'dpad', 'm_board', 'm_tft', 'm_screen', 'm_oled', 'm_buttons', 'm_joy', 'm_esp32', 'm_battery', 'm_power'];
+function draw3d(id, t) {
+  if (id === 'dev3d') {
+    if (t < 33.0) {
+      const k = oB(span(t, 32.0, 32.85));
+      viewerSet({ parts: ASM, yaw: lerp(-220, 22, k), pitch: lerp(48, 18, oC(span(t, 32.0, 32.85))), explode: 0, zoom: lerp(2.6, 0.95, oE(span(t, 32.0, 32.7))), tx: -63, ty: 12, tz: 0 });
+    } else if (t < 34.0) {
+      viewerSet({ parts: ASM, yaw: lerp(22, 30, span(t, 33.0, 34.0)), pitch: 18, explode: 0, zoom: lerp(0.95, 0.9, span(t, 33.0, 34.0)), tx: -63, ty: 12, tz: 0 });
+    } else if (t < 37.0) {
+      const e = oB(span(t, 34.0, 34.55));
+      viewerSet({ parts: EXP, yaw: lerp(30, 62, ioS(span(t, 34.0, 37.0))), pitch: lerp(18, 26, span(t, 34.0, 37.0)), explode: e, zoom: lerp(0.9, 1.14, oC(span(t, 34.0, 34.6))), tx: lerp(-63, -60, span(t, 34.0, 37.0)), ty: lerp(12, 2, oC(span(t, 34.0, 34.6))), tz: 0 });
+    } else {
+      const e = 1 - oC(span(t, 37.0, 37.45));
+      viewerSet({ parts: e > 0.02 ? EXP : ASM, yaw: lerp(62, 400, ioC(span(t, 37.2, 38.0))), pitch: lerp(26, 18, span(t, 37.0, 38.0)), explode: e, zoom: lerp(1.14, 0.86, span(t, 37.0, 37.5)), tx: lerp(-60, 0, oC(span(t, 37.0, 37.6))), ty: lerp(4, 0, span(t, 37.0, 37.6)), tz: 0 });
+    }
+  } else {
+    if (t < 46.0) {
+      const k = span(t, 44.0, 46.0);
+      viewerSet({ parts: ASM, yaw: lerp(-28, 22, ioS(k)), pitch: lerp(8, 14, k), explode: 0, zoom: lerp(1.12, 0.98, oC(k)), tx: 0, ty: 16, tz: 0 });
+    } else {
+      const k = span(t, 46.0, 48.0);
+      viewerSet({ parts: ASM, yaw: lerp(38, 12, ioS(k)), pitch: lerp(24, 14, k), explode: 0, zoom: lerp(0.62, 0.5, oC(k)), tx: lerp(30, 38, k), ty: -2, tz: 0 });
+    }
+  }
+}
+
+window.ready = (async () => {
+  PLAN = await (await fetch('plan.json')).json();
+  COUNTS = await (await fetch('frames.json')).json();
+  buildText();
+  grainInit();
+  await document.fonts.ready;
+  await new Promise(res => {
+    const f = $('v3d');
+    const poll = () => { try { if (f.contentWindow.renderReady && f.contentWindow.setView) return res(); } catch (e) { } setTimeout(poll, 50); };
+    poll();
+  });
+})();
+
+window.DURATION = 60;
+window.renderAt = async t => {
+  await window.ready;
+  const s = PLAN.shots.find(x => t >= x.t0 && t < x.t1) || PLAN.shots[PLAN.shots.length - 1];
+  const m = $('m');
+  const isMedia = s.kind === 'video' || s.kind === 'still';
+  $('media').style.display = isMedia ? 'block' : 'none';
+  if (isMedia) {
+    let url;
+    if (s.kind === 'video') {
+      const n = COUNTS[s.id];
+      const i = Math.min(n, Math.floor((t - s.t0) * FPS + 1e-6) + 1);
+      url = `frames/${s.id}/${pad(i)}.jpg`;
+    } else url = `frames/${s.id}/still.jpg`;
+    await setImg(m, url);
+    const [x, y, w, h] = rectAt(s, t);
+    const sc = 1920 / w;
+    m.style.transform = `translate(${-x * sc}px, ${-y * sc}px) scale(${sc})`;
+    const bl = 9 * (1 - clamp((t - s.t0) / 0.09));
+    m.style.filter = bl > .3 ? `blur(${bl}px)` : 'none';
+  }
+  // телефоны с уроками
+  const ph = $('phones');
+  if (s.kind === 'phones') {
+    ph.style.display = 'block';
+    const xs = [820, 1220, 1620], rots = [-7, 0, 7];
+    for (let k = 0; k < 3; k++) {
+      const el = $('ph' + k);
+      const n = COUNTS[s.id][k];
+      const i = Math.min(n, Math.floor((t - s.t0) * FPS + 1e-6) + 1);
+      await setImg(el.firstChild, `frames/${s.id}/${k}/${pad(i)}.jpg`);
+      el.firstChild.style.width = '380px'; el.firstChild.style.height = '676px';
+      const kin = oB((t - s.t0 - k * 0.12) / 0.42);
+      const y = lerp(1300, 640, kin) - 338 - 14 + (k === 1 ? -30 : 20);
+      el.style.left = (xs[k] - 204) + 'px';
+      el.style.top = y + 'px';
+      el.style.transform = `rotate(${rots[k] * (0.6 + 0.4 * kin)}deg) scale(${(k === 1 ? 1.06 : 0.96) * beatPulse(t)})`;
+    }
+  } else ph.style.display = 'none';
+  // 3D
+  const v = $('v3d');
+  if (s.kind === '3d') { v.style.visibility = 'visible'; draw3d(s.id, t); } else v.style.visibility = 'hidden';
+  // карточки
+  for (const c of document.querySelectorAll('.card')) c.style.display = 'none';
+  const bgOn = s.kind === 'card' || s.kind === '3d' || s.kind === 'phones';
+  $('bg').style.display = bgOn ? 'block' : 'none';
+  drawStreaks(t, bgOn && s.bg !== 'black' && s.id !== 'hookcard', 0);
+  if (s.id === 'hookcard') {
+    const c = $('hookcard'); c.style.display = 'block';
+    const g = $('hx'), a = t - s.t0;
+    g.style.transform = `scale(${lerp(0.4, 1.1, oE(a / 0.25)) * (1 + 0.15 * a)})`;
+    g.style.transformOrigin = '0 0';
+    g.parentNode.style.opacity = 0.55 + 0.25 * rnd(Math.floor(t * 30));
+    c.style.transform = a < 0.25 ? `translateX(${(rnd(Math.floor(t * 60)) - .5) * 40}px)` : 'none';
+  }
+  if (s.id === 'target') {
+    $('target').style.display = 'block';
+    const a = t - s.t0;
+    const lock = oB(span(t, 15.75, 15.98));
+    $('tg').style.transform = `rotate(${(1 - oC(a / 1.3)) * 140}deg) scale(${lerp(1.9, 1, oC(a / 1.2)) * (1 - 0.12 * lock)})`;
+    $('tg').style.transformOrigin = '0 0';
+  }
+  if (s.id === 'gap') {
+    $('gap').style.display = 'block';
+    const k = oC(span(t, 31.5, 31.98));
+    $('gapline').style.width = (k * 1900) + 'px';
+    $('gapline').style.marginLeft = (-k * 950) + 'px';
+    $('gapline').style.height = (4 + 10 * k) + 'px';
+  }
+  if (s.kind === 'card' && s.bg === 'stat') $('bg').style.background = 'radial-gradient(ellipse at 50% 45%, #46208a 0%, #1d0d45 50%, #0b0520 100%)';
+  else $('bg').style.background = '';
+  drawText(t);
+  // эффекты
+  const [sx, sy, sr] = shakeAt(t);
+  $('stage').style.transform = `translate(${sx}px, ${sy}px) rotate(${sr}deg) scale(${1 + Math.hypot(sx, sy) / 900})`;
+  const fl = flashAt(t);
+  $('flash').style.opacity = fl;
+  $('flash').style.background = (t >= 1.95 && t < 2.5) ? '#FFB45A' : '#fff';
+  $('grain').style.backgroundPosition = `${Math.floor(rnd(t * 7) * 256)}px ${Math.floor(rnd(t * 13) * 256)}px`;
+  $('black').style.opacity = span(t, 59.35, 60.0);
+};
+</script>
+</body></html>
