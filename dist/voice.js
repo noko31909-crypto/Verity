@@ -88,10 +88,15 @@ const cfProblems = [
   },
 ];
 let voiceSession = null,
+  voiceCapture = null,
+  playback = null,
   recognition = null,
   speechEpoch = 0;
 function stopVoice() {
   speechEpoch++;
+  voiceCapture?.abort();
+  voiceCapture=null;
+  if (playback) { playback.pause(); playback=null; }
   if (recognition) {
     recognition.onend = null;
     recognition.onresult = null;
@@ -193,6 +198,9 @@ function runVoice() {
         (testIndex + 1) +
         '/3</h3><pre class="judge-input"></pre>'
       : "") +
+    (v.mode === "idea" ? '<p class="voice-explainer">' + t(
+      "Speak for up to 30 seconds, then send your idea. OpenAI transcribes your recording. Nox’s spoken reply is AI-generated.",
+      "Говори до 30 секунд, затем отправь идею. OpenAI расшифрует запись. Голосовой ответ Нокса озвучивает ИИ.") + '</p>' : "") +
     '<div class="transcript" id="thread" aria-live="polite"></div><form id="voice-form"><label for="idea">' +
     (v.mode === "idea"
       ? t("Tell Nox your approach", "Объясни Ноксу свою идею")
@@ -225,6 +233,15 @@ function runVoice() {
       const author = document.createElement("b");
       author.textContent = msg.role === "user" ? t("You", "Ты") : (msg.source || "Nox");
       el.append(author, document.createTextNode(msg.text));
+      if (msg.audio) {
+        const audio=document.createElement("audio");
+        audio.controls=true;
+        audio.preload="none";
+        audio.setAttribute("aria-label",t("Replay Nox’s reply","Послушать ответ Нокса"));
+        audio.src="data:audio/mpeg;base64,"+msg.audio;
+        audio.onplay=()=>{if(playback!==audio) playback?.pause(); playback=audio;};
+        el.append(audio);
+      }
       thread.append(el);
     }
     thread.scrollTop = thread.scrollHeight;
@@ -252,7 +269,7 @@ function runVoice() {
     e.currentTarget.setAttribute("aria-pressed", v.audio);
     e.currentTarget.innerHTML =
       icon("sound") + (v.audio ? t("On", "Вкл") : t("Off", "Выкл"));
-    if (!v.audio) window.speechSynthesis?.cancel();
+    if (!v.audio) { playback?.pause(); window.speechSynthesis?.cancel(); }
   };
   const send = $("#voice-form button[type=submit]");
   async function submitIdea() {
@@ -339,7 +356,72 @@ function runVoice() {
     e.preventDefault();
     submitIdea();
   };
+  const micButton=$("#dictate");
+  let finishRecording;
+  async function cloudRecording() {
+    if (finishRecording) { finishRecording(); finishRecording=null; return; }
+    if (voiceCapture || send.disabled) return;
+    stopVoice();
+    const controller=new AbortController();
+    voiceCapture=controller;
+    const active=()=>!controller.signal.aborted && input.isConnected;
+    const draft=input.value.trim();
+    send.disabled=micButton.disabled=input.readOnly=true;
+    let timeout;
+    try {
+      await NoxelCloud.requireLearner();
+      if (!active()) return;
+      status.textContent=t("Opening microphone…","Подключаем микрофон…");
+      const clip=await NoxelCloud.startVoiceCapture(controller.signal,stop=>{
+        if (!active()) return;
+        finishRecording=stop;
+        micButton.disabled=false;
+        micButton.textContent=t("Send recording","Отправить запись");
+        status.textContent=t("Recording…","Идёт запись…");
+      });
+      if (!active()) return;
+      finishRecording=null;
+      micButton.disabled=true;
+      status.textContent=t("Nox is listening to your idea…","Нокс разбирает твою идею…");
+      timeout=setTimeout(()=>controller.abort("timeout"),85000);
+      const messages=history.filter(m=>m.mode==="idea").slice(-7)
+        .map(m=>({role:m.role==="user"?"user":"assistant",content:m.text}));
+      const result=await NoxelCloud.voiceTurn({domain:"codeforces",problem:p.title+" · "+p[v.lang]},
+        messages,v.lang,draft,v.audio,clip,controller.signal);
+      if (!active()) return;
+      // Keep only the most recent audio response; the conversation retains its text.
+      for(const msg of history) delete msg.audio;
+      history.push({role:"user",text:[draft,result.transcript].filter(Boolean).join(" ").slice(0,3000),mode:"idea"},
+        {role:"nox",text:result.reply,mode:"idea",source:"Nox · OpenAI",audio:result.audio});
+      drawHistory();
+      input.value="";
+      status.textContent="";
+      if (v.audio) {
+        const audio=$("#thread audio");
+        if (audio) { playback=audio; await audio.play().catch(()=>{}); }
+        else speakReply(result.reply,v.lang);
+      }
+    } catch(error) {
+      if (input.isConnected && (active() || controller.signal.reason==="timeout")) {
+        if(error.message==="login_required") status.textContent=t("Sign in to use voice.","Войди, чтобы говорить с Ноксом.");
+        else if(error.name==="NotAllowedError") status.textContent=t("Allow microphone access, or type your idea.","Разреши доступ к микрофону или введи идею текстом.");
+        else if(["too_short","no_speech"].includes(error.message)) status.textContent=t("No speech heard. Try recording again.","Речь не распознана. Попробуй записать ещё раз.");
+        else if(error.message==="quota") status.textContent=t("Daily AI limit reached.","Дневной лимит ИИ исчерпан.");
+        else status.textContent=t("Voice unavailable. Try again or type your idea.","Голосовая связь недоступна. Попробуй ещё раз или введи идею текстом.");
+      }
+    } finally {
+      clearTimeout(timeout);
+      if(voiceCapture===controller) voiceCapture=null;
+      finishRecording=null;
+      if(input.isConnected && !voiceCapture) {
+        micButton.disabled=send.disabled=input.readOnly=false;
+        micButton.innerHTML=icon("mic")+t("Speak","Говорить");
+      }
+    }
+  }
   $("#dictate").onclick = () => {
+    if (v.mode === "idea" && window.NoxelCloud?.configured && navigator.mediaDevices?.getUserMedia &&
+        window.AudioWorkletNode && window.AudioContext) { cloudRecording(); return; }
     if (recognition) {
       recognition.stop();
       return;
@@ -398,3 +480,9 @@ function runVoice() {
     }
   };
 }
+
+window.addEventListener("noxel-learner",()=>{
+  stopVoice();
+  voiceSession=null;
+  if(document.body.dataset.page==="voice" && document.querySelector("#page-content")) runVoice();
+});

@@ -50,3 +50,68 @@ test("A denied quota or provider outage returns a recoverable error", async () =
     assert.equal(calls,Number(quota));
   }
 });
+
+import {waveFile} from "../src/voice-recorder.js";
+
+function micRequest({speak=true,clip=waveFile(new Int16Array(4800)),lang="ru"}={}) {
+  const form=new FormData();
+  form.set("turn",JSON.stringify({topic:{domain:"codeforces",problem:"4A Watermelon"},messages:[],lang,draft:"Проверю",speak}));
+  form.set("clip",clip,"idea.wav");
+  return new Request("https://example.test/tutor",{method:"POST",headers:{Authorization:"Bearer learner"},body:form});
+}
+test("One signed-in voice turn transcribes, discusses the problem and speaks the reply", async()=>{
+  const calls=[];
+  const handler=makeHandler({...env,OPENAI_MODEL:"other-text-model"},async (url,options)=>{
+    calls.push(url);
+    if(url.endsWith("/user"))return Response.json({id:"learner"});
+    if(url.includes("/rpc/"))return Response.json(true);
+    assert.equal(options.headers.Authorization,"Bearer server-only");
+    if(url.endsWith("/transcriptions")){
+      assert.equal(options.body.get("model"),"gpt-4o-mini-transcribe");
+      assert.equal(options.body.get("language"),"ru");
+      assert.equal(options.body.get("file").type,"audio/wav");
+      return Response.json({text:"чётность"});
+    }
+    if(url.endsWith("/responses")){
+      const payload=JSON.parse(options.body);
+      assert.equal(payload.model,"gpt-4.1-mini");
+      assert.equal(payload.input.at(-1).content,"Проверю чётность");
+      assert.match(payload.input[0].content,/4A Watermelon/);
+      return Response.json({output:[{type:"message",content:[{type:"output_text",text:"А если вес равен двум?"}]}]});
+    }
+    assert(url.endsWith("/audio/speech"));
+    assert.equal(JSON.parse(options.body).input,"А если вес равен двум?");
+    return new Response(new Uint8Array([73,68,51]));
+  });
+  const result=await handler(micRequest());
+  assert.equal(result.status,200);
+  assert.deepEqual(await result.json(),{transcript:"чётность",reply:"А если вес равен двум?",audio:"SUQz"});
+  assert.equal(calls.length,5);
+});
+test("Invalid recordings and exhausted quotas never reach a paid audio endpoint",async()=>{
+  let billed=0;
+  const handler=makeHandler(env,async url=>{
+    if(url.endsWith("/user"))return Response.json({id:"learner"});
+    if(url.includes("/rpc/"))return Response.json(false);
+    billed++;throw new Error();
+  });
+  assert.equal((await handler(micRequest({clip:new Blob(["garbage"])}))).status,400);
+  assert.equal((await handler(micRequest({clip:new Blob([new Uint8Array(1050000)])}))).status,413);
+  assert.equal((await handler(micRequest())).status,429);
+  assert.equal(billed,0);
+});
+test("Muted turns skip speech generation, and a voice service outage still returns the text",async()=>{
+  for (const speak of [true,false]){
+    let speechCalls=0;
+    const handler=makeHandler(env,async url=>{
+      if(url.endsWith("/user"))return Response.json({id:"learner"});
+      if(url.includes("/rpc/"))return Response.json(true);
+      if(url.endsWith("/transcriptions"))return Response.json({text:"idea"});
+      if(url.endsWith("/responses"))return Response.json({output:[{type:"message",content:[{type:"output_text",text:"Try two."}]}]});
+      speechCalls++;return new Response(null,{status:503});
+    });
+    const result=await handler(micRequest({speak}));
+    assert.equal((await result.json()).reply,"Try two.");
+    assert.equal(speechCalls,Number(speak));
+  }
+});

@@ -57,3 +57,6 @@ jobs:
             --header 'Content-Type: application/json' \
             --data '{"external_anonymous_users_enabled":false,"external_email_enabled":true,"site_url":"https://noko31909-crypto.github.io/Verity/","uri_allow_list":"https://noko31909-crypto.github.io/Verity/**,https://algoquest-with-nox.higgsfield-i-1075.chatgpt.site/profile/"}' \
             "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth"
+      - name: Check tutor provider configuration
+        run: |
+          supabase secrets list --project-ref "$PROJECT_REF" --output json | python3 -c 'import json,sys; rows=json.load(sys.stdin); print("OPENAI_API_KEY is configured" if any(row.get("name")=="OPENAI_API_KEY" for row in rows) else "::warning::Set OPENAI_API_KEY in Supabase Edge Function secrets to enable live voice replies.")'
