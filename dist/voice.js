@@ -280,7 +280,7 @@ function runVoice() {
         status.textContent = t("Nox is thinking…", "Нокс обдумывает ответ…");
         try {
           reply = await NoxelCloud.discuss({domain:"codeforces",problem:p.title+" · "+p[v.lang]},
-            messages, v.lang, AbortSignal.timeout(55000));
+            messages, v.lang);
           source = "Nox · OpenAI";
         } catch (error) {
           source = error.message === "quota" ? t("Daily AI limit · Local hint","Дневной лимит ИИ · Локальная подсказка")

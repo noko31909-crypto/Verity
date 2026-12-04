@@ -22,7 +22,7 @@ function mountTutor(container, domain, problem, hint) {
     const prompt={role:"user",content:idea};
     button.disabled=true;
     try{
-      const reply=await NoxelCloud.discuss({domain,problem},[...messages,prompt],"ru",AbortSignal.timeout(48000));
+      const reply=await NoxelCloud.discuss({domain,problem},[...messages,prompt],"ru");
       if(!form.isConnected)return;
       messages.push(prompt,{role:"assistant",content:reply});
       say("Ты",idea);say("Нокс · OpenAI",reply);field.value="";
