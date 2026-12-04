@@ -112,7 +112,7 @@ h1 { font-size: clamp(34px,5vw,56px); line-height: 1.05; letter-spacing: -0.03em
 .stage .dot.on, .stage .dot.grp { background: #a993ff; }
 .stage .dot.rest { background: var(--orange); box-shadow: 0 0 12px var(--orange); }
 .stage .dot.dimd { background: rgba(169,147,255,.35); }
-.stage .nline { display: flex; gap: 14px; }
+.stage .nline { display: flex; gap: 14px; margin-bottom: 26px; }
 .stage .np { width: 104px; height: 104px; border-radius: 22px; border: 3px solid var(--edge); display: grid; place-items: center; font-size: 38px; font-weight: 900; position: relative; }
 .stage .np.thr::after { content: "порог"; position: absolute; bottom: -34px; font-size: 20px; color: var(--amber); }
 .stage .np.ok { border-color: var(--ok); background: rgba(95,227,161,.18); }
