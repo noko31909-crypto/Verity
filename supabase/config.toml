@@ -2,6 +2,11 @@ project_id = "noxel"
 
 [auth]
 enable_anonymous_sign_ins = true
+site_url = "https://noko31909-crypto.github.io/Verity/"
+additional_redirect_urls = ["https://noko31909-crypto.github.io/Verity/**"]
+
+[auth.email]
+enable_signup = true
 
 [functions.noxel-tutor]
 # The function validates the user's JWT with Auth before reserving a model call.
