@@ -622,3 +622,88 @@
     grid-template-columns: minmax(0, 1fr) 98px;
   }
 }
+.math-topics {
+  margin-top: 26px;
+}
+.math-topic-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+  gap: 10px;
+}
+.math-topic-links a {
+  background: #fffaf0;
+  border: 1px solid #d6c1a6;
+  border-radius: 11px;
+  padding: 12px;
+  color: #5b4262;
+  font-weight: 850;
+  text-decoration: none;
+  box-shadow: 0 2px 0 #ccbaa4;
+}
+.math-work {
+  max-width: 720px;
+}
+.math-work .math-expression {
+  font-size: clamp(1.25rem, 3vw, 1.9rem);
+  font-weight: 900;
+  margin: 0.7em 0;
+  color: #462f4d;
+}
+.math-work input {
+  max-width: 300px;
+  display: block;
+}
+.math-work .topic-progress {
+  display: block;
+  margin-top: 14px;
+  color: #725a74;
+  font-weight: 750;
+}
+.worked-steps {
+  color: #564858;
+  line-height: 1.55;
+}
+.course-gate > i {
+  color: #94764a;
+}
+.path-stop.locked .path-medal {
+  background: #97899e;
+  box-shadow: 0 3px 0 #786b7d;
+}
+.path-stop.locked .stop-status {
+  color: #766d78;
+}
+
+.lesson-video {
+  margin-top: 1.4rem;
+}
+.lesson-video summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: #644b72;
+}
+.lesson-video video {
+  display: block;
+  border-radius: 14px;
+  max-width: 100%;
+  width: 270px;
+  margin: 12px auto 0;
+  background: #221431;
+}
+.math-work select,
+.math-work input {
+  font: inherit;
+  padding: 0.65rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid #b39bbd;
+  background: #fffaf0;
+  color: #472e50;
+}
+.math-work label {
+  display: block;
+  font-weight: 800;
+  margin: 0.5rem 0;
+}
+.math-work .action-row {
+  margin-top: 0.75rem;
+}

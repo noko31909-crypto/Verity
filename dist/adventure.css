@@ -1011,3 +1011,40 @@ a.primary,
 a.row {
   text-decoration: none;
 }
+.map .map-mark {
+  width: clamp(30px, var(--hit-width), 79px);
+  height: clamp(24px, calc(var(--hit-width) * 0.39), 34px);
+  background: linear-gradient(155deg, #ffe39a, #ffb64b);
+  border: 1px solid #fff0b4;
+  box-shadow:
+    0 3px 0 #b07739,
+    0 4px 10px #65433266;
+  color: #472d39;
+  font-size: clamp(0.85rem, 1.35vw, 1.4rem);
+  font-weight: 950;
+  text-shadow: none;
+  filter: none;
+}
+.map .map-mark[data-state="Закрыт"] {
+  background: linear-gradient(145deg, #766584, #564967);
+  color: #f5eafa;
+  border-color: #c0a7cf;
+  box-shadow: 0 3px 0 #463950;
+}
+.map .map-mark[data-state="Пройден"] {
+  background: linear-gradient(145deg, #b5e3be, #80bb9c);
+  color: #264f43;
+  box-shadow: 0 3px 0 #4c806c;
+}
+.map .lesson-bubble {
+  max-width: clamp(115px, 16vw, 220px);
+}
+.map .lesson-bubble strong {
+  line-height: 1.13;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 580px) {
+  .map .lesson-bubble strong {
+    font-size: 0.85rem;
+  }
+}

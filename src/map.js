@@ -72,9 +72,18 @@ function createMap(mount) {
     templates = new Map(),
     pieces = [],
     roads = [];
-  const remembered = history.state?.algoquestRegion;
+  const perView = 3;
+  const trail = Array.from({ length: courseLessons.length / perView }, (_, i) =>
+    courseLessons.slice(i * perView, (i + 1) * perView),
+  );
+  const lastView = trail.length - 1;
+  const realmOf = (i) => Math.floor(i / 2);
+  const remembered = history.state?.courseView;
   const startingRegion =
-    Number.isInteger(remembered) && zones[remembered] ? remembered : 0;
+    Number.isInteger(remembered) && trail[remembered]
+      ? remembered
+      : Math.floor((nextLesson().number - 1) / perView);
+  let bubbleSlot = 4;
   let renderer = null,
     layout,
     width,
@@ -100,7 +109,7 @@ function createMap(mount) {
   ];
   const controls = document.querySelector(".route-control"),
     details = controls.querySelector(".route-place");
-  const routes = [[], [], []],
+  const routes = trail.map(() => []),
     panel = document.querySelector("#panel");
   let bounds = defaultBounds,
     roadLayer = null,
@@ -195,12 +204,16 @@ function createMap(mount) {
     p.img = img;
   }
   function add(kind, zone, slot, page, phase) {
-    const asset = pieceKey(kind, zone);
+    const realm = realmOf(zone),
+      asset = pieceKey(kind, realm);
     let group;
     if (renderer) {
-      if (!templates.has(asset)) templates.set(asset, buildPiece(kind, zone));
-      const template = templates.get(asset);
-      group = kind === "familiar" ? template : template.clone(true);
+      if (kind === "familiar") group = buildPiece(kind, realm);
+      else {
+        if (!templates.has(asset))
+          templates.set(asset, buildPiece(kind, realm));
+        group = templates.get(asset).clone(true);
+      }
     } else group = new THREE.Group();
     group.userData = { ...group.userData, page };
     scene.add(group);
@@ -222,10 +235,13 @@ function createMap(mount) {
     return p;
   }
   setupGraphics();
-  zones.forEach((zone, i) => {
+  trail.forEach((block, i) => {
+    const zone = zones[realmOf(i)];
     add("familiar", i, 0, "nox", 0.8 + i);
     add(zone.hero, i, 1, zone.page, 1 + i);
-    zone.forms.forEach((s, j) => add(s, i, 2 + j, zone.nodes[j], j * 1.6 + i));
+    zone.forms.forEach((s, j) =>
+      add(s, i, 2 + j, block[2 - j].id, j * 1.6 + i),
+    );
     add("far", i, 5, null, i);
   });
   // Keep the starfield deterministic so the same route has the same constellations.
@@ -271,7 +287,7 @@ function createMap(mount) {
           b = nodes[i + 1].home.clone();
         a.y -= 0.045;
         b.y -= 0.025;
-        const road = bridge(a, b, i, zones[parts[1].zone].biome);
+        const road = bridge(a, b, i, zones[realmOf(parts[1].zone)].biome);
         scene.add(road);
         road.userData.zone = parts[1].zone;
         roads.push(road);
@@ -304,61 +320,61 @@ function createMap(mount) {
     wake();
   }
   function stationText() {
-    const z = zones[selected];
+    const realm = realmOf(selected),
+      z = zones[realm],
+      block = trail[selected];
     details.textContent = z.name;
     world.dataset.biome = z.biome;
     world.dataset.mood = z.mood;
     noxLabel.querySelector("small").textContent = z.moodTitle;
     controls.querySelector(".route-count").textContent =
-      String(selected + 1).padStart(2, "0") + " / 03";
+      realm + 1 + " / 3 · " + block[0].number + "–" + block[2].number;
     controls.querySelector('[data-step="-1"]').disabled = selected === 0;
-    controls.querySelector('[data-step="1"]').disabled =
-      selected === zones.length - 1;
-
+    controls.querySelector('[data-step="1"]').disabled = selected === lastView;
     map.querySelector(".chapter").innerHTML =
-      "<span>✦</span> CHAPTER " +
-      String(selected + 1).padStart(2, "0") +
-      " <b>·</b> " +
-      z.name.toUpperCase();
+      "<span>✦</span> " +
+      z.name.toUpperCase() +
+      " <b>·</b> УРОКИ " +
+      block[0].number +
+      "–" +
+      block[2].number;
     map.querySelector("h1").textContent = z.heading;
     map.querySelector(".welcome p").textContent = z.intro;
     const action = map.querySelector(".hero-button");
-    action.dataset.open = z.page;
-    action.lastChild.textContent = z.action;
-    for (let i = 0; i < 3; i++) {
-      markEls[i].dataset.open = z.nodes[i];
-      markEls[i].setAttribute(
-        "aria-label",
-        "Open " +
-          (selected === 0
-            ? ["Loops", "Variables", "current lesson"][i]
-            : selected === 1
-              ? ["Logic Practice", "Math Practice", "Code Practice"][i]
-              : "Codeforces Voice Arena"),
-      );
-    }
-    popup.dataset.open = z.nodes[2];
-    document.querySelector("#map-title").textContent = selected
-      ? z.lesson
-      : nextLesson().title;
+    action.dataset.open = courseComplete() ? "learn" : nextLesson().id;
+    action.lastChild.textContent = courseComplete()
+      ? "К пройденным урокам"
+      : "Продолжить · урок " + nextLesson().number;
+    markEls.forEach((el, j) => {
+      const lesson = block[2 - j];
+      const state = hasWin(lesson.id)
+        ? "Пройден"
+        : isUnlocked(lesson)
+          ? "Доступен"
+          : "Закрыт";
+      el.dataset.open = lesson.id;
+      el.dataset.state = state;
+      el.textContent = lesson.number;
+      el.title = "Урок " + lesson.number + " · " + lesson.title + " · " + state;
+      el.setAttribute("aria-label", el.title);
+    });
+    const chosen = block.find((l) => !hasWin(l.id)) || block[0];
+    bubbleSlot = 4 - block.indexOf(chosen);
+    popup.dataset.open = chosen.id;
+    document.querySelector("#map-title").textContent = chosen.title;
     document.querySelector("#map-sub").textContent =
-      selected === 1
-        ? "Quick practice"
-        : selected === 2
-          ? "3 problems"
-          : "Lesson " + (4 + mainLessons.indexOf(nextLesson())) + " of 6";
-    popup.querySelector("small").textContent =
-      selected === 0
-        ? "CURRENT LESSON"
-        : selected === 1
-          ? "TRAINING GROUNDS"
-          : "VOICE PRACTICE";
+      "Урок " + chosen.number + " из " + courseLessons.length;
+    popup.querySelector("small").textContent = hasWin(chosen.id)
+      ? "ПОВТОРЕНИЕ"
+      : isUnlocked(chosen)
+        ? "ТЕКУЩИЙ УРОК"
+        : "ВПЕРЕДИ";
   }
   function setGoal(value) {
-    goal = clamp(value, 0, 2);
+    goal = clamp(value, 0, lastView);
     selected = Math.round(goal);
-    if (history.state?.algoquestRegion !== selected) {
-      history.replaceState({ ...history.state, algoquestRegion: selected }, "");
+    if (history.state?.courseView !== selected) {
+      history.replaceState({ ...history.state, courseView: selected }, "");
     }
     stationText();
     needsDraw = true;
@@ -403,12 +419,12 @@ function createMap(mount) {
         roadLayer.moveTo(x, y);
         roadLayer.bezierCurveTo(x + (i % 2 ? 28 : -25), mid, xx, mid, xx, yy);
         roadLayer.strokeStyle = ["#bd8c88", "#526973", "#87c5db"][
-          parts[1].zone
+          realmOf(parts[1].zone)
         ];
         roadLayer.lineWidth = Math.max(5, height * 0.014);
         roadLayer.stroke();
         roadLayer.strokeStyle = ["#ffe1ae", "#efc98f", "#d5fcff"][
-          parts[1].zone
+          realmOf(parts[1].zone)
         ];
         roadLayer.lineWidth = Math.max(3, height * 0.009);
         roadLayer.stroke();
@@ -449,7 +465,11 @@ function createMap(mount) {
       blend = calm ? 1 : 1 - Math.exp(-dt * 8);
     progress += (goal - progress) * blend;
     if (Math.abs(goal - progress) < 0.0002) progress = goal;
-    atmosphere(progress);
+    atmosphere(
+      realmOf(Math.floor(progress)) +
+        (realmOf(Math.ceil(progress)) - realmOf(Math.floor(progress))) *
+          (progress % 1),
+    );
     look.x += (cursor.x - look.x) * blend;
     look.y += (cursor.y - look.y) * blend;
     const camX = progress * layout.span + (calm ? 0 : look.x * 0.105),
@@ -490,7 +510,7 @@ function createMap(mount) {
     });
     placeButton(
       popup,
-      active[4],
+      active[bubbleSlot],
       0.34,
       Math.min(width * 0.028, 45),
       -Math.max(28, height * 0.042),
@@ -567,7 +587,7 @@ function createMap(mount) {
         pointer.moved = true;
         hover = null;
         mount.classList.add("dragging");
-        goal = clamp(pointer.from - dx / (width * 0.65), 0, 2);
+        goal = clamp(pointer.from - dx / (width * 0.65), 0, lastView);
         if (reduced.matches) progress = goal;
         needsDraw = true;
         wake();
@@ -617,7 +637,7 @@ function createMap(mount) {
       const x = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (!x) return;
       const next = selected + Math.sign(x);
-      if (next < 0 || next > 2) return;
+      if (next < 0 || next > lastView) return;
       e.preventDefault();
       const now = performance.now();
       if (now - lastEvent > 180) wheelSum = 0;

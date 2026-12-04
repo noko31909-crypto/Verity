@@ -53,7 +53,7 @@
     const params = new URLSearchParams(location.search);
 
     // режим съёмки видео: lessons.html?render=5 — только сцена 720×1280
-    if (params.has('render')) {
+    if (params.has('render') && L.some(x => x.id === +params.get('render'))) {
       document.body.innerHTML = '<div class="lstage" id="stage"></div>';
       document.body.style.cssText = 'margin:0;background:#1f1046;width:720px;height:1280px;overflow:hidden';
       const stage = document.getElementById('stage');
@@ -104,13 +104,22 @@
         if (playing) raf = requestAnimationFrame(loop);
       }
       function setPlay() { playBtn.textContent = playing ? 'Пауза' : (t >= Lessons.DURATION ? 'Ещё раз' : 'Играть'); playBtn.setAttribute('aria-label', playBtn.textContent); }
-      function play() { if (t >= Lessons.DURATION) t = 0; playing = true; last = performance.now(); setPlay(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
+      function play() { cancelAnimationFrame(raf); if (t >= Lessons.DURATION) t = 0; playing = true; last = performance.now(); setPlay(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
       function pause() { playing = false; setPlay(); }
       function open(id) {
-        opener = document.activeElement;
-        cur = L.find(x => x.id === id); t = 0;
+        const lesson = L.find(x => x.id === id);
+        if (!lesson) return;
+        if (player.hidden) opener = document.activeElement;
+        cur = lesson; t = 0;
         title.textContent = `Урок ${cur.id} · ${cur.title}`;
-        practice.hidden = !cur.practice;
+        const native = document.documentElement.classList.contains('native');
+        practice.hidden = native && !cur.practice;
+        if (!native) {
+          practice.href = 'dist/learn/' + cur.slug + '/';
+          practice.textContent = 'Решить задание';
+        }
+        document.getElementById('prev').disabled = cur === L[0];
+        document.getElementById('next').disabled = cur === L[L.length - 1];
         document.getElementById('mp4').href = 'videos/lesson-' + String(cur.id).padStart(2, '0') + '.mp4';
         player.hidden = false; scale(); draw(); play();
         document.getElementById('close').focus();

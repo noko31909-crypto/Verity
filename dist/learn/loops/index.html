@@ -10,9 +10,9 @@
     <meta name="theme-color" content="#25153e" />
     <meta
       name="description"
-      content="Explore the Arcane Isles with Nox, learn algorithms, and talk through Codeforces problems."
+      content="Изучай математику и алгоритмы на островах Нокса, решай примеры и обсуждай задачи Codeforces."
     />
-    <title>Loops · AlgoQuest</title>
+    <title>Повторить N раз · AlgoQuest</title>
     <link rel="icon" href="assets/star.svg" />
 
     <link rel="preload" href="assets/nunito.ttf" as="font" crossorigin />
@@ -21,6 +21,7 @@
     <script src="icons.js" defer></script>
     <script src="voice.js" defer></script>
     <script src="routes.js" defer></script>
+    <script src="math-practice.js" defer></script>
     <script src="app.js" defer></script>
     <script src="world.js" defer></script>
   <link rel="stylesheet" href="sections.css"></head><body class="section-page" data-page="past-2"><div class="world section-world" id="world" data-biome="warm" data-mood="joy"><header class="top">
@@ -37,7 +38,7 @@
           ><span class="player-body"
             ><strong data-name>Zhantore</strong
             ><span class="level-row"
-              ><b id="level">Level 12</b
+              ><b id="level">Level 1</b
               ><span class="meter xp"><i id="xp-bar"></i></span
               ><small id="xp"></small></span
           ></span>
@@ -45,9 +46,9 @@
         <div class="resources">
           <button class="resource" data-open="streak" aria-label="Your streak">
             <span class="flame" data-art="fire"></span
-            ><b id="streak-top">17</b></button
+            ><b id="streak-top">0</b></button
           ><button class="resource" data-open="gems" aria-label="Your gems">
-            <span data-art="gem"></span><b id="gem-top">260</b></button
+            <span data-art="gem"></span><b id="gem-top">0</b></button
           ><button
             class="bell"
             data-open="notifications"
@@ -70,7 +71,10 @@
           <a class="nav-item" href="map.html">
             <i data-icon="home"></i>Home</a
           ><a aria-current="page" class="selected nav-item" href="learn/"> <i data-icon="book"></i>Learn</a
-          ><a class="nav-item" href="practice/">
+          ><a class="nav-item" href="mathematics/"
+            ><i data-icon="sigma"></i>Математика</a
+          >
+          <a class="nav-item" href="practice/">
             <i data-icon="code"></i>Practice</a
           ><a class="nav-item" href="quests/"> <i data-icon="flag"></i>Quests</a
           ><a class="nav-item" href="leaderboard/">
@@ -94,7 +98,7 @@
       >
         <i data-icon="edge"></i>
       </button>
-      <main class="section-main" id="main-content"><nav class="section-crumbs" aria-label="Breadcrumb"><a href="map.html">World map</a><span>/</span><a href="learn/">Learn</a><span>/</span><span aria-current="page">Loops</span></nav><header class="section-hero" data-relic="book"><div class="hero-copy"><div class="realm-name"><span aria-hidden="true">✦</span> The Arcane Isles</div><h1>Loops</h1><div id="hero-progress"></div></div><div class="station-figure hero-figure" data-relic="book" data-mood="joy" aria-hidden="true"><img class="relic-poster" alt="" src="assets/relics/book.webp"><div class="station-canvas"></div></div></header><div id="page-content" class="section-content"></div></main></div><dialog id="panel">
+      <main class="section-main" id="main-content"><nav class="section-crumbs" aria-label="Breadcrumb"><a href="map.html">World map</a><span>/</span><a href="learn/">Learn</a><span>/</span><span aria-current="page">Повторить N раз</span></nav><header class="section-hero" data-relic="book"><div class="hero-copy"><div class="realm-name"><span aria-hidden="true">✦</span> Урок 8 из 18 · Циклы</div><h1>Повторить N раз</h1><div id="hero-progress"></div></div><div class="station-figure hero-figure" data-relic="book" data-mood="joy" aria-hidden="true"><img class="relic-poster" alt="" src="assets/relics/book.webp"><div class="station-canvas"></div></div></header><div id="page-content" class="section-content"></div></main></div><dialog id="panel">
       <div class="dialog-shell">
         <div class="station-figure" data-relic="book" aria-hidden="true">
           <span class="station-orbit"></span
