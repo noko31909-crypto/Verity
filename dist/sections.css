@@ -728,3 +728,16 @@
 .tutor-discussion{margin-top:1.5rem}
 .tutor-discussion textarea{display:block;width:100%;margin:8px 0;padding:.6rem;font:inherit;border-radius:8px}
 .tutor-discussion .transcript:empty{display:none}
+
+#profile-form {display:grid;gap:.75rem;margin-block:1.5rem}
+#profile-form :is(input:not([type=radio]), textarea) {width:100%;max-width:38rem;box-sizing:border-box}
+.avatar-picker {padding:0;border:0;margin:.5rem 0;min-width:0}
+.avatar-picker legend {font-weight:800;margin-bottom:.5rem}
+.avatar-picker > div {display:flex;flex-wrap:wrap;gap:.5rem}
+.avatar-picker label {position:relative;margin:0;cursor:pointer}
+.avatar-picker input {position:absolute;width:1px;height:1px;opacity:0}
+.avatar-picker span {display:grid;justify-items:center;gap:.2rem;min-width:4.6rem;padding:.4rem;border-radius:1rem;border:2px solid transparent;background:#503c62;color:white}
+.avatar-picker img {width:3.25rem;height:3.25rem;object-fit:contain}
+.avatar-picker :checked + span {border-color:#ffc067;background:#694a64}
+.avatar-picker :focus-visible + span {outline:3px solid white;outline-offset:2px}
+[data-page=profile] :is(.section-hero h1,#hero-progress) {overflow-wrap:anywhere}

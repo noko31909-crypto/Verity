@@ -1,7 +1,8 @@
 // One immutable observation per submission, shared by the math, course and code views.
 const Learning = (() => {
-  const prefix = "noxel-attempt:";
+  const prefix = () => NoxelStorage.key("noxel-attempt:");
   const memory = new Map();
+  window.addEventListener("noxel-learner", () => memory.clear());
   let lastTime = 0;
   function entries() {
     const all = new Map(memory);
@@ -9,7 +10,7 @@ const Learning = (() => {
     try { size = localStorage.length; } catch {}
     for (let i = 0; i < size; i++) {
       const key = localStorage.key(i);
-      if (!key?.startsWith(prefix)) continue;
+      if (!key?.startsWith(prefix())) continue;
       try {
         const item = JSON.parse(localStorage.getItem(key));
         if (item?.event_id) all.set(item.event_id, item);
@@ -21,7 +22,7 @@ const Learning = (() => {
     lastTime = Math.max(Date.now(), lastTime + 1);
     const event = {event_id: crypto.randomUUID(), at: new Date(lastTime).toISOString(), domain, skill,
       item: String(item).slice(0,240), correct, guess, cause};
-    try { localStorage.setItem(prefix + event.event_id, JSON.stringify(event)); }
+    try { localStorage.setItem(prefix() + event.event_id, JSON.stringify(event)); }
     catch { memory.set(event.event_id, event); }
     window.dispatchEvent(new Event("noxel-attempt"));
   }

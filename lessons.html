@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script src="js/i18n-dict.js"></script>
+  <script src="js/learner-storage.js"></script>
+    <script src="js/i18n-dict.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/perf.js"></script>
   <title>Уроки Noxel</title>
@@ -79,12 +80,12 @@
       // просмотренные уроки: урок считается просмотренным, когда досмотрен до 80%
       const KEY = 'algoquest-lessons';
       let watched = [];
-      try { watched = (JSON.parse(localStorage.getItem(KEY)) || []).filter(id => L.some(x => x.id === id)); } catch (e) { watched = []; }
+      try { watched = (JSON.parse(localStorage.getItem(NoxelStorage.key(KEY))) || []).filter(id => L.some(x => x.id === id)); } catch (e) { watched = []; }
       let filter = 'all';
       const markWatched = id => {
         if (watched.includes(id)) return;
         watched.push(id);
-        try { localStorage.setItem(KEY, JSON.stringify(watched)); } catch (e) { /* приватный режим */ }
+        try { localStorage.setItem(NoxelStorage.key(KEY), JSON.stringify(watched)); } catch (e) { /* приватный режим */ }
         renderList(); renderProgress();
       };
       function renderProgress() {

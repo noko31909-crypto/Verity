@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script src="js/i18n-dict.js"></script>
+  <script src="js/learner-storage.js"></script>
+    <script src="js/i18n-dict.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/perf.js"></script>
   <title>Отчёт для учителя · Noxel</title>
@@ -123,7 +124,7 @@
   const savedIds = { variables: 'past-1', loops: 'past-2', 'binary-search': 'search' };
   const courseIds = LESSONS.map(l => savedIds[l.slug] || l.slug);
   const $ = id => document.getElementById(id);
-  const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const read = k => { try { return JSON.parse(localStorage.getItem(NoxelStorage.key(k))); } catch (e) { return null; } };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   function own() {

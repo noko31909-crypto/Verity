@@ -50,10 +50,10 @@ jobs:
           supabase link --project-ref "$PROJECT_REF"
           supabase db push --remote --yes
           supabase functions deploy noxel-tutor --project-ref "$PROJECT_REF" --yes
-      - name: Enable anonymous and email learner accounts
+      - name: Configure email learner accounts
         run: |
           curl --silent --show-error --fail --output /dev/null --request PATCH \
             --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             --header 'Content-Type: application/json' \
-            --data '{"external_anonymous_users_enabled":true,"external_email_enabled":true,"site_url":"https://noko31909-crypto.github.io/Verity/","uri_allow_list":"https://noko31909-crypto.github.io/Verity/**"}' \
+            --data '{"external_anonymous_users_enabled":false,"external_email_enabled":true,"site_url":"https://noko31909-crypto.github.io/Verity/","uri_allow_list":"https://noko31909-crypto.github.io/Verity/**,https://algoquest-with-nox.higgsfield-i-1075.chatgpt.site/profile/"}' \
             "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth"

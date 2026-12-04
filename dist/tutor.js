@@ -27,7 +27,7 @@ function mountTutor(container, domain, problem, hint) {
       messages.push(prompt,{role:"assistant",content:reply});
       say("Ты",idea);say("Нокс · OpenAI",reply);field.value="";
     }catch(err){
-      if(form.isConnected)say(err.message==="quota"?"Дневной лимит ИИ исчерпан":"ИИ недоступен","Локальная подсказка: "+hint);
+      if(form.isConnected)say(err.message==="login_required"?"Войди и отправь вопрос ещё раз":err.message==="quota"?"Дневной лимит ИИ исчерпан":"ИИ недоступен","Локальная подсказка: "+hint);
     }finally{button.disabled=false;}
   };
 }

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node src/configure-cloud.mjs && esbuild src/map.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=dist/world.js && esbuild src/cloud.js --bundle --minify --format=iife --target=es2020 --outfile=dist/cloud.js && node src/build-pages.mjs && node src/landing-to-dist.mjs",
-    "test": "node dist/trainer/tests/run.js && node tests/course.cjs && node --test tests/tutor.test.mjs",
+    "test": "node dist/trainer/tests/run.js && node tests/course.cjs && node --test tests/tutor.test.mjs && node tests/profile.cjs",
     "landing": "node src/landing-to-dist.mjs"
   },
   "dependencies": {

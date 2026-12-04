@@ -6,7 +6,7 @@ const dayKey = (d = new Date()) =>
   ].join("-");
 const currentPage = document.body.dataset.page;
 const defaultPlayer = {
-  name: "Zhantore",
+  name: "Noxel",
   baseDate: dayKey(),
   streak: 0,
   progressVersion: 2,
@@ -19,7 +19,7 @@ const defaultPlayer = {
 };
 function readPlayer(previous = defaultPlayer) {
   try {
-    const old = JSON.parse(localStorage.getItem("algoquest-player-v1") || "{}");
+    const old = JSON.parse(localStorage.getItem(NoxelStorage.key("algoquest-player-v1")) || "{}");
     const state = { ...defaultPlayer, ...old };
     if (old.progressVersion !== 2) {
       const dates = [
@@ -50,10 +50,16 @@ function readPlayer(previous = defaultPlayer) {
     return previous;
   }
 }
+const avatars = {
+  happy: "Радость", thinking: "Раздумье", excited: "Восторг",
+  playful: "Игра", celebrating: "Победа", confused: "Удивление"
+};
+const avatarOf = value => Object.hasOwn(avatars, value) ? value : "happy";
+const avatarPath = value => "assets/nox-" + avatarOf(value) + ".webp";
 let player = readPlayer();
 function save() {
   try {
-    localStorage.setItem("algoquest-player-v1", JSON.stringify(player));
+    localStorage.setItem(NoxelStorage.key("algoquest-player-v1"), JSON.stringify(player));
   } catch {}
 }
 function dayDiff(a, b) {
@@ -162,6 +168,8 @@ function updateHome() {
   document
     .querySelectorAll("[data-name]")
     .forEach((el) => (el.textContent = player.name));
+  const portrait = document.querySelector(".player .avatar img");
+  if (portrait) portrait.setAttribute("src", avatarPath(player.avatar));
   const xp = totalXp();
   $("#level").textContent = "Level " + (1 + Math.floor(xp / 5000));
   $("#xp").textContent = (xp % 5000).toLocaleString("en-US") + " / 5,000 XP";
@@ -227,7 +235,10 @@ function updatePageProgress() {
       gemBalance() +
       " gems</span>";
   } else if (currentPage === "profile") {
+    $(".section-hero h1").setAttribute("translate","no");
+    host.setAttribute("translate","no");
     $(".section-hero h1").textContent = player.name;
+    host.textContent = player.bio || "";
   }
 }
 const modalHeading = (cap, title, intro = "") =>
@@ -513,9 +524,14 @@ function renderView(key, content) {
       gemBalance() +
       "</b><small>Gems</small></div><div><b>" +
       totalLessons() +
-      ' / 18</b><small>Lessons</small></div></div><form id="profile-form"><label for="profile-name">Adventurer name</label><input id="profile-name" required maxlength="26" value="' +
-      asText(player.name) +
-      '"><div class="action-row"><button class="primary">Save profile</button><span id="profile-save-status" role="status"></span></div></form><div class="action-row"><a class="primary" href="report.html">Отчёт для учителя</a></div>';
+      ' / 18</b><small>Lessons</small></div></div><div data-onboarding-card></div>' +
+      '<form id="profile-form"><h2>Мой профиль</h2><label for="profile-name">Имя в игре</label>' +
+      '<input id="profile-name" autocomplete="nickname" required maxlength="26"><fieldset class="avatar-picker"><legend>Аватар Нокса</legend><div>' +
+      Object.entries(avatars).map(([id,label]) => '<label><input type="radio" name="avatar" value="' + id + '"' +
+        (id === avatarOf(player.avatar) ? ' checked' : '') + '><span><img src="' + avatarPath(id) + '" alt=""><small>' + label + '</small></span></label>').join("") +
+      '</div></fieldset><label for="profile-bio">О себе</label><textarea id="profile-bio" rows="2" maxlength="140"></textarea>' +
+      '<div class="action-row"><button class="primary">Сохранить профиль</button><span id="profile-save-status" role="status"></span></div></form>' +
+      '<p id="cloud-status" role="status"></p><div class="action-row"><a class="primary" href="report.html">Отчёт для учителя</a></div>';
   } else if (key === "streak") {
     view =
       h("ADVENTURE ACTIVITY", "Daily Streak") +
@@ -575,36 +591,53 @@ function renderView(key, content) {
     view = h("YOUR FAMILIAR", "Meet Nox", greeting) + btn(page, action);
   }
   content.innerHTML = view;
-  if(key==="profile" && window.NoxelCloud){const status=document.createElement("p");status.id="cloud-status";status.setAttribute("role","status");status.textContent=NoxelCloud.status;content.append(status);
-    if (NoxelCloud.captchaEnabled) {
-      const login=document.createElement("button");
-      login.className="soft"; login.textContent="Войти в облако";
-      login.onclick=async()=>{login.disabled=true;try{await NoxelCloud.connect();}finally{login.disabled=false;}};
-      content.append(login);
-    }
+  if (key === "profile") {
+    const card = content.querySelector("[data-onboarding-card]");
+    window.NoxelOnboarding?.card(card);
+    content.querySelector("#cloud-status").textContent = window.NoxelCloud?.status || "";
   }
-  if(key==="profile"){const card=document.createElement("div");card.setAttribute("data-onboarding-card","");content.append(card);if(window.NoxelOnboarding)NoxelOnboarding.card(card);}
   if (!view) {
     panel.close();
     return;
   }
   const form = $("#profile-form");
-  if (form)
-    form.onsubmit = (e) => {
+  if (form) {
+    form.elements["profile-name"].value = player.name;
+    form.elements["profile-bio"].value = player.bio || "";
+    form.onsubmit = async e => {
       e.preventDefault();
-      const name = $("#profile-name").value.trim();
+      const nameField = form.elements["profile-name"];
+      const name = nameField.value.trim();
       if (!name) {
-        $("#profile-name").setCustomValidity("Enter a name");
-        $("#profile-name").reportValidity();
-        $("#profile-name").oninput = (e) => e.target.setCustomValidity("");
+        nameField.setCustomValidity("Введи имя");
+        nameField.reportValidity();
+        nameField.oninput = () => nameField.setCustomValidity("");
         return;
       }
-      player = readPlayer(player);
-      player.name = name;
-      save();
-      updateHome();
-      $("#profile-save-status").textContent = "Profile saved.";
+      const avatar = avatarOf(form.elements.avatar.value);
+      const bio = form.elements["profile-bio"].value.trim();
+      const status = form.querySelector("#profile-save-status");
+      const submit = form.querySelector("button");
+      if (submit.disabled) return;
+      const owner = NoxelStorage.owner();
+      const account = window.NoxelOnboarding?.account();
+      submit.disabled = true;
+      try {
+        if (account?.id) {
+          const {error} = await NoxelAuth.updateUser({data:{name,noxel_avatar:avatar,noxel_bio:bio}});
+          if (error) throw error;
+        }
+        if (owner !== NoxelStorage.owner()) return;
+        player = {...readPlayer(), name, avatar, bio};
+        save();
+        updateHome();
+        window.NoxelOnboarding?.changed();
+        status.textContent = account?.id ? "Профиль сохранён в аккаунте." : "Профиль сохранён на устройстве.";
+      } catch {
+        status.textContent = "Не удалось сохранить профиль. Попробуй ещё раз.";
+      } finally { submit.disabled = false; }
     };
+  }
 }
 function showLesson(l, content) {
   let selected = -1,
@@ -748,12 +781,36 @@ window.addEventListener("pagehide", stopVoice);
 window.addEventListener("pageshow", (event) => {
   player = readPlayer(player);
   try {
-    if (localStorage.getItem("algoquest-trainer-cleared") === "1")
+    if (localStorage.getItem(NoxelStorage.key("algoquest-trainer-cleared")) === "1")
       recordWin("trainer", 75);
   } catch {}
   updateHome();
   if (event.persisted && currentPage && currentPage !== "voice")
     renderView(currentPage, pageContent);
+});
+window.addEventListener("noxel-learner", () => {
+  player = readPlayer();
+  if (currentPage) renderView(currentPage, pageContent);
+  updateHome();
+});
+window.addEventListener("noxel-auth-updated", () => {
+  const account = window.NoxelOnboarding?.account();
+  if (!account?.id || account.id !== NoxelStorage.owner()) return;
+  const meta = account.meta;
+  player = readPlayer();
+  const name = typeof meta.name === "string" && meta.name.trim() ? meta.name.trim().slice(0,26) : player.name;
+  const avatar = avatarOf(meta.noxel_avatar ?? player.avatar);
+  const bio = typeof meta.noxel_bio === "string" ? meta.noxel_bio.slice(0,140) : player.bio || "";
+  if (player.name === name && player.avatar === avatar && player.bio === bio) return;
+  player = {...player,name,avatar,bio};
+  save();
+  updateHome();
+  const form = $("#profile-form");
+  if (form && !form.contains(document.activeElement)) {
+    form.elements["profile-name"].value = name;
+    form.elements["profile-bio"].value = bio;
+    form.elements.avatar.value = avatar;
+  }
 });
 refreshDay();
 if (currentPage) renderView(currentPage, pageContent);
