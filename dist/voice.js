@@ -103,7 +103,7 @@ function runVoice() {
   const history = (v.threads[p.id] ??= []),
     testIndex = v.cases[p.id] ?? 0;
   const examples = p.cases.map(([given,expected]) => given + " → " + expected).join("\n");
-  const topic = {domain:"codeforces",problem:p.title + "\n" + p[v.lang] + "\n" +
+  const topic = {domain:"codeforces",id:p.id,problem:p.title + "\n" + p[v.lang] + "\n" +
     t("Verified test cases (input → output):", "Проверенные примеры (ввод → вывод):") + "\n" + examples +
     "\n" + t("Reasoning notes: ", "Разбор для наставника: ") + p.solution[ru ? 1 : 0]};
   const edit = document.querySelector("#page-content");

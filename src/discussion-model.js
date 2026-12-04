@@ -75,5 +75,5 @@ export function offerLocalModel(host,lang,onReady) {
   return true;
 }
 export function discussWithQwen(topic,messages,lang) {
-  return runtime.generate(instructions(lang),topic.problem,messages);
+  return runtime.generate(instructions(lang),topic,messages,lang);
 }
