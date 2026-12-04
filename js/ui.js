@@ -138,7 +138,7 @@
         if (locked && o === task.answer) { cls += ' correct'; mark = icon('check', 20); }
         else if (locked && o === selected) { cls += ' wrong'; mark = icon('cross', 20); }
         return h('button', {
-          class: cls, translate: 'no', role: 'radio', 'aria-checked': String(o === selected),
+          class: cls, role: 'radio', 'aria-checked': String(o === selected),
           disabled: locked, onclick: () => onPick(o)
         }, h('span', { class: 'num' }, i + 1), o, mark && h('span', { class: 'mark' }, mark));
       }));
@@ -219,7 +219,7 @@
         h('span', { class: 'counter' }, 'Вопрос ' + (g.idx + 1) + ' из ' + g.queue.length)),
       path(g.queue.length, results, g.idx, locked),
       locked ? feedbackBubble(card, g.selected, g.lastCorrect, misconception) : noxSays('thinking', tip),
-      h('p', { class: 'q', translate: 'no' }, card.q),
+      h('p', { class: 'q' }, card.q),
       optionList(card, g.selected, locked, o => { app.game = Quiz.select(app.game, o); render(); }),
       locked && app.trace && app.trace.key === card && traceBlock(card),
       h('div', { class: 'actions' },
@@ -302,7 +302,7 @@
       path(PRACTICE_SIZE, p.results, p.idx, locked),
       locked ? feedbackBubble(t, p.selected, p.lastCorrect, t.misconceptions[p.selected])
         : noxSays('playful', h('b', null, p.reason), h('p', null, 'Я подобрал эту задачу специально для тебя!')),
-      h('p', { class: 'q', translate: 'no' }, t.q),
+      h('p', { class: 'q' }, t.q),
       optionList(t, p.selected, locked, o => { if (!locked) { p.selected = o; render(); } }),
       locked && app.trace && app.trace.key === t && traceBlock(t),
       h('div', { class: 'actions' },

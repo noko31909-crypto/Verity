@@ -125,9 +125,19 @@ const challenges = [
 const lessons = [...courseLessons, ...challenges];
 const totalLessons = () => courseLessons.filter((l) => hasWin(l.id)).length;
 const courseComplete = () => totalLessons() === courseLessons.length;
+// Мини-тест уровня (js/onboarding.js) открывает курс до рекомендованного урока включительно.
+function placementStart() {
+  try {
+    const p = JSON.parse(localStorage.getItem("noxel-placement") || "null");
+    return Math.max(1, Math.min(courseLessons.length, Number(p && p.start) || 1));
+  } catch {
+    return 1;
+  }
+}
 function isUnlocked(l) {
   return (
     hasWin(l.id) ||
+    l.number <= placementStart() ||
     courseLessons.slice(0, l.number - 1).every((x) => hasWin(x.id))
   );
 }
@@ -135,7 +145,9 @@ function hasWin(id) {
   return Object.hasOwn(player.wins, id);
 }
 const nextLesson = () =>
-  courseLessons.find((x) => !hasWin(x.id)) || courseLessons[0];
+  courseLessons.find((x) => !hasWin(x.id) && x.number >= placementStart()) ||
+  courseLessons.find((x) => !hasWin(x.id)) ||
+  courseLessons[0];
 function totalXp() {
   return Object.values(player.wins).reduce((sum, x) => sum + x.xp, 0);
 }
