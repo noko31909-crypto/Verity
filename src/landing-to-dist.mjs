@@ -26,7 +26,7 @@ for (const f of ["js/lessons.js", "js/native.js", "js/perf.js"]) await cp(at(roo
 
 await mkdir(at(dist, "assets/fonts/"), { recursive: true });
 for (const f of [
-  "assets/fonts/Nunito.woff", "assets/castle.webp", "assets/nox-hero.webp", "assets/og.png", "assets/apple-touch-icon.png",
+  "assets/fonts/Nunito.woff", "assets/fonts/PressStart2P.woff", "assets/fonts/JetBrainsMono.woff", "assets/castle.webp", "assets/nox-hero.webp", "assets/og.png", "assets/apple-touch-icon.png",
   "assets/nox-happy.webp", "assets/nox-thinking.webp", "assets/nox-confused.webp", "assets/nox-sad.webp",
   "assets/nox-excited.webp", "assets/nox-playful.webp", "assets/nox-celebrating.webp"
 ]) await cp(at(root, f), at(dist, f));

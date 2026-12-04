@@ -343,7 +343,7 @@ function renderView(key, content) {
   if (key === "learn" || key === "mathematics") {
     const catalog =
       key === "mathematics"
-        ? courseLessons.filter((l) => l.section === "Математика")
+        ? courseLessons.filter((l) => l.math)
         : courseLessons;
     view =
       '<section class="lesson-path"><h2>Маршрут уроков</h2><ol>' +
@@ -611,7 +611,9 @@ function showLesson(l, content) {
   }
   content.innerHTML =
     (course
-      ? ""
+      ? l.code
+        ? '<pre class="lesson-code">' + asText(l.code) + "</pre>"
+        : ""
       : '<p class="lesson-intro">' +
         l.concept +
         '</p><pre class="lesson-code">' +

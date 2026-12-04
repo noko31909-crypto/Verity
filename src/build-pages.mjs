@@ -23,6 +23,8 @@ const curriculum = lessonSource.LESSONS.map((l) => {
     right,
     why: l.rule,
     steps: l.steps.map((step) => step.say),
+    code: l.code.join("\n"),
+    math: Boolean(l.math),
   };
 });
 const sections = {
@@ -37,7 +39,7 @@ const sections = {
   learn: {
     name: "Learn",
     title: "Математика и алгоритмы",
-    subtitle: "18 уроков по порядку: от порядка действий до бинарного поиска.",
+    subtitle: "18 уроков на Python по порядку: от деления с остатком до бинарного поиска.",
     realm: "The Arcane Isles",
     relic: "book",
     biome: "warm",

@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <script src="js/perf.js"></script>
   <title>Уроки AlgoQuest</title>
-  <meta name="description" content="18 уроков по 30 секунд: от порядка действий до бинарного поиска. Вопрос, частая ошибка, разбор по шагам и правило.">
+  <meta name="description" content="18 уроков на Python по 30 секунд: от деления с остатком до бинарного поиска. Код, частая ошибка, запуск по строкам и правило.">
   <meta name="theme-color" content="#2c1860">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Уроки AlgoQuest за 30 секунд">
-  <meta property="og:description" content="18 уроков по 30 секунд: от порядка действий до бинарного поиска. Вопрос, частая ошибка, разбор по шагам и правило.">
+  <meta property="og:description" content="18 уроков на Python по 30 секунд: от деления с остатком до бинарного поиска. Код, частая ошибка, запуск по строкам и правило.">
   <meta property="og:image" content="https://noko31909-crypto.github.io/Verity/assets/og.png">
   <meta property="og:url" content="https://noko31909-crypto.github.io/Verity/lessons.html">
   <meta name="twitter:card" content="summary_large_image">
@@ -26,7 +26,7 @@
 
   <main class="in">
     <h1>Уроки за 30 секунд</h1>
-    <p class="lead">18 тем от порядка действий до бинарного поиска. В каждом уроке Нокс задаёт вопрос, показывает частую ошибку, разбирает решение по шагам и даёт правило.</p>
+    <p class="lead">18 тем на Python: от деления с остатком до бинарного поиска. В каждом уроке Нокс показывает код и спрашивает, что он выведет, разбирает частую ошибку, запускает программу по строкам и даёт правило.</p>
     <div id="list"></div>
     <p class="foot-note">Темы 3, 5, 8 и 9 можно сразу закрепить в тренажёре. Клавиши в плеере: пробел — пауза, ← → — соседний урок.</p>
   </main>
@@ -73,7 +73,7 @@
           const no = document.createElement('span'); no.className = 'no'; no.textContent = x.id;
           const txt = document.createElement('span');
           const t1 = document.createElement('b'); t1.textContent = x.title;
-          const t2 = document.createElement('small'); t2.textContent = x.q;
+          const t2 = document.createElement('small'); t2.className = 'code'; t2.textContent = x.code.map(c => c.trim()).reduce((a, c) => a ? a + (a.endsWith(':') ? ' ' : '; ') + c : c, '');
           txt.append(t1, t2);
           if (x.practice) { const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = 'есть в тренажёре'; txt.append(tg); }
           b.append(no, txt);
