@@ -79,7 +79,8 @@ await writeFile(
     ) +
     ";\n",
 );
-const home = await readFile(new URL("index.html", dist), "utf8");
+// 3D-главная живёт в map.html, index.html занят лендингом (src/landing-to-dist.mjs)
+const home = await readFile(new URL("map.html", dist), "utf8");
 const head = home.slice(0, home.indexOf("</head>"));
 const nav = home.slice(
   home.indexOf('<header class="top">'),
@@ -135,7 +136,7 @@ for (const [id, { parent, title, path }] of Object.entries(pages)) {
     { warm: "joy", night: "thoughtful", ice: "excited" }[section.biome] +
     '">' +
     navHtml +
-    '<main class="section-main" id="main-content"><nav class="section-crumbs" aria-label="Breadcrumb"><a href="./">World map</a><span>/</span>' +
+    '<main class="section-main" id="main-content"><nav class="section-crumbs" aria-label="Breadcrumb"><a href="map.html">World map</a><span>/</span>' +
     crumb +
     "</nav>" +
     '<header class="section-hero" data-relic="' +

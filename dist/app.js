@@ -322,7 +322,7 @@ function openPage(key) {
   closeMenu();
   stopVoice();
   if (key === "home") {
-    if (currentPage) location.assign(new URL("./", document.baseURI).href);
+    if (currentPage) location.assign(new URL("map.html", document.baseURI).href);
     else if (panel.open) panel.close();
     return;
   }

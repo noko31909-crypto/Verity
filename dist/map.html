@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#25153e" />
+    <meta
+      name="description"
+      content="Explore the Arcane Isles with Nox, learn algorithms, and talk through Codeforces problems."
+    />
+    <title>AlgoQuest · The Arcane Isles</title>
+    <link rel="icon" href="assets/star.svg" />
+    <link rel="preload" href="assets/arcane-sky.webp" as="image" />
+    <link rel="preload" href="assets/nunito.ttf" as="font" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="adventure.css" />
+    <script src="icons.js" defer></script>
+    <script src="voice.js" defer></script>
+    <script src="routes.js" defer></script>
+    <script src="app.js" defer></script>
+    <script src="world.js" defer></script>
+  </head>
+  <body>
+    <div class="world" id="world">
+      <div class="landscape" aria-hidden="true">
+        <div class="region-sky night-sky"></div>
+        <div class="region-sky ice-sky"></div>
+      </div>
+      <div id="map-scene" aria-label="Interactive island map">
+        <div class="map-loading" aria-hidden="true">
+          <img
+            class="loading-nox"
+            src="assets/map-pieces/familiar.webp"
+            alt=""
+          /><img
+            class="loading-palace"
+            src="assets/map-pieces/palace.webp"
+            alt=""
+          /><img class="loading-pad" src="assets/map-pieces/code.webp" alt="" />
+        </div>
+      </div>
+      <header class="top">
+        <button class="brand" data-open="home" aria-label="AlgoQuest home">
+          <img src="assets/star.svg" alt="" />AlgoQuest
+        </button>
+        <button
+          class="player"
+          data-open="profile"
+          aria-label="View your profile"
+        >
+          <span class="avatar"
+            ><img src="trainer/assets/nox-happy.png" alt="" /></span
+          ><span class="player-body"
+            ><strong data-name>Zhantore</strong
+            ><span class="level-row"
+              ><b id="level">Level 12</b
+              ><span class="meter xp"><i id="xp-bar"></i></span
+              ><small id="xp"></small></span
+          ></span>
+        </button>
+        <div class="resources">
+          <button class="resource" data-open="streak" aria-label="Your streak">
+            <span class="flame" data-art="fire"></span
+            ><b id="streak-top">17</b></button
+          ><button class="resource" data-open="gems" aria-label="Your gems">
+            <span data-art="gem"></span><b id="gem-top">260</b></button
+          ><button
+            class="bell"
+            data-open="notifications"
+            aria-label="Notifications"
+          >
+            <i data-icon="bell"></i><span id="unread"></span></button
+          ><button
+            class="nav-toggle"
+            data-menu
+            aria-controls="main-navigation"
+            aria-label="Open navigation"
+            aria-expanded="false"
+          >
+            <i data-icon="menu"></i>
+          </button>
+        </div>
+      </header>
+      <aside id="main-navigation" class="sidebar" aria-label="Main navigation">
+        <nav>
+          <a class="nav-item selected" href="map.html" aria-current="page">
+            <i data-icon="home"></i>Home</a
+          ><a class="nav-item" href="learn/"> <i data-icon="book"></i>Learn</a
+          ><a class="nav-item" href="practice/">
+            <i data-icon="code"></i>Practice</a
+          ><a class="nav-item" href="quests/"> <i data-icon="flag"></i>Quests</a
+          ><a class="nav-item" href="leaderboard/">
+            <i data-icon="trophy"></i>Leaderboard</a
+          ><a class="nav-item" href="profile/">
+            <i data-icon="user"></i>Profile
+          </a>
+          <div class="nav-line"></div>
+          <a class="nav-item arena-nav" href="voice/">
+            <i data-icon="mic"></i>Voice Arena
+          </a>
+        </nav>
+      </aside>
+      <button
+        type="button"
+        class="edge-toggle nav-edge"
+        aria-controls="main-navigation"
+        aria-expanded="true"
+        aria-label="Collapse navigation"
+        title="Collapse navigation"
+      >
+        <i data-icon="edge"></i>
+      </button>
+      <main class="map" aria-label="Your learning map">
+        <div class="welcome">
+          <div class="chapter">
+            <span>✦</span> CHAPTER 01 <b>·</b> THE ARCANE ISLES
+          </div>
+          <h1>Welcome back!</h1>
+          <p>Continue your quest and<br />master algorithms.</p>
+          <button class="primary hero-button" data-open="lesson">
+            <i data-icon="play"></i>Continue Learning
+          </button>
+        </div>
+        <button
+          class="map-mark past-mark first-mark"
+          data-open="past-1"
+          aria-label="Review variables"
+        >
+          <i data-icon="check"></i></button
+        ><button
+          class="map-mark past-mark second-mark"
+          data-open="past-2"
+          aria-label="Review loops"
+        >
+          <i data-icon="check"></i>
+        </button>
+        <button
+          class="map-mark current-mark"
+          data-open="lesson"
+          aria-label="Open current lesson"
+        >
+          <i data-icon="code"></i>
+        </button>
+        <button class="lesson-bubble" data-open="lesson">
+          <span
+            ><small>CURRENT LESSON</small><strong id="map-title">Arrays</strong
+            ><em id="map-sub">Lesson 4 of 6</em></span
+          ><b><i data-icon="play"></i></b>
+        </button>
+        <button class="nox-label" data-open="nox">
+          <span class="spark-symbol">✦</span
+          ><span><strong>Nox</strong><small>Your familiar</small></span
+          ><i data-icon="chat"></i>
+        </button>
+      </main>
+      <div
+        class="route-control"
+        title="Scroll, drag or use the arrow keys to explore"
+        role="group"
+        aria-label="Explore the world map"
+      >
+        <span class="map-emblem" aria-hidden="true">✧</span
+        ><span class="route-text"
+          ><small>WORLD MAP <span class="route-count">01 / 03</span></small
+          ><strong class="route-place">The Arcane Isles</strong></span
+        >
+        <div class="route-steps">
+          <button data-step="-1" aria-label="Previous map region" disabled>
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="m12 5-5 5 5 5" />
+            </svg></button
+          ><button data-step="1" aria-label="Next map region">
+            <svg viewBox="0 0 20 20" fill="none"><path d="m8 5 5 5-5 5" /></svg>
+          </button>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="edge-toggle stats-edge"
+        aria-controls="adventure-stats"
+        aria-expanded="true"
+        aria-label="Collapse adventure stats"
+        title="Collapse adventure stats"
+      >
+        <i data-icon="edge"></i><span>Adventure stats</span>
+      </button>
+      <aside
+        id="adventure-stats"
+        class="stats"
+        aria-label="Your adventure stats"
+      >
+        <section class="card streak">
+          <div class="card-heading">
+            <i class="amber" data-icon="flame"></i>
+            <h2>Daily Streak</h2>
+          </div>
+          <div class="streak-value">
+            <strong id="streak-big">17</strong> days
+          </div>
+          <span class="big-flame" data-art="fire"></span>
+          <div class="week" id="week"></div>
+        </section>
+        <section class="card daily">
+          <div class="card-heading">
+            <i class="peach" data-icon="target"></i>
+            <h2>Daily Goal</h2>
+          </div>
+          <div class="goal-line">
+            <span>Lessons completed</span><b id="daily-count">2 / 3</b>
+          </div>
+          <div class="meter"><i id="daily-fill"></i></div>
+        </section>
+        <section class="card progress">
+          <div class="card-heading">
+            <i class="lilac" data-icon="chart"></i>
+            <h2>Your Progress</h2>
+          </div>
+          <div class="progress-row">
+            <div class="ring"><b id="pct">67%</b></div>
+            <div>
+              <strong>Algorithms<br />Fundamentals</strong
+              ><small id="completed">12 / 18 lessons</small>
+            </div>
+          </div>
+        </section>
+        <section class="card quick">
+          <div class="card-heading">
+            <i class="gold" data-icon="bolt"></i>
+            <h2>Quick Practice</h2>
+          </div>
+          <div class="quick-grid">
+            <button data-open="code"><i data-icon="code"></i>Code</button
+            ><button data-open="logic"><i data-icon="logic"></i>Logic</button
+            ><button data-open="math"><i data-icon="sigma"></i>Math</button>
+          </div>
+        </section>
+        <button class="voice-entry" data-open="voice">
+          <span class="voice-icon"><i data-icon="mic"></i></span
+          ><span><small>CODEFORCES</small><strong>Voice Arena</strong></span
+          ><span class="wave" aria-hidden="true">▂▅▇▃▆▂</span>
+        </button>
+      </aside>
+    </div>
+    <dialog id="panel">
+      <div class="dialog-shell">
+        <div class="station-figure" data-relic="book" aria-hidden="true">
+          <span class="station-orbit"></span
+          ><img class="relic-poster" src="assets/relics/book.webp" alt="" />
+          <div class="station-canvas"></div>
+          <span class="relic-sigil">✦</span>
+        </div>
+        <button id="close-panel" aria-label="Close dialog">
+          <i data-icon="close"></i>
+        </button>
+        <div id="panel-content"></div>
+      </div>
+    </dialog>
+  </body>
+</html>
