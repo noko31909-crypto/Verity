@@ -167,3 +167,4 @@ tr.last td { color: var(--amber); }
 .skill.weak .track i { background: linear-gradient(90deg, #ff6b6b, #ff9a7a); }
 .flame { font-size: 44px; line-height: 1; filter: drop-shadow(0 0 12px rgba(255,138,31,.7)); }
 .streak { display: flex; justify-content: space-between; align-items: center; }
+.brand { color: inherit; text-decoration: none; }
