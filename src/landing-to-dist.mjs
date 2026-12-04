@@ -1,5 +1,5 @@
 // Кладёт лендинг и уроки из корня репозитория в dist/, перед 3D-миром.
-// dist/index.html — лендинг, dist/map.html — 3D-мир, dist/lessons.html — уроки за 30 секунд.
+// dist/index.html — лендинг, dist/map.html — 3D-мир, dist/lessons.html — уроки за 30 секунд, dist/report.html — отчёт для учителя.
 // Запуск: node src/landing-to-dist.mjs (входит в npm run build).
 import { readFile, writeFile, mkdir, cp } from "node:fs/promises";
 
@@ -21,13 +21,16 @@ await page("lessons.html", "lessons.html", [['href="app.html"', 'href="trainer/i
 
 // задачи: общий стиль тренажёра кладём под своим именем, в dist/style.css лежит стиль 3D-мира
 await page("tasks.html", "tasks.html", [['href="style.css"', 'href="tasks-base.css"'], ['href="app.html"', 'href="trainer/index.html"']]);
+// отчёт для учителя
+await page("report.html", "report.html", [['href="app.html"', 'href="trainer/index.html"']]);
+
 await cp(at(root, "style.css"), at(dist, "tasks-base.css"));
 await cp(at(root, "tasks.css"), at(dist, "tasks.css"));
 
 for (const f of ["landing.css", "lessons.css", "lesson-stage.css"]) await cp(at(root, f), at(dist, f));
 
 await mkdir(at(dist, "js/"), { recursive: true });
-for (const f of ["js/lessons.js", "js/native.js", "js/perf.js", "js/bkt.js", "js/bank.js", "js/tasks-data.js", "js/tasks-ui.js"]) await cp(at(root, f), at(dist, f));
+for (const f of ["js/lessons.js", "js/native.js", "js/perf.js", "js/bkt.js", "js/bank.js", "js/tasks-data.js", "js/tasks-ui.js", "js/fx.js"]) await cp(at(root, f), at(dist, f));
 
 await mkdir(at(dist, "assets/fonts/"), { recursive: true });
 for (const f of [

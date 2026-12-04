@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="js/perf.js"></script>
+  <title>Отчёт для учителя · AlgoQuest</title>
+  <meta name="description" content="Отчёт об ученике: пройденные уроки, решённые задачи, знания по 18 темам и ошибки, которые стоит разобрать.">
+  <meta name="theme-color" content="#2c1860">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FF8A1F' d='M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z'/%3E%3C/svg%3E">
+  <style>
+    @font-face { font-family: "Nunito"; src: url("assets/fonts/Nunito.woff") format("woff"); font-weight: 200 1000; font-display: swap; }
+    :root { color-scheme: dark; --night: #1A0F2E; --orange: #FF8A1F; --amber: #FFC466; --cream: #FFEFD6; --muted: #cbbdf5; --panel: rgba(44,24,96,.78); --panel2: rgba(26,15,58,.62); --edge: rgba(255,255,255,.12); --ok: #5fe3a1; --bad: #ff8080; --grad: linear-gradient(180deg,#FFA43A,#FF8A1F); }
+    * { box-sizing: border-box; min-width: 0; }
+    html { background: #2a1658; }
+    body { margin: 0; color: #fff; font: 600 17px/1.5 "Nunito", system-ui, sans-serif; background: linear-gradient(160deg, #2a1658 0%, #3A2270 45%, #4b2fa3 100%); min-height: 100vh; }
+    a { color: inherit; }
+    .in { max-width: 1160px; margin: 0 auto; padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+    .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-block: calc(env(safe-area-inset-top, 0px) + 20px) 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 900; font-size: 22px; }
+    .brand svg { width: 30px; height: 30px; }
+    .top nav { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill { text-decoration: none; font: 800 15px "Nunito", sans-serif; border: 2px solid rgba(255,239,214,.3); border-radius: 999px; padding: 8px 16px; color: var(--cream); background: none; cursor: pointer; }
+    .pill:hover { border-color: var(--amber); }
+    .pill.solid { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 4px 0 #c4600a; }
+    .pill:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+    h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.05; letter-spacing: -.03em; font-weight: 900; margin: 22px 0 6px; }
+    .lead { color: var(--muted); margin: 0 0 20px; max-width: 46em; }
+    .banner { display: none; align-items: center; gap: 12px; flex-wrap: wrap; background: rgba(255,196,102,.14); border: 2px dashed rgba(255,196,102,.55); border-radius: 18px; padding: 12px 16px; margin-bottom: 18px; color: var(--cream); }
+    .banner.on { display: flex; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .stat { background: var(--panel); border: 1px solid var(--edge); border-radius: 22px; padding: 18px; }
+    .stat b { display: block; font-size: 40px; line-height: 1.05; font-weight: 900; color: var(--amber); }
+    .stat span { color: var(--muted); font-size: 15px; }
+    .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start; }
+    .card { background: var(--panel); border: 1px solid var(--edge); border-radius: 24px; padding: 20px 22px; }
+    .card h2 { margin: 0 0 4px; font-size: 22px; font-weight: 900; }
+    .card .sub { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+    .lvl { margin: 14px 0 6px; font-size: 13px; font-weight: 900; letter-spacing: .08em; color: var(--amber); text-transform: uppercase; }
+    .row { display: grid; grid-template-columns: 170px 1fr 52px; gap: 12px; align-items: center; padding: 5px 0; font-size: 15px; }
+    .track { height: 12px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; }
+    .fill { height: 100%; border-radius: 6px; background: var(--grad); }
+    .fill.low { background: linear-gradient(90deg,#ff8080,#ff6b81); }
+    .fill.hi { background: linear-gradient(90deg,#5fe3a1,#2de0c0); }
+    .pct { text-align: right; font-weight: 900; color: var(--cream); }
+    .pct.none { color: var(--muted); font-weight: 700; }
+    .mis { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .mis li { background: var(--panel2); border: 1px solid var(--edge); border-radius: 16px; padding: 12px 14px; }
+    .mis b { display: flex; justify-content: space-between; gap: 10px; color: var(--cream); }
+    .mis b em { font-style: normal; color: var(--bad); white-space: nowrap; }
+    .mis p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+    .next { margin-top: 18px; background: rgba(95,227,161,.12); border: 1px solid rgba(95,227,161,.4); border-radius: 18px; padding: 14px 16px; }
+    .next b { color: var(--ok); }
+    .next p { margin: 4px 0 0; color: var(--cream); }
+    .empty { color: var(--muted); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 30px; }
+    .foot { color: var(--muted); font-size: 14px; padding-bottom: 40px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .row { grid-template-columns: 1fr 64px; } .row .track { grid-column: 1 / -1; grid-row: 2; } }
+    @media print {
+      body { background: #fff; color: #111; }
+      .top nav, .actions, .banner button { display: none !important; }
+      .card, .stat, .mis li { background: #fff; border-color: #ccc; color: #111; }
+      .stat b, .lvl { color: #b4540a; } .card .sub, .stat span, .mis p, .lead, .foot { color: #444; }
+      .pct, .mis b { color: #111; } .track { background: #eee; }
+    }
+  </style>
+</head>
+<body>
+<header class="in top">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FF8A1F" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>AlgoQuest</a>
+  <nav aria-label="Разделы">
+    <a class="pill" href="lessons.html">Уроки</a>
+    <a class="pill" href="tasks.html">Задачи</a>
+    <a class="pill solid" href="trainer/index.html">Тренажёр</a>
+  </nav>
+</header>
+<main class="in">
+  <h1>Отчёт для учителя</h1>
+  <p class="lead" id="who">Прогресс ученика на этом устройстве: курс, видеоуроки, задачи, знания по 18 темам и ошибки, которые стоит разобрать на уроке.</p>
+  <div class="banner" id="banner" role="status"><span>Это пример отчёта на демо-данных, а не прогресс ученика.</span><button class="pill" type="button" id="own">Показать свои данные</button></div>
+  <section class="stats" aria-label="Итоги">
+    <div class="stat"><b id="s-course">0/18</b><span>уроков курса пройдено</span></div>
+    <div class="stat"><b id="s-video">0/18</b><span>видеоуроков просмотрено</span></div>
+    <div class="stat"><b id="s-tasks">0</b><span id="s-tasks-sub">задач решено верно</span></div>
+    <div class="stat"><b id="s-acc">—</b><span>точность ответов</span></div>
+  </section>
+  <div class="grid">
+    <section class="card" aria-labelledby="k-h">
+      <h2 id="k-h">Знания по темам</h2>
+      <p class="sub">Вероятность, что тема освоена (Bayesian Knowledge Tracing по ответам на странице «Задачи»).</p>
+      <div id="knowledge"></div>
+    </section>
+    <section class="card" aria-labelledby="m-h">
+      <h2 id="m-h">Что разобрать на уроке</h2>
+      <p class="sub">Заблуждения, которые чаще всего стояли за неверными ответами.</p>
+      <ul class="mis" id="mis"></ul>
+      <div class="next" id="next" hidden><b>Следующий шаг</b><p id="next-text"></p></div>
+    </section>
+  </div>
+  <div class="actions">
+    <button class="pill solid" type="button" id="copy">Скопировать отчёт</button>
+    <button class="pill" type="button" id="print">Распечатать</button>
+    <button class="pill" type="button" id="demo">Пример на демо-данных</button>
+    <span id="copied" class="empty" role="status"></span>
+  </div>
+  <p class="foot">Данные хранятся только в этом браузере и никуда не отправляются.</p>
+</main>
+<script src="js/bkt.js"></script>
+<script src="js/bank.js"></script>
+<script src="js/tasks-data.js"></script>
+<script src="js/lessons.js"></script>
+<script>
+(function () {
+  'use strict';
+  const TASKS = window.TASKS || [];
+  const LESSONS = (window.Lessons && window.Lessons.LESSONS) || [];
+  const savedIds = { variables: 'past-1', loops: 'past-2', 'binary-search': 'search' };
+  const courseIds = LESSONS.map(l => savedIds[l.slug] || l.slug);
+  const $ = id => document.getElementById(id);
+  const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  function own() {
+    const tasks = read('algoquest-tasks');
+    const player = read('algoquest-player-v1') || {};
+    const watched = read('algoquest-lessons') || [];
+    return {
+      name: player.name || '',
+      answers: tasks && tasks.answers ? tasks.answers : { easy: [], medium: [], hard: [] },
+      wins: Object.keys(player.wins || {}),
+      watched: Array.isArray(watched) ? watched : []
+    };
+  }
+
+  function demo() {
+    let seed = 11;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const answers = { easy: [], medium: [], hard: [] };
+    // типичный ученик: часто пропускает шаг, путает and/or, строгие знаки и границы цикла
+    const traps = new Set(['skip-step', 'logic-and-or', 'compare-inclusive', 'loop-off-by-one', 'index-one']);
+    const plan = { easy: [22, .9], medium: [14, .75], hard: [5, .4] };
+    for (const level of Object.keys(plan)) {
+      const [n, p] = plan[level];
+      TASKS.filter(t => t.level === level).slice(0, n).forEach(t => {
+        const wrong = t.options.filter(o => o !== t.answer);
+        const trap = wrong.find(o => traps.has(t.misconceptions[o].code));
+        const selected = trap && rnd() < .75 ? trap : rnd() < p ? t.answer : wrong[Math.floor(rnd() * wrong.length)];
+        answers[level].push({ id: t.id, selected });
+      });
+    }
+    return { name: 'Пример: ученик 8 класса', answers, wins: courseIds.slice(0, 7), watched: LESSONS.slice(0, 10).map(l => l.id) };
+  }
+
+  function render(d, isDemo) {
+    $('banner').classList.toggle('on', isDemo);
+    $('who').textContent = (d.name ? d.name + '. ' : '') + 'Прогресс на этом устройстве: курс, видеоуроки, задачи, знания по 18 темам и ошибки, которые стоит разобрать на уроке.';
+    const byId = new Map(TASKS.map(t => [t.id, t]));
+    const all = Object.values(d.answers).flat().filter(a => byId.has(a.id));
+    const right = all.filter(a => byId.get(a.id).answer === a.selected).length;
+    $('s-course').textContent = d.wins.filter(id => courseIds.includes(id)).length + '/' + courseIds.length;
+    $('s-video').textContent = new Set(d.watched).size + '/' + LESSONS.length;
+    $('s-tasks').textContent = right;
+    $('s-tasks-sub').textContent = 'задач решено верно из ' + all.length + ' (всего ' + TASKS.length + ')';
+    $('s-acc').textContent = all.length ? Math.round(right / all.length * 100) + '%' : '—';
+
+    const box = $('knowledge');
+    box.replaceChildren();
+    const weak = [];
+    for (const level of Object.keys(Bank.LEVELS)) {
+      const ans = d.answers[level] || [];
+      const r = Bank.next(TASKS, level, ans);
+      const seen = new Set(ans.filter(a => byId.has(a.id)).map(a => byId.get(a.id).skill));
+      box.append(el('div', 'lvl', Bank.LEVELS[level].name));
+      for (const k of r.knowledge) {
+        const row = el('div', 'row');
+        row.append(el('span', null, k.name));
+        const track = el('div', 'track'), fill = el('div', 'fill');
+        const has = seen.has(k.skill);
+        fill.style.width = (has ? k.percent : 0) + '%';
+        if (has && k.percent < 45) fill.classList.add('low');
+        if (has && k.percent >= 80) fill.classList.add('hi');
+        track.append(fill);
+        row.append(track, el('span', 'pct' + (has ? '' : ' none'), has ? k.percent + '%' : '—'));
+        box.append(row);
+        if (has) weak.push({ name: k.name, percent: k.percent, level });
+      }
+    }
+
+    const counts = new Map();
+    for (const a of all) {
+      const t = byId.get(a.id);
+      const m = t.misconceptions[a.selected];
+      if (!m) continue;
+      const c = counts.get(m.code) || { title: m.title, hint: m.hint, n: 0 };
+      c.n++;
+      counts.set(m.code, c);
+    }
+    const top = [...counts.values()].sort((x, y) => y.n - x.n).slice(0, 6);
+    const list = $('mis');
+    list.replaceChildren();
+    if (!top.length) list.append(el('li', 'empty', all.length ? 'Ошибок нет — так держать!' : 'Пока нет ответов. Пусть ученик решит несколько задач на странице «Задачи».'));
+    for (const c of top) {
+      const li = el('li'), b = el('b');
+      b.append(el('span', null, c.title), el('em', null, '×' + c.n));
+      li.append(b, el('p', null, c.hint));
+      list.append(li);
+    }
+    weak.sort((x, y) => x.percent - y.percent);
+    const nextLesson = LESSONS.find((l, i) => !d.wins.includes(courseIds[i]));
+    const parts = [];
+    if (weak.length) parts.push('подтянуть тему «' + weak[0].name + '» (' + weak[0].percent + '%) на странице «Задачи»');
+    if (nextLesson) parts.push('пройти урок ' + nextLesson.id + ' «' + nextLesson.title + '»');
+    $('next').hidden = !parts.length;
+    $('next-text').textContent = parts.length ? parts.join(', затем ') + '.' : '';
+    render.text = [
+      'Отчёт AlgoQuest' + (d.name ? ' — ' + d.name : ''),
+      'Курс: ' + $('s-course').textContent + ' уроков, видео: ' + $('s-video').textContent,
+      'Задачи: ' + right + ' верно из ' + all.length + (all.length ? ' (' + $('s-acc').textContent + ')' : ''),
+      weak.length ? 'Слабые темы: ' + weak.slice(0, 3).map(w => w.name + ' ' + w.percent + '%').join(', ') : '',
+      top.length ? 'Частые ошибки: ' + top.slice(0, 3).map(c => c.title + ' ×' + c.n).join('; ') : '',
+      parts.length ? 'Следующий шаг: ' + $('next-text').textContent : ''
+    ].filter(Boolean).join('\n');
+  }
+
+  $('demo').addEventListener('click', () => render(demo(), true));
+  $('own').addEventListener('click', () => render(own(), false));
+  $('print').addEventListener('click', () => window.print());
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(render.text); $('copied').textContent = 'Скопировано'; }
+    catch (e) { $('copied').textContent = 'Не удалось скопировать — выделите текст вручную'; }
+  });
+  render(new URLSearchParams(location.search).has('demo') ? demo() : own(), new URLSearchParams(location.search).has('demo'));
+})();
+</script>
+</body>
+</html>

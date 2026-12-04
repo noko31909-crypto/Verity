@@ -21,14 +21,26 @@
 <body>
   <header class="in top-bar">
     <a class="brand" href="index.html"><span class="star"></span>AlgoQuest</a>
-    <nav><a class="pillbtn solid" href="app.html">Тренажёр</a></nav>
+    <nav><a class="pillbtn" href="tasks.html">Задачи</a><a class="pillbtn" href="report.html">Отчёт</a><a class="pillbtn solid" href="app.html">Тренажёр</a></nav>
   </header>
 
   <main class="in">
     <h1>Уроки за 30 секунд</h1>
     <p class="lead">18 тем на Python: от деления с остатком до бинарного поиска. В каждом уроке Нокс показывает код и спрашивает, что он выведет, разбирает частую ошибку, запускает программу по строкам и даёт правило.</p>
+    <div class="progress-row" id="prog">
+      <div class="pbar" aria-hidden="true"><i id="pfill"></i></div>
+      <span id="ptext" role="status">Просмотрено 0 из 18</span>
+      <button class="pillbtn solid" id="continue" type="button">Начать с урока 1</button>
+    </div>
+    <div class="filters" role="group" aria-label="Какие уроки показать">
+      <button type="button" data-f="all" aria-pressed="true">Все</button>
+      <button type="button" data-f="Лёгкий уровень" aria-pressed="false">Лёгкий</button>
+      <button type="button" data-f="Средний уровень" aria-pressed="false">Средний</button>
+      <button type="button" data-f="Сложный уровень" aria-pressed="false">Сложный</button>
+      <button type="button" data-f="new" aria-pressed="false">Не просмотренные</button>
+    </div>
     <div id="list"></div>
-    <p class="foot-note">Темы 3, 5, 8 и 9 можно сразу закрепить в тренажёре. Клавиши в плеере: пробел — пауза, ← → — соседний урок.</p>
+    <p class="foot-note">После каждого урока можно решить задание по теме. Клавиши в плеере: пробел — пауза, ← → — соседний урок. Просмотренные уроки попадают в <a href="report.html">отчёт для учителя</a>.</p>
   </main>
 
   <div class="player" id="player" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle">
@@ -62,26 +74,58 @@
       window.renderAt = t => Lessons.render(stage, lesson, t);
       window.renderAt(0);
     } else {
-      // список по разделам
-      const sections = [...new Set(L.map(x => x.section))];
-      sections.forEach(sec => {
-        const h = document.createElement('h2'); h.className = 'sec'; h.textContent = sec; list.append(h);
-        const g = document.createElement('div'); g.className = 'grid';
-        L.filter(x => x.section === sec).forEach(x => {
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'lcard';
-          const no = document.createElement('span'); no.className = 'no'; no.textContent = x.id;
-          const txt = document.createElement('span');
-          const t1 = document.createElement('b'); t1.textContent = x.title;
-          const t2 = document.createElement('small'); t2.className = 'code'; t2.textContent = x.code.map(c => c.trim()).reduce((a, c) => a ? a + (a.endsWith(':') ? ' ' : '; ') + c : c, '');
-          txt.append(t1, t2);
-          if (x.practice) { const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = 'есть в тренажёре'; txt.append(tg); }
-          b.append(no, txt);
-          b.addEventListener('click', () => open(x.id));
-          g.append(b);
+      // просмотренные уроки: урок считается просмотренным, когда досмотрен до 80%
+      const KEY = 'algoquest-lessons';
+      let watched = [];
+      try { watched = (JSON.parse(localStorage.getItem(KEY)) || []).filter(id => L.some(x => x.id === id)); } catch (e) { watched = []; }
+      let filter = 'all';
+      const markWatched = id => {
+        if (watched.includes(id)) return;
+        watched.push(id);
+        try { localStorage.setItem(KEY, JSON.stringify(watched)); } catch (e) { /* приватный режим */ }
+        renderList(); renderProgress();
+      };
+      function renderProgress() {
+        const n = watched.length;
+        document.getElementById('pfill').style.width = (n / L.length * 100) + '%';
+        document.getElementById('ptext').textContent = n === L.length ? 'Все 18 уроков просмотрены' : 'Просмотрено ' + n + ' из ' + L.length;
+        const nextL = L.find(x => !watched.includes(x.id));
+        const btn = document.getElementById('continue');
+        btn.hidden = !nextL;
+        if (nextL) { btn.textContent = (n ? 'Продолжить: ' : 'Начать: ') + 'урок ' + nextL.id + ' · ' + nextL.title; btn.dataset.id = nextL.id; }
+      }
+      function renderList() {
+        list.replaceChildren();
+        const show = L.filter(x => filter === 'all' || (filter === 'new' ? !watched.includes(x.id) : x.section === filter));
+        if (!show.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Все уроки здесь уже просмотрены.'; list.append(p); return; }
+        [...new Set(show.map(x => x.section))].forEach(sec => {
+          const h = document.createElement('h2'); h.className = 'sec'; h.textContent = sec; list.append(h);
+          const g = document.createElement('div'); g.className = 'grid';
+          show.filter(x => x.section === sec).forEach(x => {
+            const seen = watched.includes(x.id);
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'lcard' + (seen ? ' seen' : ''); b.dataset.id = x.id;
+            const no = document.createElement('span'); no.className = 'no'; no.textContent = seen ? '✓' : x.id;
+            const txt = document.createElement('span');
+            const t1 = document.createElement('b'); t1.textContent = x.title;
+            const t2 = document.createElement('small'); t2.className = 'code'; t2.textContent = x.code.map(c => c.trim()).reduce((a, c) => a ? a + (a.endsWith(':') ? ' ' : '; ') + c : c, '');
+            txt.append(t1, t2);
+            const tg = document.createElement('span'); tg.className = 'tag' + (seen ? ' ok' : ''); tg.textContent = seen ? 'просмотрен · урок ' + x.id : 'урок ' + x.id + ' · 30 секунд'; txt.append(tg);
+            b.setAttribute('aria-label', 'Урок ' + x.id + ': ' + x.title + (seen ? ', просмотрен' : ''));
+            b.append(no, txt);
+            b.addEventListener('click', () => open(x.id));
+            g.append(b);
+          });
+          list.append(g);
         });
-        list.append(g);
-      });
+      }
+      document.querySelectorAll('.filters button').forEach(btn => btn.addEventListener('click', () => {
+        filter = btn.dataset.f;
+        document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+        renderList();
+      }));
+      document.getElementById('continue').addEventListener('click', e => open(+e.currentTarget.dataset.id));
+      renderList(); renderProgress();
 
       // плеер
       const player = document.getElementById('player'), fit = document.getElementById('fit'), stage = document.getElementById('stage');
@@ -104,6 +148,7 @@
         if (now - last < 33) return;
         t += Math.min(now - last, 100) / 1000; last = now;
         if (t >= Lessons.DURATION) { t = Lessons.DURATION; playing = false; setPlay(); cancelAnimationFrame(raf); }
+        if (t >= Lessons.DURATION * 0.8) markWatched(cur.id);
         draw();
       }
       function setPlay() { playBtn.textContent = playing ? 'Пауза' : (t >= Lessons.DURATION ? 'Ещё раз' : 'Играть'); playBtn.setAttribute('aria-label', playBtn.textContent); }
@@ -124,7 +169,11 @@
         player.hidden = false; scale(); draw(); play();
         document.getElementById('close').focus();
       }
-      function close() { pause(); player.hidden = true; if (opener) opener.focus(); }
+      function close() {
+        pause(); player.hidden = true;
+        const back = opener && opener.isConnected ? opener : list.querySelector('[data-id="' + cur.id + '"]') || document.getElementById('continue');
+        if (back) back.focus();
+      }
       function step(d) { const i = L.indexOf(cur) + d; if (i >= 0 && i < L.length) open(L[i].id); }
 
       playBtn.addEventListener('click', () => playing ? pause() : play());
