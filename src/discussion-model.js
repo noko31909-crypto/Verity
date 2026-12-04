@@ -1,0 +1,78 @@
+// Query the native model without initiating a browser-managed download.
+function languageOptions(lang) {
+  return {expectedInputs:[{type:"text",languages:[lang]}],expectedOutputs:[{type:"text",languages:[lang]}]};
+}
+
+export async function hasDeviceModel(lang) {
+  try {
+    return await globalThis.LanguageModel?.availability(languageOptions(lang)) === "available";
+  } catch { return false; }
+}
+
+function instructions(lang) {
+  const language = lang === "ru" ? "Russian" : "English";
+  return "You are Nox, a tutor. Reply in " + language + ". Answer the learner’s latest question about the exercise. " +
+    "Use earlier turns to resolve follow-up questions. Address their particular reasoning with an example or correction. " +
+    "Do not repeat an earlier hint or claim to have run code. Keep your answer concise.";
+}
+
+export async function discussOnDevice(topic, messages, lang) {
+  const options = languageOptions(lang);
+  const turns = messages.slice(-7);
+  const system = instructions(lang);
+  const signal = AbortSignal.timeout(60000);
+  const session = await globalThis.LanguageModel.create({...options,signal,initialPrompts:[
+    {role:"system",content:system},
+    ...turns.slice(0,-1)
+  ]});
+  try {
+    const reply = await session.prompt("Exercise:\n" + topic.problem + "\n\nLearner:\n" + turns.at(-1).content,{signal});
+    if (typeof reply !== "string" || !reply.trim()) throw new Error("empty");
+    return reply.trim().slice(0,3000);
+  } finally { session.destroy(); }
+}
+
+const moduleUrl = new URL("local-model.js", document.currentScript?.src || document.baseURI).href;
+let runtime;
+let loading;
+let downloadController;
+export function downloadedModelReady() { return Boolean(runtime); }
+
+export function offerLocalModel(host,lang,onReady) {
+  if (!host || host.children.length || !window.Worker || !window.WebAssembly || !navigator.storage?.getDirectory) return false;
+  const ru = lang === "ru";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "soft";
+  const label = ru ? "Запустить Qwen на устройстве (первая загрузка 491 МБ)" : "Run Qwen on this device (491 MB first download)";
+  button.textContent = label;
+  const info = document.createElement("span");
+  info.setAttribute("role","status");
+  host.append(button,info);
+  button.onclick = async () => {
+    if (button.dataset.loading) { downloadController?.abort(); return; }
+    button.dataset.loading = "1";
+    button.textContent = ru ? "Отменить загрузку" : "Cancel download";
+    info.textContent = ru ? " Загрузка модели…" : " Loading model…";
+    try {
+      if (!runtime && !loading) loading = (async () => {
+        downloadController = new AbortController();
+        const local = await import(moduleUrl);
+        await local.load(({loaded,total}) => {
+          if (total && info.isConnected) info.textContent = " " + Math.min(100,Math.floor(loaded/total*100)) + "%";
+        },downloadController.signal);
+        runtime = local;
+      })().finally(() => { loading = undefined; });
+      await loading;
+      if (host.isConnected) { host.replaceChildren(); onReady(); }
+    } catch {
+      info.textContent = downloadController?.signal.aborted ? "" : ru ? " Модель не запустилась. Проверь свободное место и соединение." : " Could not start the model. Check free storage and your connection.";
+      delete button.dataset.loading;
+      button.textContent = label;
+    }
+  };
+  return true;
+}
+export function discussWithQwen(topic,messages,lang) {
+  return runtime.generate(instructions(lang),topic.problem,messages);
+}

@@ -144,5 +144,6 @@ for (let i=1; i<=2; i++) {
 }
 submitMath();
 assert.match(screen.query("#math-count").textContent, /Остаток от деления/);
-assert.match(screen.query(".tutor-mode").textContent, /локальная подсказка/);
+assert.equal(screen.query(".tutor-discussion details summary").textContent, "Подсказка к задаче");
+assert.equal(screen.query(".tutor-discussion .transcript").textContent, "");
 screen.close();

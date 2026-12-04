@@ -4,20 +4,6 @@ const cfProblems = [
     title: "Watermelon",
     en: "Can a watermelon of weight w be split into two positive, even-weight pieces?",
     ru: "Можно ли разделить арбуз весом w на две части положительного чётного веса?",
-    ideas: [
-      /even|parity|divisib.*(two|2)|%\s*2|ч[её]т|делится на (2|два)/i,
-      /greater than (two|2)|more than (two|2)|>\s*2|at least (4|four)|except (two|2)|larger than (two|2)|больше (2|двух)|не рав(ен|но) (2|двум)|минимум (4|четыре)|от четыр[её]х/i,
-    ],
-    tips: [
-      [
-        "What can you say about the parity of the sum of two even weights? Try an odd total like 5.",
-        "Какой будет сумма двух чётных весов? Проверь нечётный вес, например 5.",
-      ],
-      [
-        "Try w = 2. Both pieces must weigh at least 2. What lower bound does that give you?",
-        "Проверь w = 2. Каждая часть весит хотя бы 2. Каким должен быть минимальный общий вес?",
-      ],
-    ],
     check: [
       "Test both parts of your condition with 2, 4 and 7. For an even weight of at least 4, explain why taking 2 kilos for the first piece always works.",
       "Проверь оба условия для 2, 4 и 7. Объясни, почему при чётном весе от 4 кг можно всегда взять 2 кг в первую часть.",
@@ -33,20 +19,6 @@ const cfProblems = [
     title: "Way Too Long Words",
     en: "Shorten each word longer than ten letters by keeping the first and last letters and counting the letters between them.",
     ru: "Сократи каждое слово длиннее десяти букв: оставь первую и последнюю буквы, а между ними укажи число пропущенных букв.",
-    ideas: [
-      /longer than (10|ten)|more than (10|ten)|>\s*10|больш[е]|длиннее|свыше/i,
-      /minus (two|2)|-\s*2|between|middle|inner|минус (два|2)|между|внутр|без (первой|крайних)/i,
-    ],
-    tips: [
-      [
-        "Try a word of exactly ten letters. Should you abbreviate it, or print it intact?",
-        "Возьми слово ровно из десяти букв. Нужно ли его сокращать?",
-      ],
-      [
-        "You keep two letters. If the word length is n, how many letters did you remove?",
-        "Две буквы сохраняются. Сколько букв пропущено, если длина слова равна n?",
-      ],
-    ],
     check: [
       "Trace your rule on “localization”. Check the first letter, the count of inner letters and the last letter in that order.",
       "Примени правило к слову localization. Проверь первую букву, число внутренних букв и последнюю букву.",
@@ -62,20 +34,6 @@ const cfProblems = [
     title: "Team",
     en: "Three friends give a 0 or 1 for each problem. Count how many problems at least two friends will solve confidently.",
     ru: "Для каждой задачи три друга указывают 0 или 1. Посчитай задачи, в решении которых уверены как минимум двое.",
-    ideas: [
-      /sum|add|count.*(one|1)|сумм|слож|склад|счита.*единиц/i,
-      /at least (two|2)|two or more|>=\s*2|greater than (one|1)|хотя бы (два|двое|2)|не меньше (2|двух)|минимум (два|двое|2)/i,
-    ],
-    tips: [
-      [
-        "Focus on one row first. What single number tells you how many friends are confident?",
-        "Возьми одну строку. Как одним числом выразить количество уверенных друзей?",
-      ],
-      [
-        "Compare the rows 1 1 0 and 1 1 1. What condition accepts both rows and rejects 1 0 0?",
-        "Сравни 1 1 0 и 1 1 1. Какое условие примет обе строки и отклонит 1 0 0?",
-      ],
-    ],
     check: [
       "With a qualifying row, add one to the total exactly once. Try the sample and check whether the all-ones row counts as one problem.",
       "Каждая подходящая строка добавляет к ответу единицу. Проверь пример: строка из трёх единиц — это одна задача.",
@@ -124,18 +82,6 @@ function normalizeOutput(s) {
     .replace(/^(zero|ноль)$/, "0")
     .replace(/^(one|один|одна)$/, "1")
     .replace(/^(two|два|две)$/, "2");
-}
-function makeFeedback(problem, idea, lang) {
-  const i = lang === "ru" ? 1 : 0,
-    seen = problem.ideas.map((test) => test.test(idea));
-  const tip = problem.tips[seen.indexOf(false)]?.[i] || problem.check[i];
-  if (idea.length < 8)
-    return (
-      (i
-        ? "Расскажи, какое условие ты хочешь проверить. "
-        : "What condition would you check first? ") + tip
-    );
-  return tip;
 }
 function runVoice() {
   stopVoice();
@@ -198,7 +144,7 @@ function runVoice() {
         (testIndex + 1) +
         '/3</h3><pre class="judge-input"></pre>'
       : "") +
-    (v.mode === "idea" ? '<p class="voice-explainer" aria-live="polite"></p>' : "") +
+    (v.mode === "idea" ? '<p class="voice-explainer" aria-live="polite"></p><div id="local-model"></div>' : "") +
     '<div class="transcript" id="thread" aria-live="polite"></div><form id="voice-form"><label for="idea">' +
     (v.mode === "idea"
       ? t("Tell Nox your approach", "Объясни Ноксу свою идею")
@@ -224,31 +170,41 @@ function runVoice() {
   const micButton = $("#dictate");
   const Engine = window.SpeechRecognition || window.webkitSpeechRecognition;
   const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode && window.AudioContext);
-  let cloudVoice = false;
+  let model = null;
   let useRecorder = false;
   const explainer = $(".voice-explainer");
-  function selectVoiceMode(available) {
-    cloudVoice = available;
-    useRecorder = available && canRecord;
+  function selectVoiceMode(selected, recorderAllowed = true) {
+    model = selected;
+    useRecorder = model === "openai" && canRecord && recorderAllowed;
     if (useRecorder) {
       explainer.textContent = t("Speak for up to 30 seconds, then send your idea. OpenAI transcribes it and generates Nox’s spoken reply.",
         "Говори до 30 секунд, затем отправь запись. OpenAI распознает речь и озвучит ответ Нокса.");
-    } else if (Engine) {
-      explainer.textContent = available
-        ? t("Your browser takes dictation. Nox discusses the transcript using OpenAI.", "Браузер запишет идею под диктовку. Нокс обсудит её с помощью OpenAI.")
-        : t("Your browser takes dictation. Nox uses this problem’s built-in hints.", "Нажми «Говорить» и продиктуй идею. Браузер распознает речь, а Нокс подберёт подсказку из этой задачи.");
+    } else if (model === "device" || model === "qwen") {
+      explainer.textContent = t("The AI model on this device answers questions about the problem.", "На вопросы по задаче отвечает ИИ-модель на этом устройстве.");
+    } else if (model === "openai") {
+      explainer.textContent = t("Send your idea to discuss it with OpenAI.", "Отправь свою идею, чтобы обсудить её с OpenAI.");
     } else {
-      explainer.textContent = t("Voice input is unavailable here. Type your idea below or open Voice Arena in a browser with dictation.",
-        "Здесь голосовой ввод недоступен. Введи идею ниже или открой арену в браузере с поддержкой диктовки.");
+      explainer.textContent = t("AI chat is currently unavailable. You can still try a test case.", "ИИ для обсуждения сейчас недоступен. Можно перейти в «Проверить пример».");
+    }
+    if (model) $("#local-model").replaceChildren();
+    else {
+      const local = $("#local-model");
+      window.NoxelCloud?.offerLocalModel?.(local,v.lang,() => selectVoiceMode("qwen"));
+      if (local.childElementCount) explainer.textContent = t("OpenAI is unavailable. Start Qwen to discuss this problem on your device.",
+        "OpenAI недоступен. Запусти Qwen, чтобы обсудить задачу с ИИ на этом устройстве.");
     }
     micButton.disabled = !useRecorder && !Engine;
   }
+  async function checkModel() {
+    const selected = await window.NoxelCloud?.discussionModel?.(v.lang) || null;
+    if (input.isConnected) selectVoiceMode(selected);
+    return selected;
+  }
+  let initialCheck;
   if (explainer) {
     micButton.disabled = true;
-    explainer.textContent = t("Checking voice input…", "Проверяем голосовой ввод…");
-    Promise.resolve(window.NoxelCloud?.recordedVoiceAvailable?.()).then(available => {
-      if (input.isConnected) selectVoiceMode(available === true);
-    });
+    explainer.textContent = t("Checking AI availability…", "Проверяем доступность ИИ…");
+    initialCheck = checkModel();
   }
   if (v.mode === "test") $(".judge-input").textContent = p.cases[testIndex][0];
   function drawHistory() {
@@ -306,36 +262,31 @@ function runVoice() {
     $("#dictate").innerHTML = icon("mic") + t("Speak", "Говорить");
     let reply, source;
     if (v.mode === "idea") {
-      const context = history
-        .filter((x) => x.role === "user" && x.mode === "idea")
-        .slice(-2)
-        .map((x) => x.text)
-        .concat(idea)
-        .join(" ");
-      reply = makeFeedback(p, context, v.lang);
-      source = t("Local hint", "Локальная подсказка");
-      if (cloudVoice) {
-        const messages = history.filter(x => x.mode === "idea")
+      send.disabled = input.readOnly = micButton.disabled = true;
+      status.textContent = t("Nox is thinking…", "Нокс обдумывает ответ…");
+      try {
+        await initialCheck;
+        const selected = model || await checkModel();
+        if (!input.isConnected) return;
+        micButton.disabled = true;
+        if (!selected) throw new Error("model_unavailable");
+        const messages = history.filter(x => x.mode === "idea").slice(-6)
           .map(x => ({role:x.role === "user" ? "user" : "assistant", content:x.text}));
         messages.push({role:"user", content:idea});
-        send.disabled = true;
-        input.readOnly = true;
-        $("#dictate").disabled = true;
-        status.textContent = t("Nox is thinking…", "Нокс обдумывает ответ…");
-        try {
-          reply = await NoxelCloud.discuss({domain:"codeforces",problem:p.title+" · "+p[v.lang]},
-            messages, v.lang);
-          source = "Nox · OpenAI";
-        } catch (error) {
-          source = error.message === "login_required" ? t("Sign in to chat · Local hint","Войди для обсуждения · Локальная подсказка") : error.message === "quota" ? t("Daily AI limit · Local hint","Дневной лимит ИИ · Локальная подсказка")
-            : t("AI unavailable · Local hint","ИИ недоступен · Локальная подсказка");
-        } finally {
-          send.disabled = false;
-          input.readOnly = false;
-          if (input.isConnected) micButton.disabled = !useRecorder && !Engine;
-        }
-        if (!input.isConnected) return;
+        reply = await NoxelCloud.discussWithModel(selected, {domain:"codeforces",problem:p.title+" · "+p[v.lang]}, messages, v.lang);
+        source = selected === "openai" ? "Nox · OpenAI" : selected === "qwen" ? "Nox · Qwen" : t("Nox · On-device AI","Нокс · ИИ на устройстве");
+      } catch (error) {
+        if (error.message !== "login_required" && error.message !== "quota") model = null;
+        if (input.isConnected) status.textContent = error.message === "login_required" ? t("Sign in and send your question again.", "Войди и отправь вопрос ещё раз.")
+          : error.message === "quota" ? t("Daily AI limit reached. Your question is still in the field.", "Дневной лимит ИИ исчерпан. Вопрос остался в поле ввода.")
+          : error.message === "question_too_long" ? t("Shorten the question for the model on this device.", "Сократи вопрос, чтобы он поместился в память модели.")
+          : t("No AI reply was received. Your question is still here to retry.", "Ответ от ИИ не получен. Вопрос остался в поле, его можно отправить ещё раз.");
+        return;
+      } finally {
+        send.disabled = input.readOnly = false;
+        if (input.isConnected) micButton.disabled = !useRecorder && !Engine;
       }
+      if (!input.isConnected) return;
     } else {
       const current = v.cases[p.id] ?? 0,
         correct =
@@ -440,7 +391,7 @@ function runVoice() {
         else if (error.message === "invalid_recording")
           status.textContent=t("The recording could not be read. Please record it again.", "Не удалось прочитать запись. Запиши идею ещё раз.");
         else {
-          selectVoiceMode(false);
+          selectVoiceMode(model, false);
           status.textContent=Engine
             ? t("Recording could not be sent. Press Speak to dictate again using your browser.", "Запись не отправлена. Нажми «Говорить», чтобы повторить идею через диктовку браузера.")
             : t("Recording could not be sent. You can type your idea below.", "Запись не отправлена. Идею можно ввести текстом.");
