@@ -329,6 +329,10 @@ function renderView(key, content) {
     runVoice();
     return;
   }
+  if (key === "code" && typeof renderCodePractice === "function") {
+    renderCodePractice(content);
+    return;
+  }
   const specific = lessons.find((x) => x.id === key);
   if (key === "lesson" || specific) {
     showLesson(specific || nextLesson(), content);
@@ -379,7 +383,7 @@ function renderView(key, content) {
   } else if (key === "practice") {
     view =
       '<h2>Choose a challenge</h2><div class="stack practice-grid">' +
-      row("code", "code", "Code", "Trace values and assignments") +
+      row("code", "code", "Код на Python", "200 задач: два уровня, по четыре ступени") +
       row("logic", "logic", "Logic", "Evaluate a condition") +
       row(
         "math",

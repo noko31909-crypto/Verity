@@ -707,3 +707,13 @@
 .math-work .action-row {
   margin-top: 0.75rem;
 }
+.code-pickers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.code-work .lesson-code {
+  font-variant-ligatures: none;
+  white-space: pre;
+  overflow-x: auto;
+}

@@ -90,7 +90,7 @@ const subjects = {
     curriculum.map((l) => [l.id, [l.title, "learn", l.slug]]),
   ),
   sorting: ["Sorting", "learn", "sorting"],
-  code: ["Code Practice", "practice", "code"],
+  code: ["Код на Python", "practice", "code"],
   logic: ["Logic Practice", "practice", "logic"],
   math: ["Математическая практика", "practice", "math"],
 };

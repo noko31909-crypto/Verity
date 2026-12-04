@@ -33,4 +33,9 @@ for (const f of [
 
 await cp(at(root, "videos/"), at(dist, "videos/"), { recursive: true });
 
+// банк задач для практики «Код на Python» в 3D-мире
+const bank = [];
+for (const f of ["tasks.json", "tasks-medium.json"]) bank.push(...JSON.parse(await readFile(at(root, f), "utf8")));
+await writeFile(at(dist, "task-bank.js"), "const taskBank = " + JSON.stringify(bank) + ";\n");
+
 console.log("Лендинг и уроки скопированы в dist/");
