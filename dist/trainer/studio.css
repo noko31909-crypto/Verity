@@ -1,0 +1,197 @@
+:root {
+  --night: #2d263b;
+  --deep: #463852;
+  --panel: #f9efdf;
+  --panel-2: #ece2d3;
+  --edge: #d3c2ad;
+  --cream: #403446;
+  --muted: #756879;
+  --amber: #a96c2b;
+  --orange: #cf823d;
+  --ok: #358466;
+  --bad: #ae4947;
+  --ok-bg: #d9ebd9;
+  --bad-bg: #f9ded6;
+}
+body {
+  background: #483754 url("../assets/arcane-sky.webp") center/cover fixed;
+  color: #3b3044;
+}
+.sky {
+  background: linear-gradient(120deg, #261d3b5c, #4c36591a);
+  opacity: 1;
+}
+.top {
+  color: #fff6ea;
+}
+.brand-sub,
+.foot {
+  color: #f0e0ed;
+}
+.top .home-link {
+  background: #49364f;
+  color: #ffe0ac;
+  box-shadow: 0 3px 0 #302039;
+  border-color: #b0919e;
+}
+.chips .chip {
+  background: #46354de6;
+  border-color: #c4a4c46b;
+  color: #fff0e3;
+}
+.panel {
+  background: linear-gradient(145deg, #fff8e9, #f5ead9);
+  border: 1px solid #ddc9ac;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 4px 0 #ad9387,
+    0 12px 26px #30203c35;
+  backdrop-filter: none;
+}
+.quest {
+  border-top: 5px solid #edb763;
+}
+.pill {
+  color: #936024;
+  background: #f6e1bb;
+  border-color: #d5b585;
+}
+.pill.practice {
+  color: #5b447b;
+  background: #e7dbef;
+}
+.nox {
+  background: linear-gradient(150deg, #f5d792, #c48c58);
+  border-color: #d9994e;
+}
+.bubble {
+  background: #e9ddc6;
+  border: 1px solid #cfbd9e;
+  box-shadow: 0 2px 0 #d3bea4;
+  color: #403445;
+}
+.bubble:before {
+  border-right-color: #cfbd9e;
+}
+.opt {
+  background: #fff9ed;
+  color: #483b4b;
+  border: 1px solid #d2c1ad;
+  box-shadow: 0 3px 0 #ccbaa4;
+}
+.opt .num {
+  background: #ecdfc9;
+  color: #906333;
+}
+.opt[aria-checked="true"] {
+  background: #f4dfb8;
+  color: #503a34;
+}
+.opt.correct {
+  background: #d8eed8;
+}
+.opt.wrong {
+  background: #f4dcd4;
+}
+.btn {
+  color: #4a3028;
+}
+.btn.ghost {
+  color: #514361;
+  background: #f4ebda;
+  border-color: #cfbba4;
+  box-shadow: 0 3px 0 #c8b59f;
+}
+.path .node {
+  background: #eddfc9;
+}
+.node.now {
+  color: #8b5e2d;
+}
+.trace .code {
+  color: #ffda98;
+}
+.track {
+  background: #d8c7b4;
+}
+.ring span {
+  color: #fff9ed;
+}
+.history,
+.streak,
+.card-title {
+  color: #453747;
+}
+.foot kbd {
+  color: #fff1cf;
+  background: #554158;
+}
+.var,
+.npt {
+  background: #fbf5e9;
+  color: #413647;
+}
+.studio-side {
+  display: grid;
+  gap: 18px;
+}
+.trainer-familiar {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 35%, #9b7fa2, #50374f 80%);
+  border: 2px solid #d3b289;
+  border-radius: 21px;
+  overflow: hidden;
+  height: 180px;
+  box-shadow: 0 4px 0 #654a56;
+}
+.trainer-familiar:before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #e7c79a75;
+  border-radius: 14px;
+}
+.trainer-familiar .station-canvas {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.trainer-familiar canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.trainer-familiar .relic-poster {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  transform: translateX(-50%);
+  height: 87%;
+  mix-blend-mode: lighten;
+}
+.trainer-familiar:has(.has-gl) .relic-poster {
+  visibility: hidden;
+}
+.trainer-familiar strong {
+  position: absolute;
+  bottom: 11px;
+  left: 17px;
+  color: #ffdf9f;
+  font-size: 1.07rem;
+}
+.btn:disabled {
+  opacity: 0.55;
+}
+.foot {
+  color: white;
+}
+@media (max-width: 800px) {
+  .trainer-familiar {
+    height: 140px;
+  }
+  .studio-side {
+    gap: 14px;
+  }
+}
