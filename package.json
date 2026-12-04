@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/map.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=dist/world.js && node src/build-pages.mjs",
-    "test": "node dist/trainer/tests/run.js"
+    "build": "esbuild src/map.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=dist/world.js && node src/build-pages.mjs && node src/landing-to-dist.mjs",
+    "test": "node dist/trainer/tests/run.js",
+    "landing": "node src/landing-to-dist.mjs"
   },
   "dependencies": {
     "three": "0.173.0"

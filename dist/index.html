@@ -1,262 +1,426 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#25153e" />
-    <meta
-      name="description"
-      content="Explore the Arcane Isles with Nox, learn algorithms, and talk through Codeforces problems."
-    />
-    <title>AlgoQuest · The Arcane Isles</title>
-    <link rel="icon" href="assets/star.svg" />
-    <link rel="preload" href="assets/arcane-sky.webp" as="image" />
-    <link rel="preload" href="assets/nunito.ttf" as="font" crossorigin />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="adventure.css" />
-    <script src="icons.js" defer></script>
-    <script src="voice.js" defer></script>
-    <script src="routes.js" defer></script>
-    <script src="app.js" defer></script>
-    <script src="world.js" defer></script>
-  </head>
-  <body>
-    <div class="world" id="world">
-      <div class="landscape" aria-hidden="true">
-        <div class="region-sky night-sky"></div>
-        <div class="region-sky ice-sky"></div>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <title>AlgoQuest</title>
+  <meta name="description" content="Тренажёр по алгоритмам: три карточки перед уроком, разбор причины каждой ошибки, 18 уроков по 30 секунд и задачи под слабое место.">
+  <meta name="theme-color" content="#2c1860">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AlgoQuest — тренажёр по алгоритмам">
+  <meta property="og:description" content="Тренажёр по алгоритмам: три карточки перед уроком, разбор причины каждой ошибки, 18 уроков по 30 секунд и задачи под слабое место.">
+  <meta property="og:image" content="https://noko31909-crypto.github.io/Verity/assets/og.png">
+  <meta property="og:url" content="https://noko31909-crypto.github.io/Verity/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="landing.css">
+  <link rel="stylesheet" href="lesson-stage.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FF8A1F' d='M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z'/%3E%3C/svg%3E">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC466"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient>
+    <symbol id="star" viewBox="0 0 24 24"><path fill="url(#g)" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path fill="#FFC466" d="M12 2a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 10.5v3.9l1.8 2.7a1 1 0 0 1-.8 1.6H4.5a1 1 0 0 1-.8-1.6l1.8-2.7v-3.9a6.5 6.5 0 0 1 5-6.4v-.6A1.5 1.5 0 0 1 12 2Zm-2.5 17.5h5a2.5 2.5 0 0 1-5 0Z"/></symbol>
+    <symbol id="arr" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="in">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#star"/></svg>AlgoQuest</a>
+    <nav class="links" aria-label="Разделы">
+      <a href="#voyage">Путь ученика</a>
+      <a href="#lessons">Уроки</a>
+      <a href="#how">Как это работает</a>
+      <a class="web-only" href="https://github.com/noko31909-crypto/Verity/releases/latest/download/AlgoQuest.apk">APK</a>
+    </nav>
+    <a class="btn sm" href="map.html" data-wave>Начать</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="stars" data-stars="70"></div>
+    <div class="comet" style="top:18%;--t:15s;--w:-3s"></div>
+    <div class="comet" style="top:34%;--t:21s;--w:-12s;width:80px"></div>
+    <div class="in">
+      <span class="kicker"><i></i>Информатика · алгоритмы</span>
+      <h1>Тренажёр по алгоритмам, который объясняет <span class="ul">каждую ошибку</span></h1>
+      <p class="lead">Три карточки за три минуты. Нокс находит причину ошибки, даёт повторить только неверные карточки и подбирает новую задачу под слабое место.</p>
+      <div class="ctas">
+        <a class="btn" href="map.html" data-wave>Начать тренировку <svg class="arr" width="20" height="20" aria-hidden="true"><use href="#arr"/></svg></a>
+        <a class="btn ghost" href="lessons.html">Уроки за 30 секунд</a>
       </div>
-      <div id="map-scene" aria-label="Interactive island map">
-        <div class="map-loading" aria-hidden="true">
-          <img
-            class="loading-nox"
-            src="assets/map-pieces/familiar.webp"
-            alt=""
-          /><img
-            class="loading-palace"
-            src="assets/map-pieces/palace.webp"
-            alt=""
-          /><img class="loading-pad" src="assets/map-pieces/code.webp" alt="" />
-        </div>
-      </div>
-      <header class="top">
-        <button class="brand" data-open="home" aria-label="AlgoQuest home">
-          <img src="assets/star.svg" alt="" />AlgoQuest
-        </button>
-        <button
-          class="player"
-          data-open="profile"
-          aria-label="View your profile"
-        >
-          <span class="avatar"
-            ><img src="trainer/assets/nox-happy.png" alt="" /></span
-          ><span class="player-body"
-            ><strong data-name>Zhantore</strong
-            ><span class="level-row"
-              ><b id="level">Level 12</b
-              ><span class="meter xp"><i id="xp-bar"></i></span
-              ><small id="xp"></small></span
-          ></span>
-        </button>
-        <div class="resources">
-          <button class="resource" data-open="streak" aria-label="Your streak">
-            <span class="flame" data-art="fire"></span
-            ><b id="streak-top">17</b></button
-          ><button class="resource" data-open="gems" aria-label="Your gems">
-            <span data-art="gem"></span><b id="gem-top">260</b></button
-          ><button
-            class="bell"
-            data-open="notifications"
-            aria-label="Notifications"
-          >
-            <i data-icon="bell"></i><span id="unread"></span></button
-          ><button
-            class="nav-toggle"
-            data-menu
-            aria-controls="main-navigation"
-            aria-label="Open navigation"
-            aria-expanded="false"
-          >
-            <i data-icon="menu"></i>
-          </button>
-        </div>
-      </header>
-      <aside id="main-navigation" class="sidebar" aria-label="Main navigation">
-        <nav>
-          <a class="nav-item selected" href="./" aria-current="page">
-            <i data-icon="home"></i>Home</a
-          ><a class="nav-item" href="learn/"> <i data-icon="book"></i>Learn</a
-          ><a class="nav-item" href="practice/">
-            <i data-icon="code"></i>Practice</a
-          ><a class="nav-item" href="quests/"> <i data-icon="flag"></i>Quests</a
-          ><a class="nav-item" href="leaderboard/">
-            <i data-icon="trophy"></i>Leaderboard</a
-          ><a class="nav-item" href="profile/">
-            <i data-icon="user"></i>Profile
-          </a>
-          <div class="nav-line"></div>
-          <a class="nav-item arena-nav" href="voice/">
-            <i data-icon="mic"></i>Voice Arena
-          </a>
-        </nav>
-      </aside>
-      <button
-        type="button"
-        class="edge-toggle nav-edge"
-        aria-controls="main-navigation"
-        aria-expanded="true"
-        aria-label="Collapse navigation"
-        title="Collapse navigation"
-      >
-        <i data-icon="edge"></i>
-      </button>
-      <main class="map" aria-label="Your learning map">
-        <div class="welcome">
-          <div class="chapter">
-            <span>✦</span> CHAPTER 01 <b>·</b> THE ARCANE ISLES
-          </div>
-          <h1>Welcome back!</h1>
-          <p>Continue your quest and<br />master algorithms.</p>
-          <button class="primary hero-button" data-open="lesson">
-            <i data-icon="play"></i>Continue Learning
-          </button>
-        </div>
-        <button
-          class="map-mark past-mark first-mark"
-          data-open="past-1"
-          aria-label="Review variables"
-        >
-          <i data-icon="check"></i></button
-        ><button
-          class="map-mark past-mark second-mark"
-          data-open="past-2"
-          aria-label="Review loops"
-        >
-          <i data-icon="check"></i>
-        </button>
-        <button
-          class="map-mark current-mark"
-          data-open="lesson"
-          aria-label="Open current lesson"
-        >
-          <i data-icon="code"></i>
-        </button>
-        <button class="lesson-bubble" data-open="lesson">
-          <span
-            ><small>CURRENT LESSON</small><strong id="map-title">Arrays</strong
-            ><em id="map-sub">Lesson 4 of 6</em></span
-          ><b><i data-icon="play"></i></b>
-        </button>
-        <button class="nox-label" data-open="nox">
-          <span class="spark-symbol">✦</span
-          ><span><strong>Nox</strong><small>Your familiar</small></span
-          ><i data-icon="chat"></i>
-        </button>
-      </main>
-      <div
-        class="route-control"
-        title="Scroll, drag or use the arrow keys to explore"
-        role="group"
-        aria-label="Explore the world map"
-      >
-        <span class="map-emblem" aria-hidden="true">✧</span
-        ><span class="route-text"
-          ><small>WORLD MAP <span class="route-count">01 / 03</span></small
-          ><strong class="route-place">The Arcane Isles</strong></span
-        >
-        <div class="route-steps">
-          <button data-step="-1" aria-label="Previous map region" disabled>
-            <svg viewBox="0 0 20 20" fill="none">
-              <path d="m12 5-5 5 5 5" />
-            </svg></button
-          ><button data-step="1" aria-label="Next map region">
-            <svg viewBox="0 0 20 20" fill="none"><path d="m8 5 5 5-5 5" /></svg>
-          </button>
-        </div>
-      </div>
-      <button
-        type="button"
-        class="edge-toggle stats-edge"
-        aria-controls="adventure-stats"
-        aria-expanded="true"
-        aria-label="Collapse adventure stats"
-        title="Collapse adventure stats"
-      >
-        <i data-icon="edge"></i><span>Adventure stats</span>
-      </button>
-      <aside
-        id="adventure-stats"
-        class="stats"
-        aria-label="Your adventure stats"
-      >
-        <section class="card streak">
-          <div class="card-heading">
-            <i class="amber" data-icon="flame"></i>
-            <h2>Daily Streak</h2>
-          </div>
-          <div class="streak-value">
-            <strong id="streak-big">17</strong> days
-          </div>
-          <span class="big-flame" data-art="fire"></span>
-          <div class="week" id="week"></div>
-        </section>
-        <section class="card daily">
-          <div class="card-heading">
-            <i class="peach" data-icon="target"></i>
-            <h2>Daily Goal</h2>
-          </div>
-          <div class="goal-line">
-            <span>Lessons completed</span><b id="daily-count">2 / 3</b>
-          </div>
-          <div class="meter"><i id="daily-fill"></i></div>
-        </section>
-        <section class="card progress">
-          <div class="card-heading">
-            <i class="lilac" data-icon="chart"></i>
-            <h2>Your Progress</h2>
-          </div>
-          <div class="progress-row">
-            <div class="ring"><b id="pct">67%</b></div>
-            <div>
-              <strong>Algorithms<br />Fundamentals</strong
-              ><small id="completed">12 / 18 lessons</small>
-            </div>
-          </div>
-        </section>
-        <section class="card quick">
-          <div class="card-heading">
-            <i class="gold" data-icon="bolt"></i>
-            <h2>Quick Practice</h2>
-          </div>
-          <div class="quick-grid">
-            <button data-open="code"><i data-icon="code"></i>Code</button
-            ><button data-open="logic"><i data-icon="logic"></i>Logic</button
-            ><button data-open="math"><i data-icon="sigma"></i>Math</button>
-          </div>
-        </section>
-        <button class="voice-entry" data-open="voice">
-          <span class="voice-icon"><i data-icon="mic"></i></span
-          ><span><small>CODEFORCES</small><strong>Voice Arena</strong></span
-          ><span class="wave" aria-hidden="true">▂▅▇▃▆▂</span>
-        </button>
-      </aside>
+      <p class="calm">Без регистрации · в браузере и на телефоне</p>
     </div>
-    <dialog id="panel">
-      <div class="dialog-shell">
-        <div class="station-figure" data-relic="book" aria-hidden="true">
-          <span class="station-orbit"></span
-          ><img class="relic-poster" src="assets/relics/book.webp" alt="" />
-          <div class="station-canvas"></div>
-          <span class="relic-sigil">✦</span>
+    <div class="world" aria-hidden="true">
+      <div class="clouds c-back"><span></span></div>
+      <img class="castle" src="assets/castle.webp" alt="" width="620" height="470">
+      <img class="nox-hero" src="assets/nox-hero.webp" alt="" width="417" height="546">
+      <div class="float f1"><b>Похоже, причина: ошибка на единицу</b>Посчитай повторы по одному: 1-й, 2-й, 3-й, 4-й. Сигналов 4.</div>
+      <div class="float f2"><div class="row"><span>Циклы</span><span>32% → 71%</span></div><div class="track"><i style="width:71%"></i></div></div>
+      <div class="clouds c-front"><span></span></div>
+      <div data-sparks="14"></div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="tape" id="tape"></div>
+  </div>
+
+  <section class="voyage" id="voyage" aria-label="Путь ученика: от первой ошибки к освоению навыка">
+    <div class="stage">
+      <div class="stars" data-stars="90"></div>
+      <div class="in">
+        <p class="v-label">(01) Путь ученика · навык «Циклы»</p>
+        <p class="big"><span id="pct">30</span><small>%</small></p>
+        <div class="caps">
+          <p class="cap on">Начало. Модель ещё не знает, что ты умеешь.<small>P(знает) = 30% — стартовая оценка BKT</small></p>
+          <p class="cap">Ответ «3» на вопрос про сигналы.<small>Нокс нашёл причину: ошибка на единицу</small></p>
+          <p class="cap">Повтор карточки и новая задача «для i от 2 до 6».<small>Повтор почти не повышает оценку, новая задача — да</small></p>
+          <p class="cap">Вторая новая задача решена верно.<small>Заблуждение исправлено, навык освоен</small></p>
         </div>
-        <button id="close-panel" aria-label="Close dialog">
-          <i data-icon="close"></i>
-        </button>
-        <div id="panel-content"></div>
       </div>
-    </dialog>
-  </body>
+      <div class="phone" aria-hidden="true">
+        <span class="pill">Повтор № 1</span>
+        <p class="q">Сколько раз прозвучит сигнал по команде «повторить 4 раза»?</p>
+        <div class="opt"><span class="k">1</span>1</div>
+        <div class="opt"><span class="k">2</span>3</div>
+        <div class="opt ok"><span class="k">3</span>4</div>
+        <div class="bub">Верно! На каждом из четырёх повторов звучит один сигнал.</div>
+      </div>
+      <div class="isles" id="isles" aria-hidden="true">
+        <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="route" d=""/></svg>
+        <div class="token" id="token"><img src="assets/nox-happy.webp" alt="" width="240" height="240"></div>
+      </div>
+      <p class="note-s">Пример траектории одного ученика</p>
+    </div>
+  </section>
+
+  <section class="band" id="lessons">
+    <div class="in show">
+      <div>
+        <div class="head rv"><p class="num">(02)</p><h2>Уроки за 30 секунд</h2></div>
+        <p class="sub rv">18 тем от порядка действий до бинарного поиска. В каждом уроке Нокс задаёт вопрос, показывает частую ошибку, разбирает решение по шагам и даёт правило.</p>
+        <div class="topics rv" id="topics"></div>
+        <div class="ctas left rv">
+          <a class="btn" href="lessons.html">Смотреть уроки <svg class="arr" width="20" height="20" aria-hidden="true"><use href="#arr"/></svg></a>
+          <a class="btn ghost web-only" href="https://github.com/noko31909-crypto/Verity/releases/latest/download/AlgoQuest.apk">Скачать APK</a>
+        </div>
+      </div>
+      <div class="demo rv" style="--d:.15s">
+        <div class="pframe"><div class="pfit" id="demo-fit"><div class="lstage" id="demo-stage"></div></div></div>
+        <a class="demo-cap" id="demo-cap" href="lessons.html">Урок</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="how">
+    <div class="in">
+      <div class="head rv"><p class="num">(03)</p><h2>Ошибка полезна, когда понятна её причина</h2></div>
+      <p class="sub rv">Обычная викторина говорит только «неверно». AlgoQuest объясняет, какое заблуждение стоит за ответом, и тренирует именно его.</p>
+      <div class="steps">
+        <article class="card step rv" style="--d:0s">
+          <div class="n">01</div>
+          <h3>Ответь на карточку</h3>
+          <p>По одному вопросу. Выбери вариант и подтверди: без выбора дальше не пройти.</p>
+          <div class="mock">
+            <div>Сколько раз прозвучит сигнал по команде «повторить 4 раза»?</div>
+            <div class="opt"><span class="k">1</span>1</div>
+            <div class="opt sel"><span class="k">2</span>3</div>
+            <div class="opt"><span class="k">3</span>4</div>
+          </div>
+        </article>
+        <article class="card step rv" style="--d:.12s">
+          <div class="n">02</div>
+          <h3>Узнай причину</h3>
+          <p>Каждый неверный вариант связан с типичным заблуждением. Нокс объясняет его простыми словами.</p>
+          <div class="mock"><div class="bub">Похоже, это <span class="hl">ошибка на единицу</span>. Повторов ровно 4, на каждом по сигналу.</div></div>
+        </article>
+        <article class="card step rv" style="--d:.24s">
+          <div class="n">03</div>
+          <h3>Закрепи</h3>
+          <p>Повтори только ошибки, потом реши новые задачи, которые модель подобрала под слабое место.</p>
+          <div class="mock">
+            <div class="path"><span class="dot ok"><svg width="16" height="16"><use href="#check"/></svg></span><span class="line"></span><span class="dot bad"><svg width="14" height="14"><use href="#cross"/></svg></span><span class="line"></span><span class="dot now">3</span></div>
+            <div>Новая задача: «для i от 2 до 6 включительно: подать сигнал»</div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="in show">
+      <div>
+        <div class="head rv"><p class="num">(04)</p><h2>Как на уроке, только с разбором</h2></div>
+        <p class="sub rv">Основной сценарий сделан точно по заданию: результат и история раундов всегда на виду.</p>
+        <ul class="ticks rv">
+          <li>Результат «X из 3» после основной попытки</li>
+          <li>Повтор только тех карточек, где была ошибка, пока все не будут решены</li>
+          <li>История каждого раунда: сколько верно и сколько карточек</li>
+          <li>Клавиши 1, 2, 3 и Enter для быстрой тренировки</li>
+        </ul>
+      </div>
+      <div class="screen lift rv" style="--d:.15s" aria-hidden="true">
+        <span class="pill">Основная попытка</span>
+        <p class="q">Зачёт дают при балле ≥ 70. Что получит ученик с 70 баллами?</p>
+        <div class="opt ok"><span class="k">1</span>Зачёт</div>
+        <div class="opt bad"><span class="k">2</span>Незачёт</div>
+        <div class="who">
+          <img src="assets/nox-confused.webp" alt="" width="64" height="64">
+          <div class="bub">Знак ≥ читается «больше <span class="hl">или равно</span>». 70 ≥ 70 верно, значит, зачёт.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="in show flip">
+      <div>
+        <div class="head rv"><p class="num">(05)</p><h2>Нокс знает типичные ошибки</h2></div>
+        <p class="sub rv">Для каждого неверного варианта записана своя причина. Тренажёр показывает её сразу после ответа, а в итоге собирает список найденных причин.</p>
+      </div>
+      <div class="card scroll rv" style="--d:.15s">
+        <table>
+          <thead><tr><th>Вопрос</th><th>Ответ</th><th>Причина</th></tr></thead>
+          <tbody>
+            <tr><td><code>x = x + 2</code></td><td>3</td><td>Кажется, что присваивание не меняет переменную</td></tr>
+            <tr><td><code>x = x + 2</code></td><td>6</td><td>Перепутана операция</td></tr>
+            <tr><td><code>повторить 4</code></td><td>1</td><td>Тело цикла будто выполняется один раз</td></tr>
+            <tr><td><code>повторить 4</code></td><td>3</td><td>Ошибка на единицу</td></tr>
+            <tr><td><code>≥ 70</code></td><td>Незачёт</td><td>Знак ≥ перепутан со знаком &gt;</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="in show">
+      <div>
+        <div class="head rv"><p class="num">(06)</p><h2>Модель знаний считает честно</h2></div>
+        <p class="sub rv">Bayesian Knowledge Tracing после каждого ответа пересчитывает вероятность, что навык освоен. Верный ответ на повторе почти не повышает оценку: правильный вариант ты уже видел.</p>
+        <ul class="ticks rv">
+          <li>Три навыка: присваивание, циклы, сравнения</li>
+          <li>Задачи «Закрепить» подбираются под неисправленное заблуждение</li>
+          <li>Заблуждение считается исправленным после двух новых верных задач</li>
+        </ul>
+      </div>
+      <div class="card rv" style="--d:.15s">
+        <div class="ringrow">
+          <div class="ring"><span>71%</span></div>
+          <div><b style="font-size:19px">Основы алгоритмов</b><br><span style="color:var(--muted);font-size:15px">пример после тренировки</span></div>
+        </div>
+        <div class="sk grow"><div class="row"><span>Присваивание</span><span>84%</span></div><div class="track"><i style="--w:84%"></i></div></div>
+        <div class="sk grow"><div class="row"><span>Циклы</span><span>71%</span></div><div class="track"><i style="--w:71%;--d:.15s"></i></div></div>
+        <div class="sk grow"><div class="row"><span>Сравнения</span><span>58%</span></div><div class="track"><i style="--w:58%;--d:.3s"></i></div></div>
+        <div class="formula">P(L|верно) = P(L)(1−S) / [P(L)(1−S) + (1−P(L))G]
+P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="in show flip">
+      <div>
+        <div class="head rv"><p class="num">(07)</p><h2>«Покажи по шагам»</h2></div>
+        <p class="sub rv">После ответа можно пройти задачу шаг за шагом: как меняется переменная, сколько раз выполнился цикл и где граница у сравнения.</p>
+      </div>
+      <div class="card rv" style="--d:.15s" aria-hidden="true">
+        <div class="code">  x = 3
+▶ x = x + 2      <b>x = 5</b></div>
+        <div class="bells"><span style="--i:0"><svg width="26" height="26"><use href="#bell"/></svg></span><span style="--i:1"><svg width="26" height="26"><use href="#bell"/></svg></span><span style="--i:2"><svg width="26" height="26"><use href="#bell"/></svg></span><span style="--i:3"><svg width="26" height="26"><use href="#bell"/></svg></span></div>
+        <div class="trio">
+          <div class="np f">69 ≥ 70<br>Незачёт</div>
+          <div class="np p me">70 ≥ 70<br>Зачёт</div>
+          <div class="np p">71 ≥ 70<br>Зачёт</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="faq">
+    <div class="in">
+      <div class="head rv"><p class="num">(08)</p><h2>Вопросы</h2></div>
+      <div class="faq rv">
+        <details><summary>Нужна регистрация?</summary><p>Нет. Тренажёр открывается в браузере и сразу готов к работе, на компьютере и на телефоне.</p></details>
+        <details><summary>Это нейросеть?</summary><p>Нет. Разбор ошибок и подбор задач работают по прозрачным правилам и формуле BKT прямо в браузере. Каждое правило проверено автотестами, а ответы в новых задачах вычисляет программа.</p></details>
+        <details><summary>Откуда берутся новые задачи?</summary><p>Их создаёт генератор по шаблонам навыка. Модель выбирает навык и заблуждение, которое ещё не исправлено, и не повторяет задачи, которые ты уже видел.</p></details>
+        <details><summary>Сохраняется ли прогресс?</summary><p>Прогресс хранится до перезагрузки страницы. Кнопка «Начать заново» очищает историю.</p></details>
+        <details><summary>Кто сделал AlgoQuest?</summary><p>Команда школьной лиги хакатона Co-Pilot School Final 2026, направление EdTech.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band final">
+    <div class="in">
+      <div class="card rv">
+        <img src="assets/nox-celebrating.webp" alt="Нокс празднует" width="360" height="360">
+        <div>
+          <h2>Три минуты, и ты знаешь, где ошибаешься</h2>
+          <p class="sub" style="margin-bottom:24px">Пройди три карточки перед уроком. Нокс уже ждёт.</p>
+          <div class="ctas left"><a class="btn" href="map.html" data-wave>Начать тренировку <svg class="arr" width="20" height="20" aria-hidden="true"><use href="#arr"/></svg></a><a class="btn ghost web-only" href="https://github.com/noko31909-crypto/Verity/releases/latest/download/AlgoQuest.apk">Скачать APK для Android</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    <div class="cols">
+      <div><a class="brand" href="#top" style="margin-bottom:10px">AlgoQuest</a><p>Тренажёр по алгоритмам с разбором причин ошибок.</p></div>
+      <div><h4>Тренажёр</h4><a href="map.html" data-wave>Начать</a><a href="lessons.html">Уроки за 30 секунд</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></div>
+      <div><h4>Проект</h4><p>Co-Pilot School Final 2026</p><p>Школьная лига · EdTech</p></div>
+      <div><h4>Код</h4><a href="https://github.com/noko31909-crypto/Verity">GitHub</a><a class="web-only" href="https://github.com/noko31909-crypto/Verity/releases/latest/download/AlgoQuest.apk">Скачать APK</a><a href="map.html" data-wave>Демо</a></div>
+    </div>
+    <div class="word" aria-hidden="true">AlgoQuest</div>
+    <p class="copy">© 2026 AlgoQuest. Нокс — маскот проекта.</p>
+  </div>
+</footer>
+
+<div class="wave" id="wave" aria-hidden="true"></div>
+
+<script src="js/native.js"></script>
+<script src="js/lessons.js"></script>
+<script>
+{
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seed = 7;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+
+  // звёзды и искры
+  document.querySelectorAll('[data-stars]').forEach(box => {
+    const n = +box.dataset.stars;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('i');
+      s.style.cssText = `left:${rnd() * 100}%;top:${rnd() * 80}%;--t:${2 + rnd() * 3}s;--w:${-rnd() * 4}s;transform:scale(${.5 + rnd()})`;
+      box.append(s);
+    }
+  });
+  document.querySelectorAll('[data-sparks]').forEach(box => {
+    const n = +box.dataset.sparks;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('span');
+      s.className = 'spark';
+      s.style.cssText = `left:${4 + rnd() * 92}%;--t:${7 + rnd() * 7}s;--w:${-rnd() * 12}s;width:${3 + rnd() * 5}px;height:${3 + rnd() * 5}px`;
+      box.append(s);
+    }
+  });
+
+  // бегущая строка: пауза при наведении
+  const words = ['Присваивание', 'Циклы', 'Сравнения', 'Ошибка на единицу', 'Повтор ошибок', 'BKT'];
+  const tape = document.getElementById('tape');
+  const group = words.map(w => `<span>${w}<svg aria-hidden="true"><use href="#star"/></svg></span>`).join('');
+  tape.innerHTML = group + group;
+  tape.addEventListener('mouseenter', () => tape.style.animationPlayState = 'paused');
+  tape.addEventListener('mouseleave', () => tape.style.animationPlayState = '');
+
+  // шапка после прокрутки
+  const nav = document.getElementById('nav');
+  const onNav = () => nav.classList.toggle('scrolled', scrollY > 20);
+  addEventListener('scroll', onNav, { passive: true }); onNav();
+
+  // появление при прокрутке
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  // путешествие: прокрутка управляет числом, островами, Ноксом, телефоном и небом
+  const voyage = document.getElementById('voyage');
+  const isles = document.getElementById('isles');
+  const token = document.getElementById('token');
+  const pct = document.getElementById('pct');
+  const caps = [...voyage.querySelectorAll('.cap')];
+  const pts = [[8, 70], [29, 38], [50, 66], [71, 34], [92, 56]];
+  const names = ['Старт', 'Ответ', 'Причина', 'Повтор', 'Освоено'];
+  const levels = [30, 34, 52, 78, 95];
+  document.getElementById('route').setAttribute('d', pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' '));
+  const isleEls = pts.map((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'isle';
+    d.style.left = p[0] + '%'; d.style.top = p[1] + '%';
+    d.innerHTML = `<div class="rock"><span class="node">${i + 1}</span></div><b>${names[i]}</b>`;
+    isles.append(d);
+    return d;
+  });
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  let ticking = false;
+  function scene() {
+    ticking = false;
+    const r = voyage.getBoundingClientRect();
+    const total = voyage.offsetHeight - innerHeight;
+    const p = reduce ? 1 : clamp(-r.top / total, 0, 1);
+    const seg = p * (pts.length - 1);
+    const i = Math.min(Math.floor(seg), pts.length - 2);
+    const t = seg - i;
+    const x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t;
+    const y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t;
+    token.style.left = x + '%'; token.style.top = y + '%';
+    pct.textContent = Math.round(levels[i] + (levels[i + 1] - levels[i]) * t);
+    isleEls.forEach((el, k) => el.classList.toggle('lit', seg >= k - 0.02));
+    const c = Math.min(3, Math.floor(p * 4));
+    caps.forEach((el, k) => el.classList.toggle('on', k === c));
+    voyage.style.setProperty('--deep', p.toFixed(3));
+    voyage.style.setProperty('--phone', clamp((p - 0.3) / 0.2, 0, 1).toFixed(3));
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(scene); } }, { passive: true });
+  addEventListener('resize', scene);
+  scene();
+
+
+  // уроки на лендинге: темы и живой урок в рамке телефона
+  const LS = window.Lessons;
+  if (LS) {
+    const topics = document.getElementById('topics');
+    LS.LESSONS.forEach(x => {
+      const a = document.createElement('a');
+      a.className = 'topic'; a.href = 'lessons.html?lesson=' + x.id;
+      const n = document.createElement('b'); n.textContent = x.id;
+      a.append(n, document.createTextNode(x.title));
+      topics.append(a);
+    });
+    const order = [8, 1, 16, 5, 18, 6];
+    const fit = document.getElementById('demo-fit'), stage = document.getElementById('demo-stage'), capEl = document.getElementById('demo-cap');
+    const fitScale = () => { stage.style.transform = `scale(${fit.clientWidth / 720})`; };
+    new ResizeObserver(fitScale).observe(fit);
+    let k = 0, t0 = 0, lt = 0, running = false, rafId = 0;
+    const show = () => { const L = LS.LESSONS.find(x => x.id === order[k]); capEl.textContent = `Урок ${L.id} · ${L.title} — смотреть`; capEl.href = 'lessons.html?lesson=' + L.id; return L; };
+    let cur = show();
+    if (reduce) { LS.render(stage, cur, 27); }
+    else {
+      const tick = now => {
+        if (!running) return;
+        lt += (now - t0) / 1000; t0 = now;
+        if (lt >= LS.DURATION) { lt = 0; k = (k + 1) % order.length; cur = show(); }
+        LS.render(stage, cur, lt);
+        rafId = requestAnimationFrame(tick);
+      };
+      new IntersectionObserver(es => es.forEach(e => {
+        running = e.isIntersecting;
+        if (running) { t0 = performance.now(); cancelAnimationFrame(rafId); rafId = requestAnimationFrame(tick); }
+      })).observe(fit);
+      LS.render(stage, cur, 0);
+    }
+  }
+
+  // переход-волна на тренажёр
+  const wave = document.getElementById('wave');
+  document.querySelectorAll('[data-wave]').forEach(a => a.addEventListener('click', e => {
+    if (reduce || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    wave.classList.add('go');
+    setTimeout(() => { location.href = a.href; }, 640);
+  }));
+  addEventListener('pageshow', () => wave.classList.remove('go'));
+}
+</script>
+</body>
 </html>

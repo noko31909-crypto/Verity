@@ -1,0 +1,36 @@
+// Кладёт лендинг и уроки из корня репозитория в dist/, перед 3D-миром.
+// dist/index.html — лендинг, dist/map.html — 3D-мир, dist/lessons.html — уроки за 30 секунд.
+// Запуск: node src/landing-to-dist.mjs (входит в npm run build).
+import { readFile, writeFile, mkdir, cp } from "node:fs/promises";
+
+const root = new URL("../", import.meta.url);
+const dist = new URL("../dist/", import.meta.url);
+const at = (base, p) => new URL(p, base);
+
+async function page(src, dst, replacements) {
+  let html = await readFile(at(root, src), "utf8");
+  for (const [from, to] of replacements) html = html.split(from).join(to);
+  await writeFile(at(dist, dst), html);
+}
+
+// лендинг: «Начать» ведёт в 3D-мир
+await page("index.html", "index.html", [['href="app.html"', 'href="map.html"']]);
+
+// уроки: тренажёр в dist лежит в trainer/
+await page("lessons.html", "lessons.html", [['href="app.html"', 'href="trainer/index.html"']]);
+
+for (const f of ["landing.css", "lessons.css", "lesson-stage.css"]) await cp(at(root, f), at(dist, f));
+
+await mkdir(at(dist, "js/"), { recursive: true });
+for (const f of ["js/lessons.js", "js/native.js"]) await cp(at(root, f), at(dist, f));
+
+await mkdir(at(dist, "assets/fonts/"), { recursive: true });
+for (const f of [
+  "assets/fonts/Nunito.woff", "assets/castle.webp", "assets/nox-hero.webp", "assets/og.png", "assets/apple-touch-icon.png",
+  "assets/nox-happy.webp", "assets/nox-thinking.webp", "assets/nox-confused.webp", "assets/nox-sad.webp",
+  "assets/nox-excited.webp", "assets/nox-playful.webp", "assets/nox-celebrating.webp"
+]) await cp(at(root, f), at(dist, f));
+
+await cp(at(root, "videos/"), at(dist, "videos/"), { recursive: true });
+
+console.log("Лендинг и уроки скопированы в dist/");
