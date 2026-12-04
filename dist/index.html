@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="claude:viewport-fit-sides" content="cover">
+  <script src="js/perf.js"></script>
   <title>AlgoQuest</title>
   <meta name="description" content="Тренажёр по алгоритмам: три карточки перед уроком, разбор причины каждой ошибки, 18 уроков по 30 секунд и задачи под слабое место.">
   <meta name="theme-color" content="#2c1860">
@@ -297,7 +298,7 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
 
   // звёзды и искры
   document.querySelectorAll('[data-stars]').forEach(box => {
-    const n = +box.dataset.stars;
+    const n = Math.round(+box.dataset.stars * (window.__AQ_LITE ? .4 : 1));
     for (let i = 0; i < n; i++) {
       const s = document.createElement('i');
       s.style.cssText = `left:${rnd() * 100}%;top:${rnd() * 80}%;--t:${2 + rnd() * 3}s;--w:${-rnd() * 4}s;transform:scale(${.5 + rnd()})`;
@@ -305,7 +306,7 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
     }
   });
   document.querySelectorAll('[data-sparks]').forEach(box => {
-    const n = +box.dataset.sparks;
+    const n = Math.round(+box.dataset.sparks * (window.__AQ_LITE ? .5 : 1));
     for (let i = 0; i < n; i++) {
       const s = document.createElement('span');
       s.className = 'spark';
@@ -332,6 +333,10 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
     if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); }
   }), { rootMargin: '0px 0px -12% 0px' });
   document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  // анимации за пределами экрана стоят на паузе
+  const pauseIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '120px 0px' });
+  document.querySelectorAll('.hero, .marquee, .voyage, #lessons, footer').forEach(el => pauseIO.observe(el));
 
   // путешествие: прокрутка управляет числом, островами, Ноксом, телефоном и небом
   const voyage = document.getElementById('voyage');
@@ -396,12 +401,14 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
     let cur = show();
     if (reduce) { LS.render(stage, cur, 27); }
     else {
+      // урок перерисовывается 30 раз в секунду: глазу хватает, телефону легче
       const tick = now => {
         if (!running) return;
-        lt += (now - t0) / 1000; t0 = now;
+        rafId = requestAnimationFrame(tick);
+        if (now - t0 < 33) return;
+        lt += Math.min(now - t0, 100) / 1000; t0 = now;
         if (lt >= LS.DURATION) { lt = 0; k = (k + 1) % order.length; cur = show(); }
         LS.render(stage, cur, lt);
-        rafId = requestAnimationFrame(tick);
       };
       new IntersectionObserver(es => es.forEach(e => {
         running = e.isIntersecting;

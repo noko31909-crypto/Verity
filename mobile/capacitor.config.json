@@ -4,6 +4,7 @@
   "webDir": "www",
   "backgroundColor": "#2c1860",
   "android": {
-    "backgroundColor": "#2c1860"
+    "backgroundColor": "#2c1860",
+    "webContentsDebuggingEnabled": false
   }
 }
