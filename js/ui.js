@@ -34,6 +34,41 @@
     return el;
   }
 
+  const ICONS = {
+    map: { d: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14' },
+    flag: { d: 'M5 21V4m0 0h11l-2 4 2 4H5' },
+    spark: { d: 'M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z', fill: true },
+    check: { d: 'M5 12.5l4.5 4.5L19 7.5' },
+    cross: { d: 'M6 6l12 12M18 6 6 18' },
+    bell: { d: 'M12 2a1.5 1.5 0 0 1 1.5 1.5v.6a6.5 6.5 0 0 1 5 6.4v3.9l1.8 2.7a1 1 0 0 1-.8 1.6H4.5a1 1 0 0 1-.8-1.6l1.8-2.7v-3.9a6.5 6.5 0 0 1 5-6.4v-.6A1.5 1.5 0 0 1 12 2zm-2.5 17.5h5a2.5 2.5 0 0 1-5 0z', fill: true },
+    search: { d: 'M11 4a7 7 0 1 0 0 14 7 7 0 1 0 0-14zM20 20l-4-4' },
+    list: { d: 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01' },
+    chart: { d: 'M4 20V11M10 20V4M16 20v-6M2 20h20' },
+    target: { d: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9zM12 11.2a.8.8 0 1 0 0 1.6.8.8 0 1 0 0-1.6z' },
+    flame: { d: 'M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2.4 1.2-4 2.5-5.3.3 1.8.5 3.3 1.5 4.3 0-3.5 1-7 1-10z', fill: true },
+    gem: { d: 'M6 3h12l4 6-10 12L2 9z', fill: true }
+  };
+
+  function icon(name, size) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const def = ICONS[name];
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', size || 18);
+    svg.setAttribute('height', size || 18);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', 'i i-' + name);
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', def.d);
+    if (def.fill) { path.setAttribute('fill', 'currentColor'); }
+    else {
+      path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'currentColor');
+      path.setAttribute('stroke-width', '2.4'); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
+    }
+    svg.append(path);
+    return svg;
+  }
+
   function beep() {
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -88,7 +123,7 @@
     for (let i = 0; i < total; i++) {
       if (i > 0) items.push(h('span', { class: 'link' + (i <= results.length ? ' done' : '') }));
       let cls = 'node', label = i + 1;
-      if (i < results.length) { cls += results[i] ? ' ok' : ' bad'; label = results[i] ? '✓' : '✗'; }
+      if (i < results.length) { cls += results[i] ? ' ok' : ' bad'; label = icon(results[i] ? 'check' : 'cross', 18); }
       else if (i === idx && !locked) cls += ' now';
       items.push(h('span', { class: cls }, label));
     }
@@ -99,8 +134,8 @@
     return h('div', { class: 'options', role: 'radiogroup', 'aria-label': 'Варианты ответа' },
       task.options.map((o, i) => {
         let cls = 'opt', mark = null;
-        if (locked && o === task.answer) { cls += ' correct'; mark = '✓'; }
-        else if (locked && o === selected) { cls += ' wrong'; mark = '✗'; }
+        if (locked && o === task.answer) { cls += ' correct'; mark = icon('check', 20); }
+        else if (locked && o === selected) { cls += ' wrong'; mark = icon('cross', 20); }
         return h('button', {
           class: cls, role: 'radio', 'aria-checked': String(o === selected),
           disabled: locked, onclick: () => onPick(o)
@@ -110,7 +145,7 @@
 
   function feedbackBubble(task, selected, correct, misconception) {
     return noxSays(correct ? 'happy' : 'confused',
-      correct ? h('b', { class: 'ok' }, 'Верно! ✨') : h('b', { class: 'bad' }, 'Неверно. Правильный ответ: ' + task.answer),
+      correct ? h('b', { class: 'ok' }, 'Верно!') : h('b', { class: 'bad' }, 'Неверно. Правильный ответ: ' + task.answer),
       h('p', null, task.explain),
       !correct && misconception && h('div', { class: 'why' },
         h('b', null, 'Похоже, причина: ' + misconception.title), h('p', null, misconception.hint)));
@@ -129,11 +164,11 @@
     if (task.type === 'compare') {
       body = h('div', { class: 'nline' }, steps.slice(0, i + 1).map(st =>
         h('div', { class: 'npt ' + (st.pass ? 'pass' : 'fail') + (st.highlight ? ' me' : '') },
-          st.line, h('br'), st.pass ? '✅ Зачёт' : '❌ Незачёт')));
+          st.line, h('br'), icon(st.pass ? 'check' : 'cross', 14), st.pass ? ' Зачёт' : ' Незачёт')));
     } else if (task.type === 'loop') {
       body = [
         h('div', { class: 'code' }, s.line),
-        h('div', { class: 'bells', 'aria-label': 'Сигналов: ' + s.vars['сигналов'] }, '🔔'.repeat(s.vars['сигналов']))
+        h('div', { class: 'bells', role: 'img', 'aria-label': 'Сигналов: ' + s.vars['сигналов'] }, Array.from({ length: s.vars['сигналов'] }, () => icon('bell', 26)))
       ];
     } else {
       body = [
@@ -159,7 +194,7 @@
       app.trace = open ? null : { key, step: 0 };
       if (!open && key.type === 'loop') beep();
       render();
-    } }, open ? 'Скрыть шаги' : '🔍 Покажи по шагам');
+    } }, open ? 'Скрыть шаги' : [icon('search', 18), 'Покажи по шагам']);
   }
 
   // ---------- основной режим (строго по заданию) ----------
@@ -179,7 +214,7 @@
 
     return [
       h('div', { class: 'quest-head' },
-        h('span', { class: 'pill' }, '🗺️ ' + Quiz.roundLabel(g.round)),
+        h('span', { class: 'pill' }, icon('map', 16), Quiz.roundLabel(g.round)),
         h('span', { class: 'counter' }, 'Вопрос ' + (g.idx + 1) + ' из ' + g.queue.length)),
       path(g.queue.length, results, g.idx, locked),
       locked ? feedbackBubble(card, g.selected, g.lastCorrect, misconception) : noxSays('thinking', tip),
@@ -206,22 +241,22 @@
     else if (finished) { mood = 'celebrating'; line = 'Все ошибки исправлены.'; }
 
     return [
-      h('div', { class: 'quest-head' }, h('span', { class: 'pill' }, '🏁 ' + label)),
+      h('div', { class: 'quest-head' }, h('span', { class: 'pill' }, icon('flag', 16), label)),
       h('div', { class: 'result-hero' + (mood === 'celebrating' ? ' big' : '') },
         nox(mood),
         h('div', null,
           h('p', { class: 'score' }, last.correct + ' из ' + last.total, h('small', null, 'верных')),
-          finished ? h('p', { class: 'congrats' }, '🎉 Тренировка завершена!') : null,
+          finished ? h('p', { class: 'congrats' }, icon('spark', 20), 'Тренировка завершена!') : null,
           h('p', { class: 'verdict-line' }, line))),
 
-      h('h3', null, '📜 История раундов'),
+      h('h3', null, icon('list', 18), 'История раундов'),
       h('table', null,
         h('thead', null, h('tr', null, h('th', null, 'Раунд'), h('th', null, 'Верно'), h('th', null, 'Карточек'))),
         h('tbody', null, g.history.map((r, i) => h('tr', { class: i === g.history.length - 1 ? 'last' : null },
           h('td', null, Quiz.roundLabel(r.round)), h('td', { class: 'n' }, r.correct), h('td', { class: 'n' }, r.total))))),
 
       mis.length > 0 && [
-        h('h3', null, '🔎 Найденные причины ошибок'),
+        h('h3', null, icon('search', 18), 'Найденные причины ошибок'),
         h('ul', { class: 'causes' }, mis.map(x => h('li', null, x.title + (x.count > 1 ? ' (×' + x.count + ')' : ''))))
       ],
 
@@ -245,10 +280,10 @@
 
   function practiceScreen(p) {
     const t = p.task;
-    const tag = h('span', { class: 'pill practice' }, '✨ Закрепление · ' + Diagnosis.SKILLS[t.skill]);
+    const tag = h('span', { class: 'pill practice' }, icon('spark', 14), 'Закрепление · ' + Diagnosis.SKILLS[t.skill]);
     if (p.phase === 'done') {
       return [
-        h('div', { class: 'quest-head' }, h('span', { class: 'pill practice' }, '✨ Закрепление')),
+        h('div', { class: 'quest-head' }, h('span', { class: 'pill practice' }, icon('spark', 14), 'Закрепление')),
         h('div', { class: 'result-hero' },
           nox(p.correct === PRACTICE_SIZE ? 'excited' : 'playful'),
           h('div', null,
@@ -289,7 +324,7 @@
 
     side.replaceChildren(
       h('section', { class: 'panel' },
-        h('h2', { class: 'card-title' }, h('span', { class: 'ico' }, '📊'), 'Освоение навыков'),
+        h('h2', { class: 'card-title' }, h('span', { class: 'ico' }, icon('chart', 22)), 'Освоение навыков'),
         h('div', { class: 'ring-row' },
           h('div', { class: 'ring', style: '--p:' + avg }, h('span', null, avg + '%')),
           h('div', { class: 'ring-text' }, h('b', null, 'Основы алгоритмов'),
@@ -302,15 +337,15 @@
               h('i', { style: 'width:' + pct + '%' })));
         })),
       h('section', { class: 'panel' },
-        h('h2', { class: 'card-title' }, h('span', { class: 'ico' }, '🎯'), 'Цель тренировки'),
+        h('h2', { class: 'card-title' }, h('span', { class: 'ico' }, icon('target', 22)), 'Цель тренировки'),
         h('div', { class: 'big-num' }, solved + ' / ' + Quiz.CARDS.length, h('small', null, ' карточки решены')),
         h('div', { class: 'track' }, h('i', { style: 'width:' + Math.round(solved / Quiz.CARDS.length * 100) + '%' }))),
       h('section', { class: 'panel streak' },
         h('div', null,
-          h('h2', { class: 'card-title' }, h('span', { class: 'ico' }, '🔥'), 'Серия'),
+          h('h2', { class: 'card-title' }, h('span', { class: 'ico' }, icon('flame', 22)), 'Серия'),
           h('div', { class: 'big-num' }, st.cur, h('small', null, ' подряд верно')),
           h('div', { class: 'hint' }, 'Лучшая: ' + st.best)),
-        h('div', { class: 'flame', 'aria-hidden': 'true' }, '🔥'))
+        h('div', { class: 'flame' }, icon('flame', 48)))
     );
   }
 
@@ -318,8 +353,8 @@
     const g = app.game;
     const correct = correctness().filter(Boolean).length;
     chips.replaceChildren(
-      h('span', { class: 'chip' }, h('span', { class: 'ico' }, '🗺️'), app.practice ? 'Закрепление' : Quiz.roundLabel(g.round)),
-      h('span', { class: 'chip', title: 'Всего верных ответов' }, h('span', { class: 'ico' }, '💎'), correct)
+      h('span', { class: 'chip' }, h('span', { class: 'ico' }, icon('map', 18)), app.practice ? 'Закрепление' : Quiz.roundLabel(g.round)),
+      h('span', { class: 'chip', title: 'Всего верных ответов' }, h('span', { class: 'ico gem' }, icon('gem', 18)), correct)
     );
   }
 
