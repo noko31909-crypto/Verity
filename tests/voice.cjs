@@ -57,6 +57,7 @@ for (const model of ["openai","device","qwen"]) {
       await page.submit("Could both pieces be even?");
       await page.submit("What about two?");
       assert.match(calls[0].topic.problem,/Watermelon/);
+      assert.match(calls[0].topic.problem,/2 → NO/);
       assert.deepEqual(Array.from(calls[1].messages,m=>m.role),["user","assistant","user"]);
       assert.equal(calls[1].messages[1].content,"Response to Could both pieces be even?");
       assert.match(page.el("#thread").textContent,/Response to What about two/);
