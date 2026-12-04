@@ -1,3 +1,4 @@
+@font-face { font-family: "Nunito"; src: url("assets/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
 :root {
   --night: #1A0F2E;
   --deep: #3A2270;
@@ -179,3 +180,6 @@ tr.last td { color: var(--amber); }
 .bells { color: var(--amber); display: flex; gap: 6px; flex-wrap: wrap; }
 .node .i { width: 18px; height: 18px; }
 .btn.ghost .i { margin-right: 2px; }
+.head-right { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.chip.link { text-decoration: none; color: var(--cream); border-color: rgba(255,196,102,.45); }
+.chip.link:hover { border-color: var(--amber); }

@@ -6,9 +6,6 @@
   <meta name="claude:viewport-fit-sides" content="cover">
   <title>AlgoQuest</title>
   <meta name="description" content="Тренажёр по алгоритмам: три карточки перед уроком, разбор причины каждой ошибки и задачи под слабое место.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="landing.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FF8A1F' d='M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z'/%3E%3C/svg%3E">
 </head>
@@ -29,6 +26,7 @@
     <a class="brand" href="#top"><svg aria-hidden="true"><use href="#star"/></svg>AlgoQuest</a>
     <nav class="links" aria-label="Разделы">
       <a href="#voyage">Путь ученика</a>
+      <a href="lessons.html">Уроки</a>
       <a href="#how">Как это работает</a>
       <a href="#faq">Вопросы</a>
     </nav>
@@ -47,7 +45,7 @@
       <p class="lead">Три карточки за три минуты. Нокс находит причину ошибки, даёт повторить только неверные карточки и подбирает новую задачу под слабое место.</p>
       <div class="ctas">
         <a class="btn" href="app.html" data-wave>Начать тренировку <svg class="arr" width="20" height="20" aria-hidden="true"><use href="#arr"/></svg></a>
-        <a class="btn ghost" href="#voyage">Посмотреть путь ученика</a>
+        <a class="btn ghost" href="lessons.html">Уроки за 30 секунд</a>
       </div>
       <p class="calm">Без регистрации · в браузере и на телефоне</p>
     </div>
@@ -251,7 +249,7 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
   <div class="in">
     <div class="cols">
       <div><a class="brand" href="#top" style="margin-bottom:10px">AlgoQuest</a><p>Тренажёр по алгоритмам с разбором причин ошибок.</p></div>
-      <div><h4>Тренажёр</h4><a href="app.html" data-wave>Начать</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></div>
+      <div><h4>Тренажёр</h4><a href="app.html" data-wave>Начать</a><a href="lessons.html">Уроки за 30 секунд</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></div>
       <div><h4>Проект</h4><p>Co-Pilot School Final 2026</p><p>Школьная лига · EdTech</p></div>
       <div><h4>Код</h4><a href="https://github.com/noko31909-crypto/unoficial">GitHub</a><a href="app.html" data-wave>Демо</a></div>
     </div>
@@ -262,6 +260,7 @@ P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
 
 <div class="wave" id="wave" aria-hidden="true"></div>
 
+<script src="js/native.js"></script>
 <script>
 {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
