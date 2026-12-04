@@ -91,11 +91,11 @@
           h('b', { class: ok ? 'ok' : 'bad' }, ok ? 'Верно!' : 'Неверно. Правильный ответ: ' + t.answer),
           h('p', {}, t.explain),
           !ok && h('div', { class: 'why' }, h('b', {}, 'Похоже, причина: ' + t.misconceptions[selected].title), h('p', {}, t.misconceptions[selected].hint))),
-      h('p', { class: 'q' }, text),
+      h('p', { class: 'q', translate: 'no' }, text),
       code && h('pre', { class: 'program', tabindex: 0, 'aria-label': 'Код программы' }, code),
       h('div', { class: 'options', role: 'radiogroup', 'aria-label': 'Варианты ответа' }, t.options.map((o, i) => h('button', {
         class: 'opt' + (locked && o === t.answer ? ' correct' : locked && o === selected ? ' wrong' : ''),
-        role: 'radio', 'aria-checked': String(o === selected), disabled: locked, onclick: () => pick(o)
+        translate: 'no', role: 'radio', 'aria-checked': String(o === selected), disabled: locked, onclick: () => pick(o)
       }, h('span', { class: 'num' }, String(i + 1)), h('span', { class: 'val' }, o),
       locked && o === t.answer && h('span', { class: 'mark' }, '✓'), locked && o === selected && !ok && h('span', { class: 'mark' }, '✗')))),
       h('div', { class: 'actions' }, h('button', { class: 'btn', id: 'primary', disabled: !locked && selected === null, onclick: primary },

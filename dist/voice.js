@@ -136,7 +136,7 @@ function runVoice() {
   stopVoice();
   const v = (voiceSession ??= {
     idx: 0,
-    lang: /^ru/i.test(navigator.language) ? "ru" : "en",
+    lang: window.NoxelI18n ? (NoxelI18n.lang === "en" ? "en" : "ru") : /^ru/i.test(navigator.language) ? "ru" : "en",
     mode: "idea",
     threads: {},
     cases: {},

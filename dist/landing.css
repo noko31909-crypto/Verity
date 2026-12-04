@@ -25,8 +25,9 @@ a { color: inherit; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 900; font-size: 22px; }
 .brand svg { width: 30px; height: 30px; filter: drop-shadow(0 0 8px rgba(255,138,31,.6)); animation: spin 14s linear infinite; }
 @keyframes spin { to { rotate: 360deg; } }
-.links { display: flex; gap: 22px; margin-left: auto; }
-.links a { text-decoration: none; color: var(--muted); font-weight: 700; transition: color .2s; }
+/* Ссылки, которым не хватило места (длинные переводы), уходят на вторую строку и скрываются. */
+.links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 22px; height: 32px; line-height: 32px; overflow: hidden; min-width: 0; flex: 1 1 auto; margin-left: auto; }
+.links a { text-decoration: none; color: var(--muted); font-weight: 700; transition: color .2s; white-space: nowrap; }
 .links a:hover { color: var(--cream); }
 @media (max-width: 760px) { .links { display: none; } .nav .btn { margin-left: auto; } }
 

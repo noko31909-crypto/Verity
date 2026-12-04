@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="claude:viewport-fit-sides" content="cover">
+  <script src="js/i18n-dict.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/perf.js"></script>
   <title>Noxel</title>
   <meta name="description" content="Тренажёр по математике и алгоритмам: три карточки перед уроком, разбор причины каждой ошибки, 18 уроков по 30 секунд и задачи под слабое место.">
@@ -43,6 +45,7 @@
       <a href="#device">NexoLED</a>
       <a class="web-only" href="https://github.com/noko31909-crypto/Verity/releases/latest/download/Noxel.apk">APK</a>
     </nav>
+    <span data-lang-switch></span>
     <a class="btn sm" href="dist/map.html" data-wave>Начать</a>
   </div>
 </header>
@@ -54,7 +57,7 @@
     <div class="comet" style="top:34%;--t:21s;--w:-12s;width:80px"></div>
     <div class="in">
       <span class="kicker"><i></i>Математика · алгоритмы</span>
-      <h1>Тренажёр по математике и алгоритмам, который объясняет <span class="ul">каждую ошибку</span></h1>
+      <h1 data-i18n="hero.h1">Тренажёр по математике и алгоритмам, который объясняет <span class="ul">каждую ошибку</span></h1>
       <p class="lead">Три карточки за три минуты. Нокс находит причину ошибки, даёт повторить только неверные карточки и подбирает новую задачу под слабое место.</p>
       <div class="ctas">
         <a class="btn" href="dist/map.html" data-wave>Начать тренировку <svg class="arr" width="20" height="20" aria-hidden="true"><use href="#arr"/></svg></a>
@@ -118,7 +121,7 @@
         </div>
       </div>
       <div class="demo rv" style="--d:.15s">
-        <div class="pframe"><div class="pfit" id="demo-fit"><div class="lstage" id="demo-stage"></div></div></div>
+        <div class="pframe"><div class="pfit" id="demo-fit"><div class="lstage" id="demo-stage" translate="no"></div></div></div>
         <a class="demo-cap" id="demo-cap" href="lessons.html">Урок</a>
       </div>
     </div>
@@ -144,7 +147,7 @@
           <div class="n">02</div>
           <h3>Узнай причину</h3>
           <p>Каждый неверный вариант связан с типичным заблуждением. Нокс объясняет его простыми словами.</p>
-          <div class="mock"><div class="bub">Похоже, это <span class="hl">ошибка на единицу</span>. Повторов ровно 4, на каждом по сигналу.</div></div>
+          <div class="mock"><div class="bub" data-i18n="how.mock">Похоже, это <span class="hl">ошибка на единицу</span>. Повторов ровно 4, на каждом по сигналу.</div></div>
         </article>
         <article class="card step rv" style="--d:.24s">
           <div class="n">03</div>
@@ -178,7 +181,7 @@
         <div class="opt bad"><span class="k">2</span>Незачёт</div>
         <div class="who">
           <img src="assets/nox-confused.webp" alt="" width="64" height="64">
-          <div class="bub">Знак ≥ читается «больше <span class="hl">или равно</span>». 70 ≥ 70 верно, значит, зачёт.</div>
+          <div class="bub" data-i18n="screen.who">Знак ≥ читается «больше <span class="hl">или равно</span>». 70 ≥ 70 верно, значит, зачёт.</div>
         </div>
       </div>
     </div>
@@ -224,7 +227,7 @@
         <div class="sk grow"><div class="row"><span>Присваивание</span><span>84%</span></div><div class="track"><i style="--w:84%"></i></div></div>
         <div class="sk grow"><div class="row"><span>Циклы</span><span>71%</span></div><div class="track"><i style="--w:71%;--d:.15s"></i></div></div>
         <div class="sk grow"><div class="row"><span>Сравнения</span><span>58%</span></div><div class="track"><i style="--w:58%;--d:.3s"></i></div></div>
-        <div class="formula">P(L|верно) = P(L)(1−S) / [P(L)(1−S) + (1−P(L))G]
+        <div class="formula" data-i18n="bkt.formula">P(L|верно) = P(L)(1−S) / [P(L)(1−S) + (1−P(L))G]
 P(L) ← P(L|ответ) + (1 − P(L|ответ))·T</div>
       </div>
     </div>
