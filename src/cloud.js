@@ -4,7 +4,7 @@ import {getCaptchaToken, hasCaptcha} from "./captcha.js";
 
 const config = window.NoxelConfig || {};
 const {supabaseUrl, publishableKey} = config;
-const captchaEnabled = hasCaptcha(config);
+const captchaEnabled = Boolean(supabaseUrl && publishableKey) && hasCaptcha(config);
 const client = supabaseUrl && publishableKey ? createClient(supabaseUrl,publishableKey,{
   auth:{detectSessionInUrl:false, persistSession:true, autoRefreshToken:true},
 }) : null;
