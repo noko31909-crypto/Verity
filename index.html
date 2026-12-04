@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тренажёр по алгоритмам</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>Тренажёр по алгоритмам</h1>
+      <p class="sub">Проверь себя перед уроком информатики. Тренажёр покажет не только где ошибка, но и почему.</p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <section id="screen" class="card" aria-live="polite"></section>
+
+    <aside class="card side">
+      <h2>Освоение навыков</h2>
+      <p class="hint">Модель знаний (Bayesian Knowledge Tracing) пересчитывает вероятность после каждого ответа.</p>
+      <div id="mastery"></div>
+      <p class="keys">Клавиши: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> — выбор, <kbd>Enter</kbd> — подтвердить / далее</p>
+    </aside>
+  </main>
+
+  <script src="js/quiz.js"></script>
+  <script src="js/diagnosis.js"></script>
+  <script src="js/bkt.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/trace.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
