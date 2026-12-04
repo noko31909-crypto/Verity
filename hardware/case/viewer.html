@@ -25,6 +25,7 @@
   const q = new URLSearchParams(location.hash.slice(1));
   const render = q.has('render');
   if (render) document.body.classList.add('render');
+  if (q.get('bg') === '0') { document.documentElement.style.background = 'transparent'; document.body.style.background = 'transparent'; }
   const cv = document.getElementById('c');
   const gl = cv.getContext('webgl', { antialias: true, preserveDrawingBuffer: true, alpha: true });
   if (!gl) { document.body.textContent = 'WebGL недоступен'; return; }
@@ -103,8 +104,9 @@
     const dist = (st.dist || radius / Math.sin(fov / 2) * 1.08) * (st.zoom || 1);
     const yaw = st.yaw * Math.PI / 180, pitch = st.pitch * Math.PI / 180;
     // Z — к зрителю на виде спереди; Y — вверх
-    const eye = [center[0] + dist * Math.cos(pitch) * Math.sin(yaw), center[1] + dist * Math.sin(pitch), center[2] + dist * Math.cos(pitch) * Math.cos(yaw)];
-    const VP = mul(persp(fov, W / H, dist * 0.05, dist * 4), look(eye, center, [0, 1, 0]));
+    const c = [center[0] + (st.tx || 0), center[1] + (st.ty || 0), center[2] + (st.tz || 0)];
+    const eye = [c[0] + dist * Math.cos(pitch) * Math.sin(yaw), c[1] + dist * Math.sin(pitch), c[2] + dist * Math.cos(pitch) * Math.cos(yaw)];
+    const VP = mul(persp(fov, W / H, dist * 0.05, dist * 4), look(eye, c, [0, 1, 0]));
     gl.uniformMatrix4fv(U('VP'), false, VP);
     gl.uniformMatrix4fv(U('M'), false, new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]));
     gl.uniform3fv(U('eye'), eye);
@@ -149,10 +151,10 @@
     }
     addEventListener('resize', draw);
   }
-  // управление видом снаружи (для съёмки роликов): parts, yaw, pitch, explode, zoom
+  // управление видом снаружи (для съёмки роликов): parts, yaw, pitch, explode, zoom, tx/ty/tz — сдвиг точки, на которую смотрит камера
   window.setView = o => {
     if (o.parts) parts.forEach(p => { p.visible = o.parts.includes(p.name); });
-    for (const k of ['yaw', 'pitch', 'explode', 'zoom', 'fov', 'dist']) if (k in o) st[k] = o[k];
+    for (const k of ['yaw', 'pitch', 'explode', 'zoom', 'fov', 'dist', 'tx', 'ty', 'tz']) if (k in o) st[k] = o[k];
     draw();
   };
   draw();
