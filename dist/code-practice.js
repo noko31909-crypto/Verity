@@ -160,7 +160,7 @@ function renderCodePractice(content) {
     b.textContent = good
       ? "Верно!"
       : "Неверно. " + (why ? "Похоже, причина: " + why.title + "." : "");
-    p.append(b, " " + task.explain + (reward ? " +50 XP · +5 gems" : ""));
+    p.append(b, " " + (why ? why.hint + " " : "") + task.explain + (reward ? " +50 XP · +5 gems" : ""));
     if (!good) {
       const right = document.createElement("span");
       right.textContent = " Ответ: " + task.answer + ".";

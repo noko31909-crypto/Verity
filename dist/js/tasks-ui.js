@@ -87,7 +87,7 @@
         : nox(ok ? 'happy' : 'confused',
           h('b', { class: ok ? 'ok' : 'bad' }, ok ? 'Верно!' : 'Неверно. Правильный ответ: ' + t.answer),
           h('p', {}, t.explain),
-          !ok && h('div', { class: 'why' }, h('b', {}, 'Похоже, причина: ' + t.misconceptions[selected].title))),
+          !ok && h('div', { class: 'why' }, h('b', {}, 'Похоже, причина: ' + t.misconceptions[selected].title), h('p', {}, t.misconceptions[selected].hint))),
       h('p', { class: 'q' }, text),
       code && h('pre', { class: 'program', tabindex: 0, 'aria-label': 'Код программы' }, code),
       h('div', { class: 'options', role: 'radiogroup', 'aria-label': 'Варианты ответа' }, t.options.map((o, i) => h('button', {

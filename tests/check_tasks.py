@@ -111,6 +111,8 @@ for name in FILES:
         for m in mis.values():
             if not all(m.get(k) for k in ("code", "title", "hint")):
                 err.append("пустое поле в заблуждении")
+            elif m["hint"].strip() == t["explain"].strip():
+                err.append("подсказка повторяет объяснение")
         try:
             if t["id"] in SPECIAL:
                 got = SPECIAL[t["id"]](t)
