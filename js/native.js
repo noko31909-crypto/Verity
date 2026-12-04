@@ -2,6 +2,7 @@
 // а на первой странице закрывает приложение. В браузере файл ничего не делает.
 (function () {
   'use strict';
+  if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) document.documentElement.classList.add('native');
   const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if (!App) return;
   App.addListener('backButton', function (e) {

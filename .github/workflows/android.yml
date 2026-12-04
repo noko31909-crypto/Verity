@@ -29,7 +29,7 @@ jobs:
       - name: Собрать веб-часть
         run: |
           mkdir -p mobile/www
-          cp -r index.html app.html lessons.html landing.css style.css lessons.css js assets mobile/www/
+          cp -r index.html app.html lessons.html landing.css style.css lessons.css lesson-stage.css js assets mobile/www/
 
       - name: Создать Android-проект
         working-directory: mobile

@@ -183,3 +183,4 @@ tr.last td { color: var(--amber); }
 .head-right { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .chip.link { text-decoration: none; color: var(--cream); border-color: rgba(255,196,102,.45); }
 .chip.link:hover { border-color: var(--amber); }
+.native .web-only { display: none !important; }
