@@ -37,6 +37,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx cap add android
+          sed -i '/<uses-permission android:name="android.permission.INTERNET"/a\    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />' android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
       - name: Иконка, сплэш и цвет фона

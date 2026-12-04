@@ -1,3 +1,4 @@
+import {startVoiceCapture} from "./voice-recorder.js";
 import {createClient} from "@supabase/supabase-js";
 import {getCaptchaToken,hasCaptcha} from "./captcha.js";
 
@@ -88,7 +89,20 @@ async function discuss(topic,messages,lang) {
   if(typeof reply!=="string" || !reply.trim()) throw new Error("empty");
   return reply;
 }
-window.NoxelCloud={configured:Boolean(client),captchaEnabled:hasCaptcha(config),challenge:() => hasCaptcha(config) ? getCaptchaToken(config) : undefined,sync,discuss,get status(){return status;}};
+async function voiceTurn(topic,messages,lang,draft,speak,clip,signal) {
+  const {access_token}=await session(true);
+  const form=new FormData();
+  form.set("turn",JSON.stringify({topic,messages:messages.slice(-7),lang,draft,speak}));
+  form.set("clip",clip,"idea.wav");
+  const r=await fetch(supabaseUrl.replace(/\/$/,"")+"/functions/v1/noxel-tutor",{
+    method:"POST",signal,headers:{apikey:publishableKey,Authorization:"Bearer "+access_token},body:form
+  });
+  if (!r.ok) throw new Error(r.status===429?"quota":r.status===422?"no_speech":"voice_unavailable");
+  const result=await r.json();
+  if (!result.transcript || !result.reply) throw new Error("voice_unavailable");
+  return result;
+}
+window.NoxelCloud={configured:Boolean(client),captchaEnabled:hasCaptcha(config),challenge:() => hasCaptcha(config) ? getCaptchaToken(config) : undefined,sync,discuss,voiceTurn,startVoiceCapture,requireLearner:()=>session(true),get status(){return status;}};
 window.addEventListener("noxel-attempt",sync);
 window.addEventListener("online",sync);
 window.addEventListener("pageshow",()=>{if(client && typeof Learning !== "undefined" && (Learning.entries().length || document.body.dataset.page==="profile"))sync();});

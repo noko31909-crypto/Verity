@@ -741,3 +741,6 @@
 .avatar-picker :checked + span {border-color:#ffc067;background:#694a64}
 .avatar-picker :focus-visible + span {outline:3px solid white;outline-offset:2px}
 [data-page=profile] :is(.section-hero h1,#hero-progress) {overflow-wrap:anywhere}
+
+#thread .message audio {display:block;max-width:100%;margin-top:.6rem}
+.voice-explainer {font-size:.95rem;line-height:1.45}
