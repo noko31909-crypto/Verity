@@ -165,7 +165,7 @@ for (const [id, { parent, title, path }] of Object.entries(pages)) {
         "../".repeat(path.split("/").filter(Boolean).length) +
         '">',
     )
-    .replace(/<title>.*?<\/title>/, "<title>" + title + " · Ноксель</title>")
+    .replace(/<title>.*?<\/title>/, "<title>" + title + " · Noxel</title>")
     .replace(
       /<link\s+rel="preload"\s+href="assets\/arcane-sky.webp"\s+as="image"\s*\/>/,
       "",

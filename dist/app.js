@@ -319,7 +319,7 @@ function openPage(key) {
   panel.scrollTop = 0;
   panel.setAttribute(
     "aria-label",
-    key === "voice" ? "Codeforces Voice Arena" : "Ноксель " + key,
+    key === "voice" ? "Codeforces Voice Arena" : "Noxel " + key,
   );
   renderView(key, modalContent);
 }
@@ -375,6 +375,8 @@ function renderView(key, content) {
         })
         .join("") +
       "</ol></section>";
+    if (key === "learn")
+      view += '<div class="action-row"><a class="primary" href="lessons.html">Видеотека уроков</a></div>';
     if (key === "mathematics")
       view +=
         '<section class="math-topics"><h2>Практика по темам</h2>' +
@@ -513,7 +515,7 @@ function renderView(key, content) {
       totalLessons() +
       ' / 18</b><small>Lessons</small></div></div><form id="profile-form"><label for="profile-name">Adventurer name</label><input id="profile-name" required maxlength="26" value="' +
       asText(player.name) +
-      '"><div class="action-row"><button class="primary">Save profile</button><span id="profile-save-status" role="status"></span></div></form>';
+      '"><div class="action-row"><button class="primary">Save profile</button><span id="profile-save-status" role="status"></span></div></form><div class="action-row"><a class="primary" href="report.html">Отчёт для учителя</a></div>';
   } else if (key === "streak") {
     view =
       h("ADVENTURE ACTIVITY", "Daily Streak") +

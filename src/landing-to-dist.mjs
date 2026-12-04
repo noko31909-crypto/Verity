@@ -8,13 +8,14 @@ const dist = new URL("../dist/", import.meta.url);
 const at = (base, p) => new URL(p, base);
 
 async function page(src, dst, replacements) {
-  let html = await readFile(at(root, src), "utf8");
+  const source = await readFile(at(root, src), "utf8");
+  let html = source.replaceAll('href="dist/', 'href="');
   for (const [from, to] of replacements) html = html.split(from).join(to);
   await writeFile(at(dist, dst), html);
 }
 
 // лендинг: «Начать» ведёт в 3D-мир
-await page("index.html", "index.html", [['href="dist/map.html"', 'href="map.html"'], ['href="dist/mathematics/"','href="mathematics/"']]);
+await page("index.html", "index.html", []);
 
 // уроки: тренажёр в dist лежит в trainer/
 await page("lessons.html", "lessons.html", [['href="app.html"', 'href="trainer/index.html"'], ["'dist/learn/'", "'learn/'"]]);
