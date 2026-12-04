@@ -238,6 +238,29 @@ function closeMenu() {
   $(".sidebar").classList.remove("open");
   $("[data-menu]").setAttribute("aria-expanded", "false");
 }
+const themes = {
+  learn: "book",
+  practice: "compass",
+  quests: "chest",
+  leaderboard: "trophy",
+  profile: "nox",
+  voice: "mic",
+  streak: "trophy",
+  gems: "chest",
+  notifications: "book",
+  nox: "nox",
+  code: "compass",
+  logic: "compass",
+  math: "compass",
+};
+function dressStation(key) {
+  const kind = themes[key] || "book";
+  panel.dataset.view = key;
+  panel.dataset.theme = kind;
+  const figure = panel.querySelector(".station-figure");
+  figure.dataset.relic = kind;
+  figure.querySelector(".relic-poster").src = "assets/relics/" + kind + ".webp";
+}
 function openPage(key) {
   closeMenu();
   stopVoice();
@@ -245,6 +268,7 @@ function openPage(key) {
     if (panel.open) panel.close();
     return;
   }
+  dressStation(key);
   if (!panel.open) panel.showModal();
   panel.scrollTop = 0;
   panel.setAttribute(
@@ -267,7 +291,7 @@ function openPage(key) {
       h(
         "LEARNING PATH",
         "Algorithms Fundamentals",
-        "Choose a lesson from the Arcane Isles.",
+        "Follow the path from variables to sorting.",
       ) +
       '<div class="stack">' +
       [lessons[6], lessons[7], ...mainLessons]
@@ -287,7 +311,7 @@ function openPage(key) {
       h(
         "TRAINING GROUNDS",
         "Practice",
-        "Pick a skill, or join Nox for the original three-card challenge.",
+        "Choose a skill to practise with Nox.",
       ) +
       '<div class="stack">' +
       row("code", "code", "Code", "Trace values and assignments") +

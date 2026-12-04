@@ -83,7 +83,7 @@ button:hover:not(:disabled) {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: #513078 url("assets/quest-world.webp") 50% 50%/100% 100% no-repeat;
+  background: #513078 url("assets/arcane-sky.webp") 50% 50%/100% 100% no-repeat;
 }
 .landscape:after {
   content: "";

@@ -13,16 +13,31 @@
     />
     <title>AlgoQuest · The Arcane Isles</title>
     <link rel="icon" href="assets/star.svg" />
-    <link rel="preload" href="assets/quest-world.webp" as="image" />
+    <link rel="preload" href="assets/arcane-sky.webp" as="image" />
     <link rel="preload" href="assets/nunito.ttf" as="font" crossorigin />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="adventure.css" />
     <script src="icons.js" defer></script>
     <script src="voice.js" defer></script>
     <script src="app.js" defer></script>
+    <script src="world.js" defer></script>
   </head>
   <body>
     <div class="world" id="world">
       <div class="landscape" aria-hidden="true"></div>
+      <div id="map-scene" aria-label="Interactive island map">
+        <div class="map-loading" aria-hidden="true">
+          <img
+            class="loading-nox"
+            src="assets/map-pieces/familiar.webp"
+            alt=""
+          /><img
+            class="loading-palace"
+            src="assets/map-pieces/palace.webp"
+            alt=""
+          /><img class="loading-pad" src="assets/map-pieces/code.webp" alt="" />
+        </div>
+      </div>
       <header class="top">
         <button class="brand" data-open="home" aria-label="AlgoQuest home">
           <img src="assets/star.svg" alt="" />AlgoQuest
@@ -128,6 +143,27 @@
           ><i data-icon="chat"></i>
         </button>
       </main>
+      <div
+        class="route-control"
+        title="Scroll, drag or use the arrow keys to explore"
+        role="group"
+        aria-label="Explore the world map"
+      >
+        <span class="map-emblem" aria-hidden="true">✧</span
+        ><span class="route-text"
+          ><small>WORLD MAP <span class="route-count">01 / 03</span></small
+          ><strong class="route-place">The Arcane Isles</strong></span
+        >
+        <div class="route-steps">
+          <button data-step="-1" aria-label="Previous map region" disabled>
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="m12 5-5 5 5 5" />
+            </svg></button
+          ><button data-step="1" aria-label="Next map region">
+            <svg viewBox="0 0 20 20" fill="none"><path d="m8 5 5 5-5 5" /></svg>
+          </button>
+        </div>
+      </div>
       <aside class="stats" aria-label="Your adventure stats">
         <section class="card streak">
           <div class="card-heading">
@@ -183,6 +219,12 @@
     </div>
     <dialog id="panel">
       <div class="dialog-shell">
+        <div class="station-figure" data-relic="book" aria-hidden="true">
+          <span class="station-orbit"></span
+          ><img class="relic-poster" src="assets/relics/book.webp" alt="" />
+          <div class="station-canvas"></div>
+          <span class="relic-sigil">✦</span>
+        </div>
         <button id="close-panel" aria-label="Close dialog">
           <i data-icon="close"></i>
         </button>

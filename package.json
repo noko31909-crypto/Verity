@@ -1,0 +1,16 @@
+{
+  "name": "algoquest-arcane-isles",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/map.js --bundle --minify --format=iife --target=es2020 --legal-comments=external --outfile=dist/world.js",
+    "test": "node dist/trainer/tests/run.js"
+  },
+  "dependencies": {
+    "three": "0.173.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  }
+}
