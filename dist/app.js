@@ -182,7 +182,7 @@ function updateHome() {
   $("#pct").textContent = pct + "%";
   $(".ring").style.setProperty("--percent", pct + "%");
   const day = (new Date().getDay() + 6) % 7;
-  $("#week").innerHTML = ["M", "T", "W", "T", "F", "S", "S"]
+  $("#week").innerHTML = ((window.NoxelI18n && { ru: ["П", "В", "С", "Ч", "П", "С", "В"], kk: ["Дс", "Сс", "Ср", "Бс", "Жм", "Сб", "Жс"] }[NoxelI18n.lang]) || ["M", "T", "W", "T", "F", "S", "S"])
     .map((x, i) => {
       const active =
         player.streak > 0 &&

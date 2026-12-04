@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="js/i18n-dict.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/perf.js"></script>
   <title>Уроки Noxel</title>
   <meta name="description" content="18 уроков на Python по 30 секунд: от деления с остатком до бинарного поиска. Код, частая ошибка, запуск по строкам и правило.">
@@ -21,7 +23,7 @@
 <body>
   <header class="in top-bar">
     <a class="brand" href="index.html"><span class="star"></span>Noxel</a>
-    <nav><a class="pillbtn" href="dist/learn/">Маршрут уроков</a><a class="pillbtn" href="tasks.html">Задачи</a><a class="pillbtn" href="report.html">Отчёт</a><a class="pillbtn solid" href="app.html">Тренажёр</a></nav>
+    <nav><span data-lang-switch></span><a class="pillbtn" href="dist/learn/">Маршрут уроков</a><a class="pillbtn" href="tasks.html">Задачи</a><a class="pillbtn" href="report.html">Отчёт</a><a class="pillbtn solid" href="app.html">Тренажёр</a></nav>
   </header>
 
   <main class="in">
@@ -45,7 +47,7 @@
 
   <div class="player" id="player" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle">
     <div class="p-top"><b id="ptitle">Урок</b><button class="x" id="close" type="button">Закрыть</button></div>
-    <div class="screen"><div class="fit" id="fit"><div class="lstage" id="stage"></div></div></div>
+    <div class="screen"><div class="fit" id="fit"><div class="lstage" id="stage" translate="no"></div></div></div>
     <div class="ctrl">
       <button type="button" id="prev" aria-label="Предыдущий урок">‹</button>
       <button type="button" class="main" id="play" aria-label="Пауза">Пауза</button>
@@ -67,7 +69,7 @@
 
     // режим съёмки видео: lessons.html?render=5 — только сцена 720×1280
     if (params.has('render') && L.some(x => x.id === +params.get('render'))) {
-      document.body.innerHTML = '<div class="lstage" id="stage"></div>';
+      document.body.innerHTML = '<div class="lstage" id="stage" translate="no"></div>';
       document.body.style.cssText = 'margin:0;background:#1f1046;width:720px;height:1280px;overflow:hidden';
       const stage = document.getElementById('stage');
       const lesson = L.find(x => x.id === +params.get('render'));
