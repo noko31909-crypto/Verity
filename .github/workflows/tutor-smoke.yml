@@ -60,8 +60,7 @@ jobs:
           if status == 200:
               for row in json.loads(body):
                   name = row.get("name", "")
-                  if name.startswith(("OPENAI", "SUPABASE")):
-                      print(f"secret {name!r}: {'EMPTY' if row.get('value') == empty else 'set'}")
+                  print(f"secret {name!r}: {'EMPTY' if row.get('value') == empty else 'set'}")
           else:
               print("secrets list: HTTP", status)
           status, body, _ = call(base + "/functions/v1/noxel-tutor/voice-status", headers={"apikey": publishable})
