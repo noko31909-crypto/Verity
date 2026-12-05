@@ -79,7 +79,7 @@ for (const lesson of lessons) {
 screen = visit("learn/");
 assert.equal(
   screen.window.document.querySelectorAll(".path-stop.done").length,
-  lessons.length,
+  lessons.filter((l) => !l.math).length,
 );
 screen.close();
 screen = visit("mathematics/");
