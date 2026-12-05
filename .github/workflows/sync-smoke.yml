@@ -1,0 +1,111 @@
+# Проверка копии прогресса на живом Supabase: ученик сохраняет и читает свою строку noxel_progress, чужую — не видит.
+# Запуск вручную: Actions → Progress sync smoke test → Run workflow. Временные ученики удаляются в конце.
+name: Progress sync smoke test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: ilxxoghjfuiqafhzkyfs
+    steps:
+      - name: Save and restore progress as temporary learners
+        run: |
+          python3 - <<'EOF'
+          import json, os, re, secrets, sys, urllib.error, urllib.parse, urllib.request
+          ref = os.environ["PROJECT_REF"]
+          base = f"https://{ref}.supabase.co"
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect)
+
+          def call(url, method="GET", headers=None, body=None):
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(url, method=method, headers=dict(headers or {}), data=data)
+              if data is not None:
+                  req.add_header("Content-Type", "application/json")
+              try:
+                  with opener.open(req, timeout=60) as r:
+                      return r.status, r.read().decode(), dict(r.headers)
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read().decode(), dict(e.headers)
+
+          status, body, _ = call(f"https://api.supabase.com/v1/projects/{ref}/api-keys?reveal=true",
+                                 headers={"Authorization": "Bearer " + os.environ["SUPABASE_ACCESS_TOKEN"]})
+          if status != 200:
+              sys.exit(f"::error::Management API keys: HTTP {status}")
+          keys = json.loads(body)
+          for k in keys:
+              if k.get("api_key"):
+                  print(f"::add-mask::{k['api_key']}")
+          print("project keys:", [(k.get("name"), k.get("type")) for k in keys])
+          admin = next((k["api_key"] for k in keys if k.get("type") == "secret" and k.get("api_key")), None) \
+              or next((k["api_key"] for k in keys if k.get("name") == "service_role"), None)
+          publishable = next((k["api_key"] for k in keys if k.get("type") == "publishable" and k.get("api_key")), None) \
+              or next((k["api_key"] for k in keys if k.get("name") == "anon"), None)
+          if not admin or not publishable:
+              sys.exit("::error::No admin or publishable key found")
+          adm = {"apikey": admin}
+          if not admin.startswith("sb_"):
+              adm["Authorization"] = "Bearer " + admin
+
+          def learner():
+              email = f"noxel-sync-{secrets.token_hex(4)}@example.com"
+              status, body, _ = call(base + "/auth/v1/admin/users", "POST", adm,
+                                     {"email": email, "password": secrets.token_urlsafe(18), "email_confirm": True})
+              if status not in (200, 201):
+                  sys.exit(f"::error::Create user: HTTP {status} {body[:300]}")
+              uid = json.loads(body)["id"]
+              users.append(uid)
+              status, body, _ = call(base + "/auth/v1/admin/generate_link", "POST", adm, {"type": "magiclink", "email": email})
+              if status != 200:
+                  sys.exit(f"::error::Generate link: HTTP {status} {body[:300]}")
+              link = json.loads(body)
+              hashed = link.get("hashed_token") or (link.get("properties") or {}).get("hashed_token")
+              status, body, _ = call(base + "/auth/v1/verify", "POST", {"apikey": publishable},
+                                     {"type": "magiclink", "token_hash": hashed})
+              if status != 200:
+                  sys.exit(f"::error::Verify link: HTTP {status} {body[:300]}")
+              token = json.loads(body)["access_token"]
+              print(f"::add-mask::{token}")
+              return uid, {"apikey": publishable, "Authorization": "Bearer " + token,
+                           "Prefer": "resolution=merge-duplicates,return=minimal"}
+
+          users = []
+          table = base + "/rest/v1/noxel_progress"
+          def expect(what, ok, status, body):
+              print(what + ":", status, body[:200])
+              if not ok:
+                  sys.exit(f"::error::{what}: HTTP {status} {body[:200]}")
+          try:
+              a, as_a = learner()
+              b, as_b = learner()
+              # Те же запросы, что шлёт js/learner-storage.js.
+              first = {"algoquest-tasks": json.dumps({"level": "easy", "answers": {"easy": [{"id": "easy-001", "selected": "1"}], "medium": [], "hard": []}})}
+              status, body, _ = call(table + "?on_conflict=user_id", "POST", as_a, {"user_id": a, "data": first, "stamp": 1764900000000})
+              expect("first save", status in (200, 201, 204), status, body)
+              second = dict(first, **{"noxel-placement": json.dumps({"level": "basic", "start": 5})})
+              status, body, _ = call(table + "?on_conflict=user_id", "POST", as_a, {"user_id": a, "data": second, "stamp": 1764900005000})
+              expect("second save replaces the row", status in (200, 201, 204), status, body)
+              status, body, _ = call(table + "?select=data,stamp", headers=as_a)
+              rows = json.loads(body) if status == 200 else None
+              expect("own row restored", status == 200 and len(rows) == 1 and rows[0]["stamp"] == 1764900005000 and rows[0]["data"] == second, status, body)
+              status, body, _ = call(table + "?select=data,stamp", headers=as_b)
+              expect("another learner sees nothing", status == 200 and json.loads(body) == [], status, body)
+              status, body, _ = call(table + "?on_conflict=user_id", "POST", as_b, {"user_id": a, "data": {"x": "1"}, "stamp": 1764900009000})
+              expect("another learner cannot overwrite", status in (401, 403), status, body)
+              status, body, _ = call(table + "?select=data,stamp", headers=as_a)
+              expect("row unchanged", status == 200 and json.loads(body)[0]["data"] == second, status, body)
+              status, body, _ = call(table + "?select=data,stamp", headers={"apikey": publishable})
+              expect("signed-out visitor is refused", status in (401, 403) or (status == 200 and json.loads(body) == []), status, body)
+              print("Progress sync works.")
+          finally:
+              for uid in users:
+                  status, _, _ = call(base + f"/auth/v1/admin/users/{uid}", "DELETE", adm)
+                  print("temporary learner removed:", status)
+          EOF
