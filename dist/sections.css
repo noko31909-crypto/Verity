@@ -690,6 +690,20 @@
   margin: 12px auto 0;
   background: #221431;
 }
+/* Видеоразбор виден сразу: крупный плеер с обложкой, без раскрывающегося блока */
+.lesson-video-open h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #644b72;
+  text-align: center;
+}
+.lesson-video-open video {
+  width: min(100%, 360px);
+  aspect-ratio: 9 / 16;
+  box-shadow: 0 14px 34px rgba(34, 20, 49, 0.28);
+  cursor: pointer;
+}
 .math-work select,
 .math-work input {
   font: inherit;

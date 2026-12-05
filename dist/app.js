@@ -700,11 +700,13 @@ function showLesson(l, content) {
     (course && window.Capacitor?.isNativePlatform?.()
       ? '<p><a href="lessons.html?lesson='+l.number+'">Посмотреть разбор · 30 секунд</a></p>'
       : course
-      ? '<details class="lesson-video"><summary>Посмотреть видеоразбор · 30 секунд</summary><video controls playsinline preload="none" aria-label="Видеоразбор урока ' +
+      ? '<section class="lesson-video lesson-video-open"><h3>Видеоразбор · 30 секунд</h3><video controls playsinline preload="none" poster="videos/lesson-' +
+        String(l.number).padStart(2, "0") +
+        '.jpg" aria-label="Видеоразбор урока ' +
         l.number +
         '" src="videos/lesson-' +
         String(l.number).padStart(2, "0") +
-        '.mp4"></video></details>'
+        '.mp4"></video></section>'
       : "");
   mountTutor(content,course?"course":"code",[l.title,l.code,l.q].filter(Boolean).join("\n"),l.why);
   const check = $("#check-answer"),
