@@ -1,0 +1,90 @@
+# Проверка ИИ-наставника Нокса на живом Supabase: временный ученик задаёт вопрос, функция noxel-tutor отвечает.
+# Запуск вручную: Actions → Tutor smoke test → Run workflow. Временный ученик удаляется в конце.
+name: Tutor smoke test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: ilxxoghjfuiqafhzkyfs
+    steps:
+      - name: Ask the tutor as a temporary learner
+        run: |
+          python3 - <<'EOF'
+          import json, os, re, secrets, sys, urllib.error, urllib.parse, urllib.request
+          ref = os.environ["PROJECT_REF"]
+          base = f"https://{ref}.supabase.co"
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect)
+
+          def call(url, method="GET", headers=None, body=None):
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(url, method=method, headers=dict(headers or {}), data=data)
+              if data is not None:
+                  req.add_header("Content-Type", "application/json")
+              try:
+                  with opener.open(req, timeout=60) as r:
+                      return r.status, r.read().decode(), dict(r.headers)
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read().decode(), dict(e.headers)
+
+          status, body, _ = call(f"https://api.supabase.com/v1/projects/{ref}/api-keys?reveal=true",
+                                 headers={"Authorization": "Bearer " + os.environ["SUPABASE_ACCESS_TOKEN"]})
+          if status != 200:
+              sys.exit(f"::error::Management API keys: HTTP {status}")
+          keys = json.loads(body)
+          for k in keys:
+              if k.get("api_key"):
+                  print(f"::add-mask::{k['api_key']}")
+          print("project keys:", [(k.get("name"), k.get("type")) for k in keys])
+          admin = next((k["api_key"] for k in keys if k.get("type") == "secret" and k.get("api_key")), None) \
+              or next((k["api_key"] for k in keys if k.get("name") == "service_role"), None)
+          publishable = next((k["api_key"] for k in keys if k.get("type") == "publishable" and k.get("api_key")), None) \
+              or next((k["api_key"] for k in keys if k.get("name") == "anon"), None)
+          if not admin or not publishable:
+              sys.exit("::error::No admin or publishable key found")
+          adm = {"apikey": admin}
+          if not admin.startswith("sb_"):
+              adm["Authorization"] = "Bearer " + admin
+
+          status, body, _ = call(base + "/functions/v1/noxel-tutor/voice-status", headers={"apikey": publishable})
+          print("voice-status:", status, body[:200])
+
+          email = f"noxel-smoke-{secrets.token_hex(4)}@example.com"
+          status, body, _ = call(base + "/auth/v1/admin/users", "POST", adm,
+                                 {"email": email, "password": secrets.token_urlsafe(18), "email_confirm": True})
+          if status not in (200, 201):
+              sys.exit(f"::error::Create user: HTTP {status} {body[:300]}")
+          user_id = json.loads(body)["id"]
+          try:
+              # Сессия без капчи: одноразовая ссылка входа от админа, затем verify.
+              status, body, _ = call(base + "/auth/v1/admin/generate_link", "POST", adm, {"type": "magiclink", "email": email})
+              if status != 200:
+                  sys.exit(f"::error::Generate link: HTTP {status} {body[:300]}")
+              link = json.loads(body)
+              hashed = link.get("hashed_token") or (link.get("properties") or {}).get("hashed_token")
+              status, body, _ = call(base + "/auth/v1/verify", "POST", {"apikey": publishable},
+                                     {"type": "magiclink", "token_hash": hashed})
+              if status != 200:
+                  sys.exit(f"::error::Verify link: HTTP {status} {body[:300]}")
+              token = json.loads(body)["access_token"]
+              print(f"::add-mask::{token}")
+              question = {"topic": {"domain": "math", "problem": "Найди остаток от деления 17 на 5."},
+                          "messages": [{"role": "user", "content": "Я думаю, ответ 3. Где ошибка?"}], "lang": "ru"}
+              status, body, _ = call(base + "/functions/v1/noxel-tutor", "POST",
+                                     {"apikey": publishable, "Authorization": "Bearer " + token}, question)
+              print("tutor:", status, body[:600])
+              if status != 200:
+                  sys.exit(f"::error::Tutor replied HTTP {status}: {body[:200]}")
+              print("Tutor works.")
+          finally:
+              status, _, _ = call(base + f"/auth/v1/admin/users/{user_id}", "DELETE", adm)
+              print("temporary learner removed:", status)
+          EOF
