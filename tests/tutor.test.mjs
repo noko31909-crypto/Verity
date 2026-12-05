@@ -46,6 +46,8 @@ test("Voice availability can be checked before recording without calling the pro
     assert.deepEqual(await res.json(),{recordedVoice:enabled});
     assert.equal((await handler(new Request("https://example.test/tutor"))).status,405);
   }
+  const router = makeHandler({...env,OPENAI_API_KEY:"sk-or-v1-test"}, () => assert.fail("unexpected request"));
+  assert.deepEqual(await (await router(new Request("https://example.test/functions/v1/noxel-tutor/voice-status"))).json(),{recordedVoice:true,recorder:false});
 });
 test("A denied quota or provider outage returns a recoverable error", async () => {
   for(const [quota,status] of [[false,429],[true,502]]) {

@@ -25,7 +25,9 @@ export function makeHandler(env,request=fetch) {
   return async req=>{
     if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
     if(req.method==="GET" && new URL(req.url).pathname.endsWith("/voice-status")) {
-      return json(200,{recordedVoice:Boolean(env.OPENAI_API_KEY && env.SUPABASE_URL && env.SUPABASE_ANON_KEY && !viaOpenRouter(env))});
+      // recordedVoice открывает серверного наставника в браузере; recorder:false — распознавать речь должен сам браузер.
+      const ready=Boolean(env.OPENAI_API_KEY && env.SUPABASE_URL && env.SUPABASE_ANON_KEY);
+      return json(200,viaOpenRouter(env)?{recordedVoice:ready,recorder:false}:{recordedVoice:ready});
     }
     if(req.method!=="POST")return json(405,{error:"method"});
     const token=req.headers.get("authorization");

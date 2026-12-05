@@ -65,6 +65,9 @@ jobs:
               print("secrets list: HTTP", status)
           status, body, _ = call(base + "/functions/v1/noxel-tutor/voice-status", headers={"apikey": publishable})
           print("voice-status:", status, body[:200])
+          # Браузер включает серверного наставника только при recordedVoice: true.
+          if status != 200 or json.loads(body).get("recordedVoice") is not True:
+              sys.exit(f"::error::The browser would treat the tutor as unavailable: voice-status {status} {body[:200]}")
 
           email = f"noxel-smoke-{secrets.token_hex(4)}@example.com"
           status, body, _ = call(base + "/auth/v1/admin/users", "POST", adm,

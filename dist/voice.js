@@ -183,9 +183,20 @@ function runVoice() {
   let model = null;
   let useRecorder = false;
   const explainer = $(".voice-explainer");
+  // Сервер сам говорит, умеет ли он распознавать запись: с ключом OpenRouter речь распознаёт диктовка браузера.
+  let serverRecorder = true;
+  async function recorderAvailable() {
+    const c = window.NoxelConfig || {};
+    if (!c.supabaseUrl) return true;
+    try {
+      const r = await fetch(c.supabaseUrl.replace(/\/$/, "") + "/functions/v1/noxel-tutor/voice-status", {
+        headers: { apikey: c.publishableKey }, cache: "no-store", signal: AbortSignal.timeout(4500) });
+      return !r.ok || (await r.json()).recorder !== false;
+    } catch { return true; }
+  }
   function selectVoiceMode(selected, recorderAllowed = true) {
     model = selected;
-    useRecorder = model === "openai" && canRecord && recorderAllowed;
+    useRecorder = model === "openai" && canRecord && recorderAllowed && serverRecorder;
     if (useRecorder) {
       explainer.textContent = t("Speak for up to 30 seconds, then send your idea. OpenAI transcribes it and generates Nox’s spoken reply.",
         "Говори до 30 секунд, затем отправь запись. OpenAI распознает речь и озвучит ответ Нокса.");
@@ -207,6 +218,7 @@ function runVoice() {
   }
   async function checkModel() {
     const selected = await window.NoxelCloud?.discussionModel?.(v.lang) || null;
+    if (selected === "openai") serverRecorder = await recorderAvailable();
     if (input.isConnected) selectVoiceMode(selected);
     return selected;
   }
