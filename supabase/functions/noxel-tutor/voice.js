@@ -44,6 +44,25 @@ export async function transcribe(request,key,clip,lang) {
   return typeof result.text==="string" ? result.text.trim().slice(0,3000) : "";
 }
 
+// Ключ OpenRouter: запись слушает модель с аудиовходом и возвращает только расшифровку.
+export async function transcribeViaRouter(request,key,clip,lang,model) {
+  const bytes=new Uint8Array(await clip.arrayBuffer());
+  let binary="";
+  for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  const r=await request("https://openrouter.ai/api/v1/chat/completions",{
+    method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","X-Title":"Noxel"},signal:AbortSignal.timeout(25000),
+    body:JSON.stringify({models:model?[model]:["google/gemini-3.5-flash-lite","google/gemini-3.1-flash-lite"],max_tokens:400,temperature:0,
+      messages:[{role:"user",content:[
+        {type:"text",text:"Transcribe this recording verbatim in "+(lang==="ru"?"Russian":"English")+
+          ". A student explains an idea for a programming problem. Output only the transcript, with no comments or quotes. If there is no speech, output nothing."},
+        {type:"input_audio",input_audio:{data:btoa(binary),format:"wav"}}]}]})
+  });
+  if (!r.ok) throw new Error("transcription");
+  const result=await r.json();
+  const text=result?.choices?.[0]?.message?.content;
+  return typeof text==="string" ? text.trim().slice(0,3000) : "";
+}
+
 export async function spokenReply(request,key,reply) {
   const r=await request("https://api.openai.com/v1/audio/speech",{
     method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},

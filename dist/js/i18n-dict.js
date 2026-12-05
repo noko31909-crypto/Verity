@@ -485,6 +485,7 @@
   R('Проверь условие', 'Шартты тексер', 'Check the condition');
   E('Codeforces Voice Arena', 'Голосовая арена Codeforces', 'Codeforces дауыс аренасы');
   E('Discuss your solution aloud', 'Обсуди решение вслух', 'Шешіміңді дауыстап талда');
+  E('Speak for up to 30 seconds, then send the recording. Nox transcribes it on the server and replies aloud.', 'Говори до 30 секунд, затем отправь запись. Нокс распознает речь на сервере и ответит вслух.', '30 секундқа дейін сөйле, содан кейін жазбаны жібер. Нокс сөзді серверде танып, дауыстап жауап береді.');
   E('Spoken reasoning practice, not a judge: your code is not run, the answer is compared with three sample tests.', 'Тренировка рассуждения вслух, а не проверяющая система: код не запускается, ответ сверяется с тремя примерами.', 'Тексеруші жүйе емес, дауыстап пайымдау жаттығуы: код іске қосылмайды, жауап үш мысалмен салыстырылады.');
   R('Тренажёр с Ноксом', 'Нокспен тренажёр', 'Trainer with Nox');
   R('3 карточки · диагностика и повтор ошибок', '3 карточка · диагностика және қателерді қайталау', '3 cards · diagnosis and retrying mistakes');

@@ -47,7 +47,7 @@ test("Voice availability can be checked before recording without calling the pro
     assert.equal((await handler(new Request("https://example.test/tutor"))).status,405);
   }
   const router = makeHandler({...env,OPENAI_API_KEY:"sk-or-v1-test"}, () => assert.fail("unexpected request"));
-  assert.deepEqual(await (await router(new Request("https://example.test/functions/v1/noxel-tutor/voice-status"))).json(),{recordedVoice:true,recorder:false});
+  assert.deepEqual(await (await router(new Request("https://example.test/functions/v1/noxel-tutor/voice-status"))).json(),{recordedVoice:true});
 });
 test("A denied quota or provider outage returns a recoverable error", async () => {
   for(const [quota,status] of [[false,429],[true,502]]) {
@@ -98,6 +98,31 @@ test("One signed-in voice turn transcribes, discusses the problem and speaks the
   assert.equal(result.status,200);
   assert.deepEqual(await result.json(),{transcript:"чётность",reply:"А если вес равен двум?",audio:"SUQz"});
   assert.equal(calls.length,5);
+});
+test("With an OpenRouter key the recording is transcribed by an audio model and the browser reads the reply", async()=>{
+  const sent=[];
+  const handler=makeHandler({...env,OPENAI_API_KEY:"sk-or-v1-test"},async (url,options)=>{
+    if(url.endsWith("/user"))return Response.json({id:"learner"});
+    if(url.includes("/rpc/"))return Response.json(true);
+    assert.equal(url,"https://openrouter.ai/api/v1/chat/completions");
+    assert.equal(options.headers.Authorization,"Bearer sk-or-v1-test");
+    const payload=JSON.parse(options.body);
+    sent.push(payload);
+    if(payload.models){
+      const [prompt,audio]=payload.messages[0].content;
+      assert.match(prompt.text,/Russian/);
+      assert.equal(audio.type,"input_audio");
+      assert.equal(audio.input_audio.format,"wav");
+      assert.equal(atob(audio.input_audio.data).slice(0,4),"RIFF");
+      return Response.json({choices:[{message:{content:" чётность "}}]});
+    }
+    assert.equal(payload.messages.at(-1).content,"Проверю чётность");
+    return Response.json({choices:[{message:{content:"А если вес равен двум?"}}]});
+  });
+  const result=await handler(micRequest());
+  assert.equal(result.status,200);
+  assert.deepEqual(await result.json(),{transcript:"чётность",reply:"А если вес равен двум?"});
+  assert.equal(sent.length,2);
 });
 test("Invalid recordings and exhausted quotas never reach a paid audio endpoint",async()=>{
   let billed=0;

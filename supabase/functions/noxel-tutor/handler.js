@@ -1,8 +1,8 @@
-import {readBounded,readVoice,transcribe,spokenReply} from "./voice.js";
+import {readBounded,readVoice,transcribe,transcribeViaRouter,spokenReply} from "./voice.js";
 const headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods":"GET, POST, OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"};
 const json=(status,body)=>new Response(JSON.stringify(body),{status,headers});
-// Ключ OpenRouter (sk-or-…): ответы идут через openrouter.ai, а запись голоса заменяет диктовка браузера.
+// Ключ OpenRouter (sk-or-…): ответы и распознавание записи идут через openrouter.ai, ответ озвучивает браузер.
 const viaOpenRouter=env=>String(env.OPENAI_API_KEY||"").trim().startsWith("sk-or-");
 async function askModel(request,env,{model,max,instructions,input}) {
   const key=String(env.OPENAI_API_KEY).trim();
@@ -25,9 +25,8 @@ export function makeHandler(env,request=fetch) {
   return async req=>{
     if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
     if(req.method==="GET" && new URL(req.url).pathname.endsWith("/voice-status")) {
-      // recordedVoice открывает серверного наставника в браузере; recorder:false — распознавать речь должен сам браузер.
-      const ready=Boolean(env.OPENAI_API_KEY && env.SUPABASE_URL && env.SUPABASE_ANON_KEY);
-      return json(200,viaOpenRouter(env)?{recordedVoice:ready,recorder:false}:{recordedVoice:ready});
+      // recordedVoice открывает серверного наставника и запись голоса в браузере.
+      return json(200,{recordedVoice:Boolean(env.OPENAI_API_KEY && env.SUPABASE_URL && env.SUPABASE_ANON_KEY)});
     }
     if(req.method!=="POST")return json(405,{error:"method"});
     const token=req.headers.get("authorization");
@@ -47,7 +46,6 @@ export function makeHandler(env,request=fetch) {
        (clip ? topic.domain!=="codeforces" || typeof payload.speak!=="boolean" || typeof payload.draft!=="string" || payload.draft.length>3000 : messages.at(-1)?.role!=="user") || messages.some(m=>!m || !["user","assistant"].includes(m.role) ||
        typeof m.content!=="string" || !m.content.trim() || m.content.length>3000))return json(400,{error:"input"});
     if(!env.OPENAI_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY)return json(503,{error:"configuration"});
-    if(clip && viaOpenRouter(env))return json(503,{error:"voice_unavailable"});
     const auth={apikey:env.SUPABASE_ANON_KEY,Authorization:token};
     try{
       const user=await request(env.SUPABASE_URL+"/auth/v1/user",{headers:auth,signal:AbortSignal.timeout(8000)});
@@ -57,7 +55,9 @@ export function makeHandler(env,request=fetch) {
       if(await quota.json()!==true)return json(429,{error:"daily_limit"});
       let transcript;
       if (clip) {
-        transcript=await transcribe(request,env.OPENAI_API_KEY,clip,lang);
+        transcript=viaOpenRouter(env)
+          ? await transcribeViaRouter(request,String(env.OPENAI_API_KEY).trim(),clip,lang,env.OPENROUTER_AUDIO_MODEL)
+          : await transcribe(request,env.OPENAI_API_KEY,clip,lang);
         if (!transcript) return json(422,{error:"no_speech"});
         messages.push({role:"user",content:[payload.draft.trim(),transcript].filter(Boolean).join(" ").slice(0,3000)});
       }
@@ -72,7 +72,8 @@ export function makeHandler(env,request=fetch) {
       const result={reply:reply.slice(0,3000)};
       if (clip) {
         result.transcript=transcript;
-        if (payload.speak) result.audio=await spokenReply(request,env.OPENAI_API_KEY,result.reply).catch(()=>null);
+        // У OpenRouter нет синтеза речи: без audio ответ читает синтезатор браузера.
+        if (payload.speak && !viaOpenRouter(env)) result.audio=await spokenReply(request,env.OPENAI_API_KEY,result.reply).catch(()=>null);
       }
       return json(200,result);
     }catch{return json(503,{error:"temporarily_unavailable"});}

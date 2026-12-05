@@ -198,8 +198,8 @@ function runVoice() {
     model = selected;
     useRecorder = model === "openai" && canRecord && recorderAllowed && serverRecorder;
     if (useRecorder) {
-      explainer.textContent = t("Speak for up to 30 seconds, then send your idea. OpenAI transcribes it and generates Nox’s spoken reply.",
-        "Говори до 30 секунд, затем отправь запись. OpenAI распознает речь и озвучит ответ Нокса.");
+      explainer.textContent = t("Speak for up to 30 seconds, then send the recording. Nox transcribes it on the server and replies aloud.",
+        "Говори до 30 секунд, затем отправь запись. Нокс распознает речь на сервере и ответит вслух.");
     } else if (model === "device" || model === "qwen") {
       explainer.textContent = t("The AI model on this device answers questions about the problem.", "На вопросы по задаче отвечает ИИ-модель на этом устройстве.");
     } else if (model === "openai") {
