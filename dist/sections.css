@@ -758,3 +758,10 @@
 
 #thread .message audio {display:block;max-width:100%;margin-top:.6rem}
 .voice-explainer {font-size:.95rem;line-height:1.45}
+
+/* Пояснение, какая линия курса на экране: математика или программирование */
+.path-note {
+  margin: 0.2rem 0 0.9rem;
+  color: #644b72;
+  font-weight: 700;
+}

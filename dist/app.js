@@ -135,14 +135,16 @@ function placementStart() {
     return 1;
   }
 }
+// Математика и программирование — две отдельные линии курса: урок открывается после предыдущего урока своей линии.
+const sameTrack = (a, b) => Boolean(a.math) === Boolean(b.math);
 // Уроки до рекомендованного мини-тестом засчитаны как пройденные предпосылки:
-// следующий урок открывается, когда пройдены все уроки начиная с рекомендованного.
+// следующий урок открывается, когда пройдены все уроки его линии начиная с рекомендованного.
 function isUnlocked(l) {
   const start = placementStart();
   return (
     hasWin(l.id) ||
     l.number <= start ||
-    courseLessons.slice(start - 1, l.number - 1).every((x) => hasWin(x.id))
+    courseLessons.slice(start - 1, l.number - 1).every((x) => !sameTrack(x, l) || hasWin(x.id))
   );
 }
 function hasWin(id) {
@@ -373,11 +375,15 @@ function renderView(key, content) {
   }
   if (key === "learn" || key === "mathematics") {
     const catalog =
-      key === "mathematics"
-        ? courseLessons.filter((l) => l.math)
-        : courseLessons;
+      courseLessons.filter((l) => Boolean(l.math) === (key === "mathematics"));
     view =
-      '<section class="lesson-path"><h2>Маршрут уроков</h2><ol>' +
+      '<section class="lesson-path"><h2>' +
+      (key === "mathematics" ? "Математика для алгоритмов" : "Программирование на Python") +
+      '</h2><p class="path-note">' +
+      (key === "mathematics"
+        ? "Здесь только математика. Уроки по коду — в разделе «Учёба»."
+        : "Здесь только код на Python. Уроки по математике — в разделе «Математика».") +
+      "</p><ol>" +
       catalog
         .map((l) => {
           const done = hasWin(l.id),
@@ -660,7 +666,7 @@ function showLesson(l, content) {
     checked = false;
   const course = Boolean(l.number);
   if (course && !isUnlocked(l)) {
-    const next = nextLesson();
+    const next = courseLessons.find((x) => sameTrack(x, l) && !hasWin(x.id) && isUnlocked(x)) || nextLesson();
     content.innerHTML =
       '<div class="course-gate">' +
       iconWrap("lock") +

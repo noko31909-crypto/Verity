@@ -41,7 +41,7 @@ assert.deepEqual(
 );
 assert.equal(
   screen.window.document.querySelectorAll(".path-stop.locked").length,
-  lessons.length - 1,
+  lessons.filter((l) => !l.math).length - 1,
 );
 screen.close();
 
@@ -51,8 +51,11 @@ for (const lesson of lessons) {
   assert.equal(screen.query("#hero-progress a").getAttribute("href"), expected);
   screen.close();
   if (lesson.number < lessons.length) {
-    screen = visit("learn/" + lessons[lesson.number].slug + "/");
-    assert.equal(screen.query(".course-gate a").getAttribute("href"), expected);
+    const next = lessons[lesson.number];
+    screen = visit("learn/" + next.slug + "/");
+    if (Boolean(next.math) === Boolean(lesson.math))
+      assert.equal(screen.query(".course-gate a").getAttribute("href"), expected);
+    else assert.equal(screen.query(".course-gate"), null);
     screen.close();
   }
   screen = visit(expected);

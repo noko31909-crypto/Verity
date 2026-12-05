@@ -458,6 +458,10 @@
   R('Посмотреть разбор · 30 секунд', 'Талдауды көру · 30 секунд', 'Watch the breakdown · 30 seconds');
   R('Посмотреть видеоразбор · 30 секунд', 'Бейнеталдауды көру · 30 секунд', 'Watch the video breakdown · 30 seconds');
   R('Видеоразбор · 30 секунд', 'Бейнеталдау · 30 секунд', 'Video breakdown · 30 seconds');
+  R('Математика для алгоритмов', 'Алгоритмдерге арналған математика', 'Math for algorithms');
+  R('Программирование на Python', 'Python тілінде бағдарламалау', 'Programming in Python');
+  R('Здесь только математика. Уроки по коду — в разделе «Учёба».', 'Мұнда тек математика. Код сабақтары — «Оқу» бөлімінде.', 'Math only here. Coding lessons are in the “Learn” section.');
+  R('Здесь только код на Python. Уроки по математике — в разделе «Математика».', 'Мұнда тек Python коды. Математика сабақтары — «Математика» бөлімінде.', 'Python code only here. Math lessons are in the “Math” section.');
   RT('Видеоразбор урока {n}', '{n}-сабақтың бейнеталдауы', 'Video breakdown of lesson {n}');
   R('Разберём решение.', 'Шешімді талдайық.', 'Let’s go through the solution.');
   RT('Возможная причина: {v}', 'Мүмкін себеп: {v}', 'Possible cause: {v}');
