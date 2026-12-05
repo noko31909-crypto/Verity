@@ -70,8 +70,8 @@ const sections = {
     biome: "ice",
   },
   leaderboard: {
-    name: "Leaderboard",
-    title: "Leaderboard",
+    name: "Personal records",
+    title: "Personal records",
     subtitle: "Your completed challenges, ranked by XP earned on this device.",
     realm: "Personal records",
     relic: "trophy",

@@ -18,23 +18,38 @@ function splitTask(q) {
     : { question: q.slice(0, cut), code: q.slice(cut + 2) };
 }
 
+// История ответов общая со страницей «Задачи» (tasks.html): одна модель ученика на оба экрана.
+// Уровень по умолчанию ставит мини-тест (js/onboarding.js).
+function smartAnswers() {
+  const empty = { level: "easy", answers: { easy: [], medium: [], hard: [] } };
+  try {
+    const s = JSON.parse(localStorage.getItem(NoxelStorage.key("algoquest-tasks")));
+    if (s && codeLevels.some((l) => l.id === s.level) && codeLevels.every((l) => Array.isArray(s.answers[l.id]))) return s;
+  } catch {}
+  return empty;
+}
+
 function renderCodePractice(content) {
   const params = new URL(location.href).searchParams;
+  // Умный подбор — режим по умолчанию: следующую задачу выбирает Bank.next по ошибкам и слабой теме.
+  const smart = typeof Bank !== "undefined" && typeof taskBank !== "undefined" && (params.get("step") === null || params.get("step") === "auto");
+  const history = smart ? smartAnswers() : null;
   const level =
-    codeLevels.find((l) => l.id === params.get("level")) || codeLevels[0];
-  const step = Math.min(3, Math.max(0, Math.trunc(Number(params.get("step"))) || 0));
+    codeLevels.find((l) => l.id === params.get("level")) || (smart && codeLevels.find((l) => l.id === history.level)) || codeLevels[0];
+  const choice = smart ? Bank.next(taskBank, level.id, history.answers[level.id]) : null;
+  const step = smart ? (choice.task ? choice.task.step : choice.step) : Math.min(3, Math.max(0, Math.trunc(Number(params.get("step"))) || 0));
   const pool = codeTasksFor(level.id, step);
   const key = level.id + "-" + step;
   const solvedIds = (player.codeSolved && player.codeSolved[key]) || [];
   const seen = player.codeSeen?.[key] || 0;
   const start = seen % Math.max(1, pool.length);
   const ordered = pool.slice(start).concat(pool.slice(0, start));
-  const task = ordered.find(t => !solvedIds.includes(t.id)) || ordered[0];
-  if (!task) {
+  const task = smart ? choice.task : ordered.find(t => !solvedIds.includes(t.id)) || ordered[0];
+  if (!task && !smart) {
     content.innerHTML = "<p>Банк задач не загрузился.</p>";
     return;
   }
-  const { question, code } = splitTask(task.q);
+  const { question, code } = splitTask(task ? task.q : "");
   const select = (id, label, items, current) =>
     '<label for="' +
     id +
@@ -56,8 +71,8 @@ function renderCodePractice(content) {
       )
       .join("") +
     "</select>";
-  content.innerHTML =
-    '<section class="math-work code-work"><div class="code-pickers"><div>' +
+  const pickers =
+    '<div class="code-pickers"><div>' +
     select(
       "code-level",
       "Уровень",
@@ -67,11 +82,33 @@ function renderCodePractice(content) {
     "</div><div>" +
     select(
       "code-step",
-      "Ступень",
-      codeSteps.map((s, i) => [i, s]),
-      step,
+      "Подбор задач",
+      [["auto", "Умный подбор"]].concat(codeSteps.map((s, i) => [i, s])),
+      smart ? "auto" : step,
     ) +
-    '</div></div><p class="topic-progress" id="code-count"></p><p class="code-smart"><a href="tasks.html">Умный подбор: задачи сами меняют сложность под ученика →</a></p>' +
+    "</div></div>";
+  const reload = (name, value) => {
+    const url = new URL(location.href);
+    url.searchParams.set(name, value);
+    window.history.replaceState(window.history.state, "", url);
+    renderCodePractice(content);
+  };
+  const bindPickers = () => {
+    content.querySelector("#code-level").onchange = (e) =>
+      reload("level", e.target.value);
+    content.querySelector("#code-step").onchange = (e) =>
+      reload("step", e.target.value);
+  };
+  if (!task) {
+    content.innerHTML =
+      '<section class="math-work code-work">' + pickers +
+      "<h2>Все задачи уровня решены верно</h2><p class=\"topic-progress\"></p></section>";
+    content.querySelector(".topic-progress").textContent = "решено " + choice.solved + " из " + choice.total;
+    bindPickers();
+    return;
+  }
+  content.innerHTML =
+    '<section class="math-work code-work">' + pickers + '<p class="topic-progress" id="code-count"></p><p class="code-smart" id="code-why"></p>' +
     (code ? '<pre class="lesson-code">' + asText(code) + "</pre>" : "") +
     "<h2>" +
     asText(question) +
@@ -88,31 +125,42 @@ function renderCodePractice(content) {
       .join("") +
     '</div><div id="code-feedback" aria-live="polite"></div><div class="action-row"><button class="primary" id="code-check" disabled>Проверить ответ</button></div></section>';
 
-  mountTutor(content,"code",task.q,task.explain);
+  // Нокс получает модель ученика и не раскрывает ответ, пока ученик не ответил сам.
+  let outcome = "Ученик ещё не ответил на эту задачу: не называй ответ и верный вариант, веди подсказками.";
+  const skillNow = smart && choice.knowledge.find((k) => k.skill === task.skill);
+  mountTutor(content,"code",task.q,task.explain, () =>
+    "Модель ученика (оценка, не факт): " +
+    (skillNow ? "тема «" + skillNow.name + "» освоена примерно на " + skillNow.percent + "%. " : "") +
+    (smart && choice.reason ? "Почему выбрана эта задача: " + choice.reason + ". " : "") + outcome);
+  const why = content.querySelector("#code-why");
+  if (smart) {
+    const b = document.createElement("b");
+    b.textContent = "Нокс подобрал:";
+    const reason = document.createElement("span");
+    reason.textContent = choice.reason;
+    why.append(b, " ", reason);
+  } else {
+    const on = document.createElement("button");
+    on.className = "soft";
+    on.textContent = "Включить умный подбор";
+    on.onclick = () => reload("step", "auto");
+    why.append(on);
+  }
   const status = content.querySelector("#code-count");
   const updateCount = (n) => {
-    status.textContent =
-      level.title +
-      " · " +
-      codeSteps[step] +
-      " · решено " +
-      n +
-      " из " +
-      pool.length +
-      (n < 3 ? " · Реши три задачи, чтобы получить 50 XP." : "");
+    status.textContent = smart
+      ? level.title + " · " + (choice.retry ? "повтор ошибок" : "умный подбор") + " · решено " + n + " из " + choice.total
+      : level.title +
+        " · " +
+        codeSteps[step] +
+        " · решено " +
+        n +
+        " из " +
+        pool.length +
+        (n < 3 ? " · Реши три задачи, чтобы получить 50 XP." : "");
   };
-  updateCount(solvedIds.length);
-
-  const reload = (name, value) => {
-    const url = new URL(location.href);
-    url.searchParams.set(name, value);
-    history.replaceState(history.state, "", url);
-    renderCodePractice(content);
-  };
-  content.querySelector("#code-level").onchange = (e) =>
-    reload("level", e.target.value);
-  content.querySelector("#code-step").onchange = (e) =>
-    reload("step", e.target.value);
+  updateCount(smart ? choice.solved : solvedIds.length);
+  bindPickers();
 
   const buttons = Array.from(content.querySelectorAll("[data-option]"));
   const check = content.querySelector("#code-check");
@@ -131,6 +179,10 @@ function renderCodePractice(content) {
     };
   });
   check.onclick = () => {
+    if (checked && smart) {
+      renderCodePractice(content);
+      return;
+    }
     if (checked) {
       player = readPlayer(player);
       player.codeSeen ||= {};
@@ -143,6 +195,13 @@ function renderCodePractice(content) {
     buttons.forEach((b) => (b.disabled = true));
     const pick = task.options[selected];
     const good = pick === task.answer;
+    outcome = "Ученик уже ответил: выбрал «" + pick + "», это " + (good ? "верно" : "неверно") + ". Теперь можно объяснять решение полностью.";
+    if (smart) {
+      const s = smartAnswers();
+      s.level = level.id;
+      s.answers[level.id].push({ id: task.id, selected: pick });
+      try { localStorage.setItem(NoxelStorage.key("algoquest-tasks"), JSON.stringify(s)); } catch {}
+    }
     let reward = false;
     if (good) {
       player = readPlayer(player);
@@ -151,7 +210,7 @@ function renderCodePractice(content) {
       if (!list.includes(task.id)) list.push(task.id);
       player.codeSolved[key] = list;
       save();
-      updateCount(list.length);
+      updateCount(smart ? choice.solved + (history.answers[level.id].some((a) => a.id === task.id && a.selected === task.answer) ? 0 : 1) : list.length);
       reward = list.length >= 3 && recordWin("code-" + key, 50);
     }
     const why = good ? null : task.misconceptions[pick];

@@ -85,7 +85,7 @@
     return [
       h('div', { class: 'quest-head' },
         h('span', { class: 'pill' }, t.label),
-        h('span', { class: 'counter' }, 'Задача ' + (current.answered + 1) + ' из ' + current.total)),
+        h('span', { class: 'counter' }, current.retry ? 'Повтор ошибок: осталось ' + current.retry : 'Задача ' + (current.answered + 1) + ' из ' + current.total)),
       !locked ? nox('thinking', current.reason)
         : nox(ok ? 'happy' : 'confused',
           h('b', { class: ok ? 'ok' : 'bad' }, ok ? 'Верно!' : 'Неверно. Правильный ответ: ' + t.answer),

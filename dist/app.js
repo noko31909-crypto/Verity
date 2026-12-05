@@ -128,17 +128,21 @@ const courseComplete = () => totalLessons() === courseLessons.length;
 // Мини-тест уровня (js/onboarding.js) открывает курс до рекомендованного урока включительно.
 function placementStart() {
   try {
-    const p = JSON.parse(localStorage.getItem("noxel-placement") || "null");
+    const key = window.NoxelStorage ? NoxelStorage.key("noxel-placement") : "noxel-placement";
+    const p = JSON.parse(localStorage.getItem(key) || "null");
     return Math.max(1, Math.min(courseLessons.length, Number(p && p.start) || 1));
   } catch {
     return 1;
   }
 }
+// Уроки до рекомендованного мини-тестом засчитаны как пройденные предпосылки:
+// следующий урок открывается, когда пройдены все уроки начиная с рекомендованного.
 function isUnlocked(l) {
+  const start = placementStart();
   return (
     hasWin(l.id) ||
-    l.number <= placementStart() ||
-    courseLessons.slice(0, l.number - 1).every((x) => hasWin(x.id))
+    l.number <= start ||
+    courseLessons.slice(start - 1, l.number - 1).every((x) => hasWin(x.id))
   );
 }
 function hasWin(id) {
@@ -505,7 +509,7 @@ function renderView(key, content) {
       (a, b) => b[1].xp - a[1].xp,
     );
     view =
-      "<h2>Challenge scores</h2>" +
+      "<h2>Personal records</h2>" +
       (entries.length
         ? '<div class="stack">' +
           entries

@@ -32,45 +32,64 @@
     return Object.values(task.misconceptions).map(m => m.code);
   }
 
-  // Последняя ошибка, которую ученик ещё не исправил на другой задаче с тем же подвохом.
-  function activeCause(entries) {
+  // Ошибки, которые ученик ещё не исправил. Как и в тренажёре, причина — это гипотеза: она снимается
+  // после FIX верных ответов на другие задачи с тем же подвохом (повтор уже виденной задачи не считается).
+  const FIX = 2;
+  function activeCauses(entries) {
     let active = [];
     for (const e of entries) {
-      if (e.correct) active = active.filter(c => !codes(e.task).includes(c.code));
-      else if (e.cause) active = active.filter(c => c.code !== e.cause.code).concat(e.cause);
+      if (e.correct) {
+        if (e.seen) continue;
+        const own = codes(e.task);
+        for (const a of active) if (own.includes(a.cause.code)) a.left--;
+        active = active.filter(a => a.left > 0);
+      } else if (e.cause) active = active.filter(a => a.cause.code !== e.cause.code).concat({ cause: e.cause, left: FIX });
     }
-    return active[active.length - 1] || null;
+    return active.map(a => a.cause).reverse(); // самая свежая — первой
   }
 
   function next(tasks, level, answers) {
     const skills = LEVELS[level].skills;
     const pool = tasks.filter(t => t.level === level);
     const byId = new Map(pool.map(t => [t.id, t]));
+    const met = new Set();
     const entries = answers.filter(a => byId.has(a.id)).map(a => {
       const task = byId.get(a.id);
-      return { task, skill: task.skill, optionsCount: task.options.length, correct: a.selected === task.answer, cause: task.misconceptions[a.selected] };
+      const seen = met.has(task.id); // повтор: верный вариант ученик уже видел, BKT верит такому ответу меньше
+      met.add(task.id);
+      return { task, skill: task.skill, optionsCount: task.options.length, correct: a.selected === task.answer, cause: task.misconceptions[a.selected], seen };
     });
 
     const mastery = BKT.mastery(entries, Object.keys(skills));
     const step = stepAfter(entries);
-    const done = new Set(entries.map(e => e.task.id));
-    const left = pool.filter(t => !done.has(t.id));
+    // Попытка — ещё не решение: задача с ошибкой возвращается, когда новые закончились,
+    // и уровень пройден только тогда, когда каждая задача решена верно.
+    const last = new Map(entries.map(e => [e.task.id, e.correct]));
+    const fresh = pool.filter(t => !last.has(t.id));
+    const again = pool.filter(t => last.get(t.id) === false);
+    const lastId = entries.length ? entries[entries.length - 1].task.id : null;
+    const retry = !fresh.length && again.length > 0;
+    const left = fresh.length ? fresh : again.length > 1 ? again.filter(t => t.id !== lastId) : again;
     const result = {
       task: null, reason: '', step,
       knowledge: Object.keys(skills).map(s => ({ skill: s, name: skills[s], percent: Math.round(mastery[s] * 100) })),
-      solved: entries.filter(e => e.correct).length, answered: done.size, total: pool.length
+      solved: [...last.values()].filter(Boolean).length, answered: last.size, total: pool.length, retry: retry ? again.length : 0
     };
     if (!left.length) return result;
 
     const gap = Math.min(...left.map(t => Math.abs(t.step - step)));
     const near = left.filter(t => Math.abs(t.step - step) === gap);
-    const cause = activeCause(entries);
-    // Похожую задачу ищем и на соседних ступенях, но сначала на ближайшей.
-    const onCause = cause ? left.filter(t => Math.abs(t.step - step) <= 1 && codes(t).includes(cause.code))
-      .sort((x, y) => Math.abs(x.step - step) - Math.abs(y.step - step)).slice(0, 1) : [];
+    // Похожую задачу ищем и на соседних ступенях, но сначала на ближайшей; берём самую свежую причину, для которой задача есть.
+    let cause = null, onCause = [];
+    for (const c of retry ? [] : activeCauses(entries)) {
+      onCause = left.filter(t => Math.abs(t.step - step) <= 1 && codes(t).includes(c.code))
+        .sort((x, y) => Math.abs(x.step - step) - Math.abs(y.step - step)).slice(0, 1);
+      if (onCause.length) { cause = c; break; }
+    }
     const from = onCause.length ? onCause : near;
     result.task = from.reduce((a, b) => (mastery[b.skill] < mastery[a.skill] ? b : a));
-    result.reason = onCause.length ? 'Проверим ту же ошибку: ' + cause.title
+    result.reason = retry ? 'Вернёмся к задаче, где была ошибка'
+      : onCause.length ? 'Проверим ту же ошибку: ' + cause.title
       : entries.length ? 'Тема, которую стоит подтянуть: ' + skills[result.task.skill]
       : 'Начнём с первой ступени';
     return result;

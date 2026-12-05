@@ -50,13 +50,48 @@ test('После ошибки следующая задача проверяет
   const code = t.misconceptions[r.answers[0].selected].code;
   ok(Object.values(r.last.task.misconceptions).some(m => m.code === code), r.last.reason);
 });
-for (const level of Object.keys(Bank.LEVELS)) test(`${Bank.LEVELS[level].name}: задачи не повторяются и заканчиваются`, () => {
+for (const level of Object.keys(Bank.LEVELS)) test(`${Bank.LEVELS[level].name}: уровень пройден, только когда каждая задача решена верно`, () => {
   const total = TASKS.filter(t => t.level === level).length;
-  for (const who of [right, wrong, (t, i) => (i % 3 ? right(t) : wrong(t))]) {
-    const r = play(level, 999, who);
-    eq(new Set(r.answers.map(a => a.id)).size, total);
-    eq([r.answers.length, r.last.task], [total, null]);
+  const sure = play(level, 999, right);
+  eq(new Set(sure.answers.map(a => a.id)).size, total, 'без ошибок задачи не повторяются:');
+  eq([sure.answers.length, sure.last.task, sure.last.solved], [total, null, total]);
+  const lost = play(level, total + 10, wrong);
+  eq(new Set(lost.answers.slice(0, total).map(a => a.id)).size, total, 'сначала все новые задачи:');
+  ok(lost.last.task && lost.last.retry === total && lost.last.solved === 0, 'после одних ошибок уровень не пройден, задачи возвращаются');
+  ok(lost.answers[total].id !== lost.answers[total - 1].id, 'та же задача не идёт дважды подряд');
+  const mixed = play(level, 999, (t, i) => (i % 3 ? right(t) : wrong(t)));
+  eq([mixed.last.task, mixed.last.solved], [null, total], 'ошибки исправлены на повторе:');
+  ok(mixed.answers.length > total, 'повторы были');
+});
+test('Причина ошибки снимается после двух верных задач с тем же подвохом, а не после одной', () => {
+  const near = TASKS.filter(t => t.level === 'easy' && t.step <= 1);
+  const codesOf = t => Object.values(t.misconceptions).map(m => m.code);
+  // Задача и неверный вариант, для причины которого рядом есть ещё хотя бы две задачи.
+  let first, bad;
+  for (const t of near) for (const o of t.options) {
+    if (first || o === t.answer) continue;
+    const code = t.misconceptions[o].code;
+    if (near.filter(x => x.id !== t.id && codesOf(x).includes(code)).length >= 2) { first = t; bad = o; }
   }
+  ok(first, 'в банке нет причины с тремя задачами на первых ступенях');
+  const code = first.misconceptions[bad].code;
+  const answers = [{ id: first.id, selected: bad }];
+  let checks = 0;
+  for (let i = 0; i < 4; i++) {
+    const r = Bank.next(TASKS, 'easy', answers);
+    if (!/Проверим ту же ошибку/.test(r.reason) || !codesOf(r.task).includes(code)) break;
+    checks++;
+    answers.push({ id: r.task.id, selected: r.task.answer });
+  }
+  eq(checks, 2, 'проверок той же причины:');
+});
+test('Верный ответ на повторе поднимает оценку слабее, чем на новой задаче', () => {
+  const t = TASKS.find(x => x.level === 'easy');
+  const pct = answers => Bank.next(TASKS, 'easy', answers).knowledge.find(k => k.skill === t.skill).percent;
+  const other = TASKS.find(x => x.level === 'easy' && x.skill === t.skill && x.id !== t.id);
+  const repeat = pct([{ id: t.id, selected: wrong(t) }, { id: t.id, selected: t.answer }]);
+  const fresh = pct([{ id: t.id, selected: wrong(t) }, { id: other.id, selected: other.answer }]);
+  ok(repeat < fresh, `повтор ${repeat}% должен быть ниже новой задачи ${fresh}%`);
 });
 test('Знания растут у того, кто отвечает верно, и ниже у того, кто ошибается', () => {
   const avg = r => r.last.knowledge.reduce((s, k) => s + k.percent, 0) / 6;
