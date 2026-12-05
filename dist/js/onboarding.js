@@ -345,6 +345,11 @@
     } }, 'У меня уже есть код');
   }
 
+  function guestButton() {
+    return h('button', { type: 'button', class: 'ob-btn ghost wide ob-guest', onclick: () => close(true) },
+      'Продолжить как гость');
+  }
+
   // ---------- шаги ----------
   const VIEWS = {
     auth(extra) {
@@ -413,6 +418,8 @@
         onkeydown: e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { st.tab = st.tab === 'in' ? 'up' : 'in'; st.email = email.value.trim(); go('auth'); ui.card.querySelector('#ob-tab-' + st.tab).focus(); } } }, label);
       return h('div', { class: 'ob-view' },
         hero('nox-happy', 'Привет! Я Нокс.', 'Войди, чтобы прогресс и уровень были с тобой на любом устройстве. Потом — мини-тест на 2 минуты.'),
+        guestButton(),
+        h('div', { class: 'ob-or' }, h('span', null, 'или')),
         h('div', { class: 'ob-tabs', role: 'tablist', 'aria-label': 'Аккаунт' }, tab('in', 'Вход'), tab('up', 'Регистрация')),
         form,
         h('div', { class: 'ob-under' },
@@ -420,10 +427,7 @@
           up ? null : h('button', { type: 'button', class: 'ob-link', onclick: () => { st.email = email.value.trim(); go('forgot'); } }, 'Забыл пароль?'),
           window.NoxelCloud?.captchaEnabled && cfg().captchaProvider === "hcaptcha" ? h('small', { class: 'ob-legal' }, 'Вход защищает hCaptcha', ' · ',
             h('a', { href: 'https://www.hcaptcha.com/privacy', target: '_blank', rel: 'noopener' }, 'Конфиденциальность'), ' · ',
-            h('a', { href: 'https://www.hcaptcha.com/terms', target: '_blank', rel: 'noopener' }, 'Условия')) : null),
-        h('div', { class: 'ob-or' }, h('span', null, 'или')),
-        get(PLACE) ? h('button', { type: 'button', class: 'ob-btn ghost wide', onclick: () => close(false) }, 'Закрыть')
-          : h('button', { type: 'button', class: 'ob-btn ghost wide', onclick: () => go('about') }, 'Продолжить без аккаунта'));
+            h('a', { href: 'https://www.hcaptcha.com/terms', target: '_blank', rel: 'noopener' }, 'Условия')) : null));
     },
 
     check({email, type}) {
@@ -474,6 +478,8 @@
         msg, confirm);
       return h('div', { class: 'ob-view' },
         hero('nox-excited', 'Проверь почту', 'Введи код из письма для ' + email + '. Если в письме есть ссылка, можно открыть её.'),
+        guestButton(),
+        h('div', { class: 'ob-or' }, h('span', null, 'или')),
         form, h('div', {class:'ob-actions'}, resend,
           h('button', { type:'button', class:'ob-link', onclick:() => {
             clearPending(); st.tab = 'in'; st.email = email; go('auth'); changed();
