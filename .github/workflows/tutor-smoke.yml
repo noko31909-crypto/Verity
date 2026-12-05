@@ -92,6 +92,13 @@ jobs:
               print("tutor:", status, body[:600])
               if status != 200:
                   sys.exit(f"::error::Tutor replied HTTP {status}: {body[:200]}")
+              arena = {"topic": {"domain": "codeforces", "problem": "Codeforces 4A Watermelon: можно ли разделить w на две чётные части?"},
+                       "messages": [{"role": "user", "content": "Я думаю, достаточно проверить, что w чётное. Так?"}], "lang": "ru"}
+              status, body, _ = call(base + "/functions/v1/noxel-tutor", "POST",
+                                     {"apikey": publishable, "Authorization": "Bearer " + token}, arena)
+              print("voice arena:", status, body[:600])
+              if status != 200:
+                  sys.exit(f"::error::Voice arena replied HTTP {status}: {body[:200]}")
               print("Tutor works.")
           finally:
               status, _, _ = call(base + f"/auth/v1/admin/users/{user_id}", "DELETE", adm)
