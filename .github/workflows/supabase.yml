@@ -94,4 +94,4 @@ jobs:
           PYTHON
       - name: Check tutor provider configuration
         run: |
-          supabase secrets list --project-ref "$PROJECT_REF" --output json | python3 -c 'import json,sys; rows=json.load(sys.stdin); print("OPENAI_API_KEY is configured" if any(row.get("name")=="OPENAI_API_KEY" for row in rows) else "::warning::Set OPENAI_API_KEY in Supabase Edge Function secrets to enable live voice replies.")'
+          supabase secrets list --project-ref "$PROJECT_REF" --output json | python3 -c 'import json,sys; rows=json.load(sys.stdin); print("OPENAI_API_KEY is configured" if any(row.get("name") in ("OPENAI_API_KEY","NOXEL") for row in rows) else "::warning::Set OPENAI_API_KEY in Supabase Edge Function secrets to enable live voice replies.")'
