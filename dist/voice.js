@@ -67,13 +67,29 @@ function stopVoice() {
   }
   window.speechSynthesis?.cancel();
 }
+// Из голосов браузера берём самый естественный для языка: Natural/Online в Edge, Google в Chrome, иначе первый на этом языке.
+function pickVoice(lang) {
+  const code = lang === "ru" ? "ru" : "en";
+  const voices = (window.speechSynthesis.getVoices?.() || []).filter((x) => String(x.lang || "").toLowerCase().startsWith(code));
+  const score = (x) =>
+    (/natural|neural/i.test(x.name) ? 4 : 0) + (/google/i.test(x.name) ? 3 : 0) + (/online|premium|enhanced/i.test(x.name) ? 2 : 0) + (x.localService ? 0 : 1);
+  return voices.sort((x, y) => score(y) - score(x))[0] || null;
+}
+try { window.speechSynthesis?.getVoices?.(); } catch {}
 function speakReply(text, lang) {
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
   window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = lang === "ru" ? "ru-RU" : "en-US";
-  utterance.rate = 0.98;
-  window.speechSynthesis.speak(utterance);
+  const voice = pickVoice(lang);
+  // Короткие фразы звучат ровнее и не обрываются: читаем ответ по предложениям, без служебных значков.
+  const parts = String(text).replace(/[*_`#]+/g, "").match(/[^.!?…]+[.!?…]*/g) || [text];
+  for (const part of parts.map((x) => x.trim()).filter(Boolean)) {
+    const utterance = new SpeechSynthesisUtterance(part);
+    utterance.lang = lang === "ru" ? "ru-RU" : "en-US";
+    if (voice) utterance.voice = voice;
+    utterance.rate = 1;
+    utterance.pitch = 1.05;
+    window.speechSynthesis.speak(utterance);
+  }
 }
 function normalizeOutput(s) {
   return s
