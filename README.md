@@ -37,6 +37,7 @@ GitHub Actions (`.github/workflows/android.yml`) при каждом пуше в
 ## NexoLED — карманный тренажёр
 NexoLED — устройство с теми же задачами-головоломками и Ноксом: работает без интернета, на казахском, русском и английском. Железо: ESP32, цветной экран 1,8", два OLED 0,96", джойстик, четыре кнопки, аккумулятор 18650 с зарядкой по Type-C. Это первый прототип: плата собрана (см. видео), корпус напечатан один раз и подгоняется по замерам.
 
+- Прошивка: `hardware/firmware/AlgoQuestESP32` (Arduino IDE, плата ESP32 Dev Module; пины и подключение — в `config.h` и README папки). В текущем прототипе управление тремя кнопками: джойстик и кнопка ▼ отключены в `config.h`.
 - Корпус для 3D-печати: `hardware/case` (`build.mjs` собирает модель, `viewer.html` показывает её в браузере).
 - Видео: [демо NexoLED](https://www.youtube.com/watch?v=APyR9lTFVhI), [плейлист](https://youtube.com/playlist?list=PLvr0s6WLGo2bY91Mv94vZsyYd2y3F5Rgw).
 - На сайте устройство показано на лендинге (`index.html`).
