@@ -58,6 +58,13 @@ async function test() {
       query('#ob-email').value=email;query('#ob-pass').value='test-password';submit(query('.ob-form'));await tick();
     }
     await auth();
+    assert.equal(query('.ob-guest').textContent,'Продолжить как гость');
+    query('#ob-tab-up').click();
+    assert.equal(query('.ob-guest').textContent,'Продолжить как гость');
+    query('.ob-guest').click();
+    assert.equal(w.NoxelOnboarding.account(),null);
+    await new Promise(resolve => setTimeout(resolve, 300));
+    await auth();
     const existingCode = [...d.querySelectorAll('.ob-view button')].find(b=>b.textContent==='У меня уже есть код');
     existingCode.click();assert.equal(query('#ob-code'),null);
     query('#ob-email').value=first.email;existingCode.click();
@@ -67,6 +74,7 @@ async function test() {
     assert.equal(registered.email,'first@example.test');
     assert.equal(registered.options.captchaToken,'challenge-result');
     assert.match(query('.ob-view').textContent,/Проверь почту/);
+    assert.equal(query('.ob-guest').textContent,'Продолжить как гость');
     assert.equal(query('#ob-code').autocomplete,'one-time-code');
     await auth(); // Opening the account dialog again resumes the pending challenge.
     async function sendCode(value) {
