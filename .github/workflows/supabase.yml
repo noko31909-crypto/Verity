@@ -55,7 +55,7 @@ jobs:
           curl --silent --show-error --fail --output /dev/null --request PATCH \
             --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             --header 'Content-Type: application/json' \
-            --data '{"external_anonymous_users_enabled":false,"external_email_enabled":true,"site_url":"https://noko31909-crypto.github.io/Verity/","uri_allow_list":"https://noko31909-crypto.github.io/Verity/**,https://algoquest-with-nox.higgsfield-i-1075.chatgpt.site/profile/"}' \
+            --data '{"external_anonymous_users_enabled":true,"external_email_enabled":true,"site_url":"https://noko31909-crypto.github.io/Verity/","uri_allow_list":"https://noko31909-crypto.github.io/Verity/**,https://algoquest-with-nox.higgsfield-i-1075.chatgpt.site/profile/"}' \
             "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth"
       - name: Include verification codes in account emails
         run: |

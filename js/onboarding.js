@@ -349,7 +349,7 @@
   const VIEWS = {
     auth(extra) {
       const up = st.tab === 'up';
-      const linking = up && session()?.user?.is_anonymous;
+      const linking = false;
       const msg = h('p', { class: 'ob-msg', role: 'alert' });
       const email = h('input', { id: 'ob-email', type: 'email', name: 'email', autocomplete: 'email', inputmode: 'email', required: true,
         placeholder: 'you@mail.kz', value: st.email || (account() || {}).email || '', 'data-focus': '' });
