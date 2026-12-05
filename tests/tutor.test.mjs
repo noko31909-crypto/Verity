@@ -99,7 +99,7 @@ test("One signed-in voice turn transcribes, discusses the problem and speaks the
   assert.deepEqual(await result.json(),{transcript:"чётность",reply:"А если вес равен двум?",audio:"SUQz"});
   assert.equal(calls.length,5);
 });
-test("With an OpenRouter key the recording is transcribed by an audio model and the browser reads the reply", async()=>{
+test("With an OpenRouter key the recording is transcribed and the reply is spoken by audio models", async()=>{
   const sent=[];
   const handler=makeHandler({...env,OPENAI_API_KEY:"sk-or-v1-test"},async (url,options)=>{
     if(url.endsWith("/user"))return Response.json({id:"learner"});
@@ -108,6 +108,13 @@ test("With an OpenRouter key the recording is transcribed by an audio model and 
     assert.equal(options.headers.Authorization,"Bearer sk-or-v1-test");
     const payload=JSON.parse(options.body);
     sent.push(payload);
+    if(payload.stream){
+      assert.deepEqual(payload.modalities,["text","audio"]);
+      assert.equal(payload.audio.format,"pcm16");
+      assert.equal(payload.messages.at(-1).content,"А если вес равен двум?");
+      const chunk=btoa(String.fromCharCode(...new Uint8Array(1500)));
+      return new Response("data: "+JSON.stringify({choices:[{delta:{audio:{data:chunk}}}]})+"\n\ndata: "+JSON.stringify({choices:[{delta:{audio:{data:chunk}}}]})+"\n\ndata: [DONE]\n\n");
+    }
     if(payload.models){
       const [prompt,audio]=payload.messages[0].content;
       assert.match(prompt.text,/Russian/);
@@ -121,8 +128,13 @@ test("With an OpenRouter key the recording is transcribed by an audio model and 
   });
   const result=await handler(micRequest());
   assert.equal(result.status,200);
-  assert.deepEqual(await result.json(),{transcript:"чётность",reply:"А если вес равен двум?"});
-  assert.equal(sent.length,2);
+  const body=await result.json();
+  assert.equal(body.transcript,"чётность");
+  assert.equal(body.reply,"А если вес равен двум?");
+  const wav=atob(body.audio);
+  assert.equal(wav.slice(0,4)+wav.slice(8,12),"RIFFWAVE");
+  assert.equal(wav.length,44+3000);
+  assert.equal(sent.length,3);
 });
 test("Invalid recordings and exhausted quotas never reach a paid audio endpoint",async()=>{
   let billed=0;

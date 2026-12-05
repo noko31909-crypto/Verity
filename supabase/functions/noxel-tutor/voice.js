@@ -63,6 +63,44 @@ export async function transcribeViaRouter(request,key,clip,lang,model) {
   return typeof text==="string" ? text.trim().slice(0,3000) : "";
 }
 
+// Ключ OpenRouter: ответ вслух читает модель с аудиовыходом. Звук приходит потоком кусками PCM16 24 кГц — собираем их в WAV.
+export async function spokenReplyViaRouter(request,key,reply,lang,model) {
+  const r=await request("https://openrouter.ai/api/v1/chat/completions",{
+    method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","X-Title":"Noxel"},signal:AbortSignal.timeout(45000),
+    body:JSON.stringify({model:model||"openai/gpt-audio-mini",stream:true,modalities:["text","audio"],audio:{voice:"coral",format:"pcm16"},
+      messages:[{role:"system",content:"You are a voice actor. Read the user's text aloud word for word in "+(lang==="ru"?"Russian":"English")+
+        ", in a warm, friendly tutor voice at a natural pace. Do not add, skip, translate or change anything, and do not answer it."},
+        {role:"user",content:reply}]})
+  });
+  if (!r.ok) return null;
+  const chunks=[];
+  let size=0;
+  for (const line of (await r.text()).split("\n")) {
+    if (!line.startsWith("data:")) continue;
+    const raw=line.slice(5).trim();
+    if (!raw || raw==="[DONE]") continue;
+    let data;
+    try { data=JSON.parse(raw).choices?.[0]?.delta?.audio?.data; } catch { continue; }
+    if (typeof data!=="string" || !data) continue;
+    const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+    size+=bytes.length;
+    if (size>2400000) return null;
+    chunks.push(bytes);
+  }
+  if (size<2000) return null;
+  size-=size%2;
+  const wav=new Uint8Array(44+size), view=new DataView(wav.buffer);
+  const tag=(at,text)=>{for(let i=0;i<4;i++)wav[at+i]=text.charCodeAt(i);};
+  tag(0,"RIFF"); view.setUint32(4,36+size,true); tag(8,"WAVE"); tag(12,"fmt "); view.setUint32(16,16,true);
+  view.setUint16(20,1,true); view.setUint16(22,1,true); view.setUint32(24,24000,true); view.setUint32(28,48000,true);
+  view.setUint16(32,2,true); view.setUint16(34,16,true); tag(36,"data"); view.setUint32(40,size,true);
+  let at=44;
+  for (const bytes of chunks) { const part=bytes.subarray(0,Math.min(bytes.length,44+size-at)); wav.set(part,at); at+=part.length; }
+  let binary="";
+  for(let i=0;i<wav.length;i+=8192)binary+=String.fromCharCode(...wav.subarray(i,i+8192));
+  return btoa(binary);
+}
+
 export async function spokenReply(request,key,reply) {
   const r=await request("https://api.openai.com/v1/audio/speech",{
     method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},

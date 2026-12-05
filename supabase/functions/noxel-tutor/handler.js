@@ -1,8 +1,8 @@
-import {readBounded,readVoice,transcribe,transcribeViaRouter,spokenReply} from "./voice.js";
+import {readBounded,readVoice,transcribe,transcribeViaRouter,spokenReply,spokenReplyViaRouter} from "./voice.js";
 const headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods":"GET, POST, OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"};
 const json=(status,body)=>new Response(JSON.stringify(body),{status,headers});
-// Ключ OpenRouter (sk-or-…): ответы и распознавание записи идут через openrouter.ai, ответ озвучивает браузер.
+// Ключ OpenRouter (sk-or-…): ответы, распознавание записи и озвучка идут через openrouter.ai.
 const viaOpenRouter=env=>String(env.OPENAI_API_KEY||"").trim().startsWith("sk-or-");
 async function askModel(request,env,{model,max,instructions,input}) {
   const key=String(env.OPENAI_API_KEY).trim();
@@ -72,8 +72,10 @@ export function makeHandler(env,request=fetch) {
       const result={reply:reply.slice(0,3000)};
       if (clip) {
         result.transcript=transcript;
-        // У OpenRouter нет синтеза речи: без audio ответ читает синтезатор браузера.
-        if (payload.speak && !viaOpenRouter(env)) result.audio=await spokenReply(request,env.OPENAI_API_KEY,result.reply).catch(()=>null);
+        // Если озвучка не удалась, audio нет — тогда ответ читает синтезатор браузера.
+        if (payload.speak) result.audio=await (viaOpenRouter(env)
+          ? spokenReplyViaRouter(request,String(env.OPENAI_API_KEY).trim(),result.reply,lang,env.OPENROUTER_SPEECH_MODEL)
+          : spokenReply(request,env.OPENAI_API_KEY,result.reply)).catch(()=>null);
       }
       return json(200,result);
     }catch{return json(503,{error:"temporarily_unavailable"});}

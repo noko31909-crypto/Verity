@@ -259,7 +259,7 @@ function runVoice() {
         audio.controls=true;
         audio.preload="none";
         audio.setAttribute("aria-label",t("Replay Nox’s reply","Послушать ответ Нокса"));
-        audio.src="data:audio/mpeg;base64,"+msg.audio;
+        audio.src=(msg.audio.startsWith("UklGR")?"data:audio/wav;base64,":"data:audio/mpeg;base64,")+msg.audio;
         audio.onplay=()=>{if(playback!==audio) playback?.pause(); playback=audio;};
         el.append(audio);
       }

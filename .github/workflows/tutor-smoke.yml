@@ -132,7 +132,11 @@ jobs:
                       status, body = r.status, r.read().decode()
               except urllib.error.HTTPError as e:
                   status, body = e.code, e.read().decode()
-              print("voice turn:", status, body[:600])
+              print("voice turn:", status, body[:400])
+              spoken = json.loads(body).get("audio") if status == 200 else None
+              print("spoken reply:", "missing" if not spoken else f"{len(spoken) * 3 // 4} bytes, starts {spoken[:6]}")
+              if status == 200 and not spoken:
+                  sys.exit("::error::The reply came without audio: the browser voice would be used")
               heard = json.loads(body).get("transcript", "") if status == 200 else ""
               if status != 200 or not re.search("ч[её]тн|вес|двух", heard, re.I):
                   sys.exit(f"::error::Voice turn failed or misheard: HTTP {status} {body[:300]}")
