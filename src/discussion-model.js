@@ -3,7 +3,11 @@ function languageOptions(lang) {
   return {expectedInputs:[{type:"text",languages:[lang]}],expectedOutputs:[{type:"text",languages:[lang]}]};
 }
 
+// Встроенная модель Chrome (Prompt API) поддерживает только en, es, ja; про другие языки не спрашиваем, чтобы не было предупреждения.
+const DEVICE_LANGS = ["en", "es", "ja"];
+
 export async function hasDeviceModel(lang) {
+  if (!DEVICE_LANGS.includes(lang)) return false;
   try {
     return await globalThis.LanguageModel?.availability(languageOptions(lang)) === "available";
   } catch { return false; }

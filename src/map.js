@@ -39,7 +39,7 @@ function lights(scene, renderer) {
   scene.userData.lamps = { hemi, key, rim, fill };
   const env = new RoomEnvironment(),
     pmrem = new THREE.PMREMGenerator(renderer),
-    target = pmrem.fromScene(env, 0.055);
+    target = pmrem.fromScene(env, 0.04);
   scene.environment = target.texture;
   scene.environmentIntensity = 0.46;
   env.dispose();
