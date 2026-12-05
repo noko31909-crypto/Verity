@@ -14,7 +14,7 @@ if (client) {
   try {
     const authKey = "sb-" + new URL(supabaseUrl).hostname.split(".")[0] + "-auth-token";
     const stored = JSON.parse(localStorage.getItem(authKey) || "null");
-    NoxelStorage.activate(stored?.user?.id);
+    NoxelStorage.activate(stored?.user?.is_anonymous ? "" : stored?.user?.id);
   } catch {}
 }
 let syncing;
@@ -25,20 +25,32 @@ function setStatus(message) {
   const el=document.getElementById("cloud-status");
   if(el) el.textContent=message;
 }
+let guestSignIn;
 async function session(interactive = false) {
   if (!client) throw new Error("not_configured");
   const {data,error} = await client.auth.getSession();
   if (error) throw error;
-  const current = data.session;
-  if (!current?.user.email || current.user.is_anonymous) {
-    if (interactive) window.NoxelOnboarding?.open("auth");
-    throw new Error("login_required");
+  let current = data.session;
+  if (!current && interactive) {
+    if (!guestSignIn) guestSignIn = (async () => {
+      const captchaToken = hasCaptcha(config) ? await getCaptchaToken(config) : undefined;
+      // Recheck after the challenge in case another tab signed in meanwhile.
+      const latest = await client.auth.getSession();
+      if (latest.error) throw latest.error;
+      if (latest.data.session) return latest.data.session;
+      const result = await client.auth.signInAnonymously({options:{captchaToken}});
+      if (result.error) throw result.error;
+      if (!result.data.session) throw new Error("guest_unavailable");
+      return result.data.session;
+    })().finally(() => { guestSignIn = undefined; });
+    current = await guestSignIn;
   }
-  NoxelStorage.activate(current.user.id);
+  if (!current?.user || (!current.user.email && !current.user.is_anonymous)) throw new Error("login_required");
+  if (!current.user.is_anonymous) NoxelStorage.activate(current.user.id);
   return current;
 }
 client?.auth.onAuthStateChange((event, current) => {
-  NoxelStorage.activate(current?.user.id);
+  if (!current?.user.is_anonymous) NoxelStorage.activate(current?.user.id);
   // Auth listeners must release the SDK lock before another SDK call.
   setTimeout(() => {
     window.dispatchEvent(new Event("noxel-auth-updated"));
@@ -55,6 +67,7 @@ function sync() {
   syncing=(async()=>{
     try {
       const {user}=await session();
+      if (user.is_anonymous) { requested=false; setStatus("Гостевой прогресс хранится на этом устройстве."); return; }
       const ack="noxel-sent:"+user.id+":";
       while(requested){
         requested=false;
