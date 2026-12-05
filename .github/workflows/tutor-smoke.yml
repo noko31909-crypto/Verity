@@ -54,6 +54,16 @@ jobs:
           if not admin.startswith("sb_"):
               adm["Authorization"] = "Bearer " + admin
 
+          status, body, _ = call(f"https://api.supabase.com/v1/projects/{ref}/secrets",
+                                 headers={"Authorization": "Bearer " + os.environ["SUPABASE_ACCESS_TOKEN"]})
+          empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          if status == 200:
+              for row in json.loads(body):
+                  name = row.get("name", "")
+                  if name.startswith(("OPENAI", "SUPABASE")):
+                      print(f"secret {name!r}: {'EMPTY' if row.get('value') == empty else 'set'}")
+          else:
+              print("secrets list: HTTP", status)
           status, body, _ = call(base + "/functions/v1/noxel-tutor/voice-status", headers={"apikey": publishable})
           print("voice-status:", status, body[:200])
 
