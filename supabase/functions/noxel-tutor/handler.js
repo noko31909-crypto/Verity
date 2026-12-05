@@ -6,7 +6,8 @@ export function makeHandler(env,request=fetch) {
   return async req=>{
     if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
     if(req.method==="GET" && new URL(req.url).pathname.endsWith("/voice-status")) {
-      return json(200,{recordedVoice:Boolean(env.OPENAI_API_KEY && env.SUPABASE_URL && env.SUPABASE_ANON_KEY)});
+      const k=String(env.OPENAI_API_KEY||"").trim();const keyKind=!k?"none":k.startsWith("sk-ant-")?"anthropic":k.startsWith("sk-or-")?"openrouter":k.startsWith("gsk_")?"groq":k.startsWith("AIza")?"google":k.startsWith("sk-")?"openai":"unknown";
+      return json(200,{recordedVoice:Boolean(env.OPENAI_API_KEY && env.SUPABASE_URL && env.SUPABASE_ANON_KEY),keyKind,keyLength:k.length,keyTrimmed:k.length!==String(env.OPENAI_API_KEY||"").length});
     }
     if(req.method!=="POST")return json(405,{error:"method"});
     const token=req.headers.get("authorization");
