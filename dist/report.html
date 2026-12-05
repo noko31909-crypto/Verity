@@ -94,7 +94,7 @@
   <div class="grid">
     <section class="card" aria-labelledby="k-h">
       <h2 id="k-h">Знания по темам</h2>
-      <p class="sub">Вероятность, что тема освоена (Bayesian Knowledge Tracing по ответам на странице «Задачи»).</p>
+      <p class="sub">Оценка модели, а не измерение: вероятность, что тема освоена (Bayesian Knowledge Tracing по мини-тесту, урокам и задачам).</p>
       <div id="knowledge"></div>
     </section>
     <section class="card" aria-labelledby="m-h">
@@ -175,14 +175,13 @@
     const weak = [];
     for (const level of Object.keys(Bank.LEVELS)) {
       const ans = d.answers[level] || [];
-      const r = Bank.next(TASKS, level, ans);
-      const seen = new Set(ans.filter(a => byId.has(a.id)).map(a => byId.get(a.id).skill));
+      const r = Bank.next(TASKS, level, ans, isDemo ? null : Bank.learnerPrior());
       box.append(el('div', 'lvl', Bank.LEVELS[level].name));
       for (const k of r.knowledge) {
         const row = el('div', 'row');
         row.append(el('span', null, k.name));
         const track = el('div', 'track'), fill = el('div', 'fill');
-        const has = seen.has(k.skill);
+        const has = k.state !== 'unknown';
         fill.style.width = (has ? k.percent : 0) + '%';
         if (has && k.percent < 45) fill.classList.add('low');
         if (has && k.percent >= 80) fill.classList.add('hi');

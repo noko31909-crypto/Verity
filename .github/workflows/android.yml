@@ -31,6 +31,12 @@ jobs:
           node tests/bank.js
           node --test tests/tutor.test.mjs
 
+      - name: Полный набор npm test (курс, профиль, голосовая арена, гость)
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          node tests/guest.cjs
+
       - name: Веб-часть из dist (тот же сайт, что в браузере)
         run: node mobile/prepare-www.mjs
 

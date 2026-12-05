@@ -135,6 +135,9 @@ function runVoice() {
     '">' +
     t("Full problem", "Условие") +
     " ↗</a></p>" +
+    '<p class="topic-progress">' +
+    t("Spoken reasoning practice, not a judge: your code is not run, the answer is compared with three sample tests.", "Тренировка рассуждения вслух, а не проверяющая система: код не запускается, ответ сверяется с тремя примерами.") +
+    "</p>" +
     '<div class="voice-mode"><button class="soft" id="idea-mode" aria-pressed="' +
     (v.mode === "idea") +
     '">' +

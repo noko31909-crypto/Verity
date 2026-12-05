@@ -246,7 +246,7 @@
   R('Тренажёр по алгоритмам', 'Алгоритмдер тренажёры', 'Algorithms trainer');
   R('Привет! Я Нокс. Выбери ответ и нажми «Подтвердить».', 'Сәлем! Мен Нокспын. Жауапты таңдап, «Растау» батырмасын бас.', 'Hi! I’m Nox. Pick an answer and press “Confirm”.');
   R('Освоение навыков', 'Дағдыларды меңгеру', 'Skill mastery');
-  R('BKT: вероятность, что навык освоен', 'BKT: дағдының меңгерілу ықтималдығы', 'BKT: probability that the skill is mastered');
+  R('Оценка модели BKT: вероятность, что навык освоен', 'BKT моделінің бағасы: дағдының меңгерілу ықтималдығы', 'BKT model estimate: probability that the skill is mastered');
   R('Цель тренировки', 'Жаттығу мақсаты', 'Session goal');
   R('карточки решены', 'карточка шешілді', 'cards solved');
   R('Серия', 'Серия', 'Streak');
@@ -361,7 +361,7 @@
   R('видеоуроков просмотрено', 'бейнесабақ көрілді', 'video lessons watched');
   RT('задач решено верно из {n} (всего {m})', '{n} есептің дұрыс шешілгені (барлығы {m})', 'problems solved correctly out of {n} ({m} in total)');
   R('точность ответов', 'жауап дәлдігі', 'answer accuracy');
-  R('Вероятность, что тема освоена (Bayesian Knowledge Tracing по ответам на странице «Задачи»).', 'Тақырыптың меңгерілу ықтималдығы («Есептер» бетіндегі жауаптар бойынша Bayesian Knowledge Tracing).', 'Probability that a topic is mastered (Bayesian Knowledge Tracing from answers on the “Problems” page).');
+  R('Оценка модели, а не измерение: вероятность, что тема освоена (Bayesian Knowledge Tracing по мини-тесту, урокам и задачам).', 'Өлшем емес, модель бағасы: тақырыптың меңгерілу ықтималдығы (шағын тест, сабақтар және есептер бойынша Bayesian Knowledge Tracing).', 'A model estimate, not a measurement: the probability that a topic is mastered (Bayesian Knowledge Tracing from the placement test, lessons and problems).');
   R('Что разобрать на уроке', 'Сабақта не талдау керек', 'What to go over in class');
   R('Заблуждения, которые чаще всего стояли за неверными ответами.', 'Қате жауаптардың артында жиі тұрған қате түсініктер.', 'Misconceptions most often behind wrong answers.');
   RT('подтянуть тему «{s}» ({n}) на странице «Задачи», затем пройти урок {m} «{s2}».', '«Есептер» бетінде «{s}» тақырыбын ({n}) күшейту, содан кейін {m}-сабақты («{s2}») өту.', 'strengthen “{s}” ({n}) on the “Problems” page, then take lesson {m} “{s2}”.');
@@ -485,6 +485,7 @@
   R('Проверь условие', 'Шартты тексер', 'Check the condition');
   E('Codeforces Voice Arena', 'Голосовая арена Codeforces', 'Codeforces дауыс аренасы');
   E('Discuss your solution aloud', 'Обсуди решение вслух', 'Шешіміңді дауыстап талда');
+  E('Spoken reasoning practice, not a judge: your code is not run, the answer is compared with three sample tests.', 'Тренировка рассуждения вслух, а не проверяющая система: код не запускается, ответ сверяется с тремя примерами.', 'Тексеруші жүйе емес, дауыстап пайымдау жаттығуы: код іске қосылмайды, жауап үш мысалмен салыстырылады.');
   R('Тренажёр с Ноксом', 'Нокспен тренажёр', 'Trainer with Nox');
   R('3 карточки · диагностика и повтор ошибок', '3 карточка · диагностика және қателерді қайталау', '3 cards · diagnosis and retrying mistakes');
   R('Ступень', 'Саты', 'Step');
@@ -498,6 +499,18 @@
   R('умный подбор', 'ақылды іріктеу', 'smart selection');
   R('повтор ошибок', 'қателерді қайталау', 'mistake review');
   R('Нокс подобрал:', 'Нокс таңдады:', 'Nox picked:');
+  R('Оценка модели:', 'Модель бағасы:', 'Model estimate:');
+  RT('тема «{s}» — {n}% · {s2}', '«{s}» тақырыбы — {n}% · {s2}', 'topic “{s}” — {n}% · {s2}');
+  RT('тема «{s}» — {n}% → {m}% · {s2}', '«{s}» тақырыбы — {n}% → {m}% · {s2}', 'topic “{s}” — {n}% → {m}% · {s2}');
+  R('не проверено', 'тексерілмеген', 'not tested yet');
+  R('слабо', 'әлсіз', 'weak');
+  R('растёт', 'өсіп келеді', 'growing');
+  R('показано', 'көрсетілді', 'demonstrated');
+  RT('{n}% · {s}', '{n}% · {s}', '{n}% · {s}');
+  R('Оценка модели, а не измерение: она уточняется с каждым ответом.', 'Бұл өлшем емес, модель бағасы: әр жауаппен нақтыланады.', 'A model estimate, not a measurement: it sharpens with every answer.');
+  R('Верно, с подсказкой Нокса.', 'Дұрыс, Нокстың көмегімен.', 'Correct, with a hint from Nox.');
+  R('Такой ответ засчитан с меньшим весом: следующую задачу реши без подсказки.', 'Мұндай жауап аз салмақпен есептеледі: келесі есепті көмексіз шеш.', 'This answer counts for less: solve the next problem without a hint.');
+  RT('Начнём с темы, где была ошибка в мини-тесте: {s}', 'Шағын тестте қате кеткен тақырыптан бастайық: {s}', 'Let’s start with the topic you missed in the placement test: {s}');
   R('Включить умный подбор', 'Ақылды іріктеуді қосу', 'Turn on smart selection');
   R('Все задачи уровня решены верно', 'Деңгейдің барлық есебі дұрыс шешілді', 'Every problem in this level is solved correctly');
   R('Вернёмся к задаче, где была ошибка', 'Қате кеткен есепке оралайық', 'Let’s return to a problem you got wrong');

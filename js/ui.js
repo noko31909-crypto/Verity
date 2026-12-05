@@ -329,7 +329,7 @@
         h('div', { class: 'ring-row' },
           h('div', { class: 'ring', style: '--p:' + avg }, h('span', null, avg + '%')),
           h('div', { class: 'ring-text' }, h('b', null, 'Основы алгоритмов'),
-            h('small', null, 'BKT: вероятность, что навык освоен'))),
+            h('small', null, 'Оценка модели BKT: вероятность, что навык освоен'))),
         SKILL_KEYS.map(k => {
           const pct = Math.round(m[k] * 100);
           return h('div', { class: 'skill' + (k === weak && m[k] < 0.6 ? ' weak' : '') },

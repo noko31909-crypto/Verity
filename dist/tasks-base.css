@@ -191,3 +191,6 @@ tr.last td { color: var(--amber); }
 button.chip { font: inherit; font-weight: 800; color: var(--cream); cursor: pointer; min-height: 44px; }
 button.chip[aria-pressed="false"] { opacity: .7; }
 button.chip:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+/* Подпись к шкалам знаний: это оценка модели, а не измерение */
+.model-note { margin: 6px 0 0; font-size: 13px; opacity: .75; }

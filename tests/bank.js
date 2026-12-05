@@ -97,6 +97,43 @@ test('Знания растут у того, кто отвечает верно,
   const avg = r => r.last.knowledge.reduce((s, k) => s + k.percent, 0) / 6;
   ok(avg(play('medium', 30, right)) > 60 && avg(play('medium', 30, wrong)) < 30, 'BKT');
 });
+test('Мини-тест задаёт старт: первая задача — на тему, где была ошибка', () => {
+  const start = Bank.prior({ topics: [{ id: 'variables', ok: true, done: true }, { id: 'loops', ok: false, done: true }, { id: 'arrays', ok: false, done: false }] }, []);
+  ok(start.loop < 0.3 && start.assign > 0.3 && !('list' in start), 'оценки из мини-теста: ' + JSON.stringify(start));
+  const r = Bank.next(TASKS, 'easy', [], start);
+  eq(r.task.skill, 'loop', 'тема первой задачи:');
+  ok(/мини-тесте/.test(r.reason), r.reason);
+  const k = Object.fromEntries(r.knowledge.map(x => [x.skill, x.state]));
+  eq([k.loop, k.assign, k.list], ['weak', 'growing', 'unknown'], 'состояния тем:');
+});
+test('Пройденный урок курса поднимает стартовую оценку темы, но слабее самостоятельного ответа', () => {
+  const lesson = Bank.prior(null, ['loops']).loop, test = Bank.prior({ topics: [{ id: 'loops', ok: true, done: true }] }, []).loop;
+  ok(lesson > 0.3 && lesson < test, `урок ${lesson}, мини-тест ${test}`);
+});
+test('Ответ после подсказки Нокса: оценка растёт слабее и причина ошибки не снимается', () => {
+  const codesOf = t => Object.values(t.misconceptions).map(m => m.code);
+  const t = TASKS.find(x => x.level === 'easy');
+  const other = TASKS.find(x => x.level === 'easy' && x.skill === t.skill && x.id !== t.id);
+  const pct = a => Bank.next(TASKS, 'easy', a).knowledge.find(k => k.skill === t.skill).percent;
+  ok(pct([{ id: other.id, selected: other.answer, assisted: true }]) < pct([{ id: other.id, selected: other.answer }]), 'вес ответа с подсказкой');
+  const bad = wrong(t), code = t.misconceptions[bad].code;
+  const answers = [{ id: t.id, selected: bad }];
+  for (let i = 0; i < 2; i++) {
+    const r = Bank.next(TASKS, 'easy', answers);
+    if (!codesOf(r.task).includes(code)) return; // в банке нет второй задачи на эту причину — проверять нечего
+    answers.push({ id: r.task.id, selected: r.task.answer, assisted: true });
+  }
+  const r = Bank.next(TASKS, 'easy', answers);
+  ok(r.assisted === 2 && r.solved === 2, 'решено с подсказкой: ' + r.assisted);
+  ok(!codesOf(r.task).includes(code) || /Проверим ту же ошибку/.test(r.reason), 'причина не должна считаться снятой: ' + r.reason);
+});
+test('«Показано» — только после двух самостоятельных верных ответов на новые задачи', () => {
+  const skill = 'loop', tasks = TASKS.filter(x => x.level === 'easy' && x.skill === skill).slice(0, 4);
+  const state = a => Bank.next(TASKS, 'easy', a).knowledge.find(k => k.skill === skill).state;
+  eq(state([]), 'unknown');
+  eq(state(tasks.map(x => ({ id: x.id, selected: x.answer, assisted: true }))) === 'shown', false, 'с подсказкой — не «показано»:');
+  eq(state(tasks.map(x => ({ id: x.id, selected: x.answer }))), 'shown');
+});
 
 console.log(failed ? `\n${failed} провалено\n` : '\nВсё пройдено\n');
 process.exit(failed ? 1 : 0);

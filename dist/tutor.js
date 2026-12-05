@@ -45,4 +45,6 @@ function mountTutor(container, domain, problem, hint, learner) {
       if(form.isConnected) status.textContent=err.message==="login_required"?"Войди и отправь вопрос ещё раз.":err.message==="quota"?"Дневной лимит ИИ исчерпан.":"Ответ от ИИ не получен. Вопрос остался в поле, его можно отправить ещё раз.";
     }finally{button.disabled=field.readOnly=false;}
   };
+  // Экран задачи спрашивает, обсуждал ли ученик решение до ответа: такой ответ не считается самостоятельным.
+  return {used:()=>messages.length>0};
 }

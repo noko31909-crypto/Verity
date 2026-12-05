@@ -36,7 +36,9 @@
     return el;
   }
 
-  const analyze = () => Bank.next(TASKS, state.level, state.answers[state.level]);
+  // Старт модели — мини-тест и пройденные уроки курса с этого устройства.
+  const prior = Bank.learnerPrior();
+  const analyze = () => Bank.next(TASKS, state.level, state.answers[state.level], prior);
 
   function open(level) {
     state.level = level;
@@ -120,8 +122,9 @@
     side.replaceChildren(
       h('section', { class: 'panel' },
         h('h2', { class: 'card-title' }, 'Знания по темам'),
+        h('p', { class: 'model-note' }, 'Оценка модели, а не измерение: она уточняется с каждым ответом.'),
         now.knowledge.map(k => h('div', { class: 'skill' },
-          h('div', { class: 'row' }, h('span', {}, k.name), h('span', {}, k.percent + '%')),
+          h('div', { class: 'row' }, h('span', {}, k.name), h('span', {}, k.percent + '% · ' + k.label)),
           h('div', { class: 'track', role: 'progressbar', 'aria-valuenow': k.percent, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': k.name },
             h('i', { style: 'width:' + k.percent + '%' }))))),
       h('section', { class: 'panel' },
